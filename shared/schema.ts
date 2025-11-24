@@ -19,7 +19,8 @@ export const userRoleEnum = pgEnum("user_role", [
   "coordinador",
   "tecnico",
   "inspector",
-  "supervisor"
+  "supervisor",
+  "programador_nfc"
 ]);
 
 // Changed from enum to text for flexibility in workflow phases
@@ -129,6 +130,22 @@ export const visitSlotStatusEnum = pgEnum("visit_slot_status", [
   "confirmado",
   "completado",
   "cancelado"
+]);
+
+export const nfcProgrammingStatusEnum = pgEnum("nfc_programming_status", [
+  "pendiente",
+  "en_proceso",
+  "programado",
+  "validado",
+  "error",
+  "cancelado"
+]);
+
+export const nfcProgrammingMethodEnum = pgEnum("nfc_programming_method", [
+  "manual",
+  "masivo_csv",
+  "masivo_lector",
+  "api_integracion"
 ]);
 
 // Companies table
@@ -632,6 +649,53 @@ export const fieldVisitSlots = pgTable("field_visit_slots", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// NFC Programming Workflow table - Workflow de programación de tags NFC
+export const nfcProgrammingWorkflow = pgTable("nfc_programming_workflow", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  workflowCode: text("workflow_code").notNull().unique(), // NFC-PROG-2025-NNNN
+  providerId: varchar("provider_id").notNull().references(() => providers.id),
+  batchId: varchar("batch_id").references(() => productionBatches.id),
+  packageId: varchar("package_id").references(() => nfcPackages.id),
+  programmerId: varchar("programmer_id").notNull().references(() => users.id),
+  method: nfcProgrammingMethodEnum("method").notNull().default("manual"),
+  status: nfcProgrammingStatusEnum("status").notNull().default("pendiente"),
+  totalTags: integer("total_tags").notNull().default(0),
+  tagsProgrammed: integer("tags_programmed").notNull().default(0),
+  tagsValidated: integer("tags_validated").notNull().default(0),
+  tagsFailed: integer("tags_failed").notNull().default(0),
+  estimatedDuration: integer("estimated_duration"), // minutos
+  actualDuration: integer("actual_duration"), // minutos
+  location: text("location"),
+  equipment: text("equipment"), // Lector NFC utilizado
+  notes: text("notes"),
+  errorLog: text("error_log"),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  validatedBy: varchar("validated_by").references(() => users.id),
+  validatedAt: timestamp("validated_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// NFC Programming Logs table - Registro detallado de cada tag programado
+export const nfcProgrammingLogs = pgTable("nfc_programming_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  workflowId: varchar("workflow_id").notNull().references(() => nfcProgrammingWorkflow.id),
+  nfcTagId: varchar("nfc_tag_id").references(() => nfcTags.id),
+  tagUid: text("tag_uid").notNull(),
+  sequenceNumber: integer("sequence_number").notNull(), // Orden de programación
+  action: text("action").notNull(), // "write", "verify", "lock", "error"
+  status: text("status").notNull(), // "success", "failed", "pending"
+  dataWritten: text("data_written"), // JSON con datos escritos
+  verificationHash: text("verification_hash"),
+  errorMessage: text("error_message"),
+  retryCount: integer("retry_count").notNull().default(0),
+  programmingTime: integer("programming_time"), // milisegundos
+  signalStrength: integer("signal_strength"), // RSSI
+  metadata: text("metadata"), // JSON con info adicional
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertCertificationDocumentSchema = createInsertSchema(certificationDocuments).omit({
   id: true,
   createdAt: true,
@@ -702,6 +766,20 @@ export const insertFieldVisitSlotSchema = createInsertSchema(fieldVisitSlots).om
   createdAt: true,
   updatedAt: true,
   reservedAt: true,
+});
+
+export const insertNFCProgrammingWorkflowSchema = createInsertSchema(nfcProgrammingWorkflow).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  startedAt: true,
+  completedAt: true,
+  validatedAt: true,
+});
+
+export const insertNFCProgrammingLogSchema = createInsertSchema(nfcProgrammingLogs).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Types
@@ -779,3 +857,9 @@ export type PackagingCertification = typeof packagingCertifications.$inferSelect
 
 export type InsertFieldVisitSlot = z.infer<typeof insertFieldVisitSlotSchema>;
 export type FieldVisitSlot = typeof fieldVisitSlots.$inferSelect;
+
+export type InsertNFCProgrammingWorkflow = z.infer<typeof insertNFCProgrammingWorkflowSchema>;
+export type NFCProgrammingWorkflow = typeof nfcProgrammingWorkflow.$inferSelect;
+
+export type InsertNFCProgrammingLog = z.infer<typeof insertNFCProgrammingLogSchema>;
+export type NFCProgrammingLog = typeof nfcProgrammingLogs.$inferSelect;
