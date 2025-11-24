@@ -53,10 +53,13 @@ task = "workflow.run"
 args = "Start application"
 
 [agent]
-integrations = [
-  "javascript_database:1.0.0",
-  "javascript_log_              in_with_replit:1.0.0",
-]
+integrations = ["javascript_database:1.0.0", "javascript_log_              in_with_replit:1.0.0", "javascript_object_storage:1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-e1ae7e62-750f-4251-a65a-a0c3269cc45d"
+
+[userenv]
+
+[userenv.shared]
+PUBLIC_OBJECT_SEARCH_PATHS = "/replit-objstore-e1ae7e62-750f-4251-a65a-a0c3269cc45d/public"
+PRIVATE_OBJECT_DIR = "/replit-objstore-e1ae7e62-750f-4251-a65a-a0c3269cc45d/.private"
