@@ -42,13 +42,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await apiRequest('POST', '/api/auth/login', { username, password });
 
+      if (!response.ok) {
+        throw new Error('Credenciales inválidas');
+      }
+
       const userData = await response.json();
+      
+      if (!userData || !userData.id) {
+        throw new Error('Error: datos de usuario inválidos');
+      }
+      
       setUser(userData);
       localStorage.setItem('sicrep_user', JSON.stringify(userData));
       
       // Invalidate all queries to refresh data with new user context
       queryClient.invalidateQueries();
     } catch (error) {
+      localStorage.removeItem('sicrep_user');
+      setUser(null);
       throw error;
     }
   };

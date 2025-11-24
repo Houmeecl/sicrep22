@@ -25,13 +25,16 @@ export default function Login() {
     queryKey: ["/api/login-config"],
   });
 
-  // Redirect if already authenticated
+  // Redirect if already authenticated AND has valid session
   useEffect(() => {
-    if (isAuthenticated && user) {
+    if (isAuthenticated && user && user.id && user.role) {
       const dashboardPath = getDashboardForRole(user.role);
       setLocation(dashboardPath);
+    } else if (!isLoading && !isAuthenticated) {
+      // Clear any stale auth data if not authenticated
+      localStorage.removeItem('sicrep_user');
     }
-  }, [isAuthenticated, user, setLocation]);
+  }, [isAuthenticated, user, setLocation, isLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
