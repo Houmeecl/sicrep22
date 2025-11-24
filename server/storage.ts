@@ -22,13 +22,11 @@ import {
   type RequestDocument, type InsertRequestDocument,
   type NFCProgrammingWorkflow, type InsertNFCProgrammingWorkflow,
   type NFCProgrammingLog, type InsertNFCProgrammingLog,
-  type RFIDDevice, type InsertRFIDDevice,
-  type RFIDDeviceLog, type InsertRFIDDeviceLog,
   users, companies, nfcTags, providers, cpsCatalog, certifications,
   workflowHistory, nfcEvents, esgMetrics, activityLog,
   shipments, packagingComponents, productCatalog, productionBatches, nfcValidations,
   certificationDocuments, loginConfig, certificationRequests, requestDocuments,
-  nfcProgrammingWorkflow, nfcProgrammingLogs, rfidDevices, rfidDeviceLogs
+  nfcProgrammingWorkflow, nfcProgrammingLogs
 } from "@shared/schema";
 
 export interface IStorage {
@@ -166,23 +164,6 @@ export interface IStorage {
   getNFCProgrammingLogsByTag(tagUid: string): Promise<NFCProgrammingLog[]>;
   createNFCProgrammingLog(log: InsertNFCProgrammingLog): Promise<NFCProgrammingLog>;
   createMultipleNFCProgrammingLogs(logs: InsertNFCProgrammingLog[]): Promise<NFCProgrammingLog[]>;
-
-  // RFID Devices
-  getRFIDDevice(id: string): Promise<RFIDDevice | undefined>;
-  getRFIDDeviceBySerial(serial: string): Promise<RFIDDevice | undefined>;
-  getAllRFIDDevices(): Promise<RFIDDevice[]>;
-  getRFIDDevicesByStatus(status: string): Promise<RFIDDevice[]>;
-  getRFIDDevicesByCompany(companyId: string): Promise<RFIDDevice[]>;
-  getRFIDDevicesByTecnico(tecnicoId: string): Promise<RFIDDevice[]>;
-  createRFIDDevice(device: InsertRFIDDevice): Promise<RFIDDevice>;
-  updateRFIDDevice(id: string, device: Partial<InsertRFIDDevice>): Promise<RFIDDevice | undefined>;
-  deleteRFIDDevice(id: string): Promise<void>;
-
-  // RFID Device Logs
-  getRFIDDeviceLog(id: string): Promise<RFIDDeviceLog | undefined>;
-  getRFIDDeviceLogsByDevice(deviceId: string): Promise<RFIDDeviceLog[]>;
-  createRFIDDeviceLog(log: InsertRFIDDeviceLog): Promise<RFIDDeviceLog>;
-  createMultipleRFIDDeviceLogs(logs: InsertRFIDDeviceLog[]): Promise<RFIDDeviceLog[]>;
 
   // Dashboard Statistics
   getDashboardStats(): Promise<{
@@ -662,68 +643,6 @@ export class DatabaseStorage implements IStorage {
   async createMultipleNFCProgrammingLogs(logs: InsertNFCProgrammingLog[]): Promise<NFCProgrammingLog[]> {
     if (logs.length === 0) return [];
     const created = await db.insert(nfcProgrammingLogs).values(logs).returning();
-    return created;
-  }
-
-  // RFID Devices
-  async getRFIDDevice(id: string): Promise<RFIDDevice | undefined> {
-    const [device] = await db.select().from(rfidDevices).where(eq(rfidDevices.id, id));
-    return device;
-  }
-
-  async getRFIDDeviceBySerial(serial: string): Promise<RFIDDevice | undefined> {
-    const [device] = await db.select().from(rfidDevices).where(eq(rfidDevices.numeroSerie, serial));
-    return device;
-  }
-
-  async getAllRFIDDevices(): Promise<RFIDDevice[]> {
-    return await db.select().from(rfidDevices);
-  }
-
-  async getRFIDDevicesByStatus(status: string): Promise<RFIDDevice[]> {
-    return await db.select().from(rfidDevices).where(eq(rfidDevices.estado, status as any));
-  }
-
-  async getRFIDDevicesByCompany(companyId: string): Promise<RFIDDevice[]> {
-    return await db.select().from(rfidDevices).where(eq(rfidDevices.companyId, companyId));
-  }
-
-  async getRFIDDevicesByTecnico(tecnicoId: string): Promise<RFIDDevice[]> {
-    return await db.select().from(rfidDevices).where(eq(rfidDevices.tecnicoAsignado, tecnicoId));
-  }
-
-  async createRFIDDevice(insertDevice: InsertRFIDDevice): Promise<RFIDDevice> {
-    const [device] = await db.insert(rfidDevices).values(insertDevice).returning();
-    return device;
-  }
-
-  async updateRFIDDevice(id: string, deviceData: Partial<InsertRFIDDevice>): Promise<RFIDDevice | undefined> {
-    const [device] = await db.update(rfidDevices).set(deviceData).where(eq(rfidDevices.id, id)).returning();
-    return device;
-  }
-
-  async deleteRFIDDevice(id: string): Promise<void> {
-    await db.delete(rfidDevices).where(eq(rfidDevices.id, id));
-  }
-
-  // RFID Device Logs
-  async getRFIDDeviceLog(id: string): Promise<RFIDDeviceLog | undefined> {
-    const [log] = await db.select().from(rfidDeviceLogs).where(eq(rfidDeviceLogs.id, id));
-    return log;
-  }
-
-  async getRFIDDeviceLogsByDevice(deviceId: string): Promise<RFIDDeviceLog[]> {
-    return await db.select().from(rfidDeviceLogs).where(eq(rfidDeviceLogs.deviceId, deviceId));
-  }
-
-  async createRFIDDeviceLog(insertLog: InsertRFIDDeviceLog): Promise<RFIDDeviceLog> {
-    const [log] = await db.insert(rfidDeviceLogs).values(insertLog).returning();
-    return log;
-  }
-
-  async createMultipleRFIDDeviceLogs(logs: InsertRFIDDeviceLog[]): Promise<RFIDDeviceLog[]> {
-    if (logs.length === 0) return [];
-    const created = await db.insert(rfidDeviceLogs).values(logs).returning();
     return created;
   }
 

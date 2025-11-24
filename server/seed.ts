@@ -91,7 +91,6 @@ async function seed() {
     { username: "inspector1", email: "inspector@sicrep.cl", fullName: "Inspector", role: "inspector", password: "inspector123" },
     { username: "supervisor1", email: "supervisor@sicrep.cl", fullName: "Supervisor", role: "supervisor", password: "supervisor123" },
     { username: "programador_nfc1", email: "programador@sicrep.cl", fullName: "Programador NFC", role: "programador_nfc", password: "programador123" },
-    { username: "tecnico_rfid1", email: "tecnico_rfid@sicrep.cl", fullName: "Técnico RFID", role: "tecnico_rfid", password: "tecnico_rfid123" },
   ];
 
   for (const roleData of rolesData) {
@@ -106,7 +105,7 @@ async function seed() {
     });
   }
 
-  console.log("✓ All role users created (17 total)");
+  console.log("✓ All role users created (16 total)");
 
   // Create providers
   const providersData = [
@@ -546,7 +545,7 @@ async function seed() {
   console.log("\n📋 Certificaciones Demo creadas:");
   console.log("  • 11 certificaciones cubriendo todas las 10 fases del workflow");
   console.log("  • Desde Solicitud Inicial hasta Monitoreo Continuo");
-  console.log("\n🔑 Test Users (17 roles) - Credenciales de acceso:");
+  console.log("\n🔑 Test Users (16 roles) - Credenciales de acceso:");
   console.log("\n  📊 ADMINISTRACIÓN:");
   console.log("    👤 Admin:              username=admin,              password=admin123");
   console.log("    👤 Gerente General:    username=gerente_general1,   password=gerente123");
@@ -561,7 +560,6 @@ async function seed() {
   console.log("\n  🎯 ESPECIALISTAS TÉCNICOS:");
   console.log("    👤 CPS:                username=cps1,               password=cps123");
   console.log("    👤 Técnico:            username=tecnico1,           password=tecnico123");
-  console.log("    👤 Técnico RFID:       username=tecnico_rfid1,      password=tecnico_rfid123");
   console.log("    👤 Programador NFC:    username=programador_nfc1,   password=programador123");
   console.log("    👤 Analista:           username=analista1,          password=analista123");
   console.log("\n  🏢 USUARIOS EXTERNOS:");
