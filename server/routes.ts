@@ -46,6 +46,16 @@ import {
 import { sendEmail, emailTemplates } from "./services/email";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
+import { 
+  paginationSchema, 
+  searchSchema,
+  dateRangeSchema,
+  providersFilterSchema,
+  usersFilterSchema,
+  nfcEventsFilterSchema,
+  workflowHistoryFilterSchema
+} from "./pagination";
+import { logger } from "./logger";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -290,13 +300,52 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Users routes
-  app.get("/api/users", requireRole('admin'), async (_req: Request, res: Response) => {
+  app.get("/api/users", requireRole('admin'), async (req: Request, res: Response) => {
     try {
-      const users = await storage.getAllUsers();
-      const usersWithoutPassword = users.map(({ password: _, ...user }) => user);
-      res.json(usersWithoutPassword);
+      // Parse query parameters using Zod schemas
+      const pagination = paginationSchema.parse({
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 10,
+        sortBy: req.query.sortBy || "createdAt",
+        sortOrder: req.query.sortOrder || "desc",
+      });
+
+      const filters = usersFilterSchema.parse({
+        role: req.query.role,
+        active: req.query.active === "true" ? true : req.query.active === "false" ? false : undefined,
+        companyId: req.query.companyId,
+      });
+
+      const search = searchSchema.parse({
+        search: req.query.search,
+      });
+
+      // Get paginated users
+      const { data, total } = await storage.getUsersWithPagination({
+        ...pagination,
+        ...filters,
+        ...search,
+      });
+
+      // Calculate pagination metadata
+      const totalPages = Math.ceil(total / pagination.limit);
+      const hasNext = pagination.page < totalPages;
+      const hasPrev = pagination.page > 1;
+
+      res.json({
+        data,
+        meta: {
+          page: pagination.page,
+          limit: pagination.limit,
+          total,
+          totalPages,
+          hasNext,
+          hasPrev,
+        },
+      });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      logger.error("Failed to fetch users", { error: error.message });
+      res.status(400).json({ message: error.message });
     }
   });
 
@@ -480,12 +529,51 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Providers routes
-  app.get("/api/providers", requireAuth, async (_req: Request, res: Response) => {
+  app.get("/api/providers", requireAuth, async (req: Request, res: Response) => {
     try {
-      const providers = await storage.getAllProviders();
-      res.json(providers);
+      // Parse query parameters using Zod schemas
+      const pagination = paginationSchema.parse({
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 10,
+        sortBy: req.query.sortBy || "createdAt",
+        sortOrder: req.query.sortOrder || "desc",
+      });
+
+      const filters = providersFilterSchema.parse({
+        status: req.query.status,
+        active: req.query.active === "true" ? true : req.query.active === "false" ? false : undefined,
+      });
+
+      const search = searchSchema.parse({
+        search: req.query.search,
+      });
+
+      // Get paginated providers
+      const { data, total } = await storage.getProvidersWithPagination({
+        ...pagination,
+        ...filters,
+        ...search,
+      });
+
+      // Calculate pagination metadata
+      const totalPages = Math.ceil(total / pagination.limit);
+      const hasNext = pagination.page < totalPages;
+      const hasPrev = pagination.page > 1;
+
+      res.json({
+        data,
+        meta: {
+          page: pagination.page,
+          limit: pagination.limit,
+          total,
+          totalPages,
+          hasNext,
+          hasPrev,
+        },
+      });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      logger.error("Failed to fetch providers", { error: error.message });
+      res.status(400).json({ message: error.message });
     }
   });
 
@@ -933,6 +1021,60 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Workflow History routes
+  app.get("/api/workflow-history", requireAuth, async (req: Request, res: Response) => {
+    try {
+      // Parse query parameters using Zod schemas
+      const pagination = paginationSchema.parse({
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 10,
+        sortBy: req.query.sortBy || "createdAt",
+        sortOrder: req.query.sortOrder || "desc",
+      });
+
+      const filters = workflowHistoryFilterSchema.parse({
+        certificationId: req.query.certificationId,
+        phase: req.query.phase,
+      });
+
+      const search = searchSchema.parse({
+        search: req.query.search,
+      });
+
+      const dateRange = dateRangeSchema.parse({
+        startDate: req.query.startDate,
+        endDate: req.query.endDate,
+      });
+
+      // Get paginated workflow history
+      const { data, total } = await storage.getWorkflowHistoryWithPagination({
+        ...pagination,
+        ...filters,
+        ...search,
+        ...dateRange,
+      });
+
+      // Calculate pagination metadata
+      const totalPages = Math.ceil(total / pagination.limit);
+      const hasNext = pagination.page < totalPages;
+      const hasPrev = pagination.page > 1;
+
+      res.json({
+        data,
+        meta: {
+          page: pagination.page,
+          limit: pagination.limit,
+          total,
+          totalPages,
+          hasNext,
+          hasPrev,
+        },
+      });
+    } catch (error: any) {
+      logger.error("Failed to fetch workflow history", { error: error.message });
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   app.get("/api/certifications/:id/history", requireAuth, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
@@ -951,6 +1093,60 @@ export function registerRoutes(app: Express): Server {
       res.json(events);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/nfc-events", requireAuth, async (req: Request, res: Response) => {
+    try {
+      // Parse query parameters using Zod schemas
+      const pagination = paginationSchema.parse({
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 10,
+        sortBy: req.query.sortBy || "createdAt",
+        sortOrder: req.query.sortOrder || "desc",
+      });
+
+      const filters = nfcEventsFilterSchema.parse({
+        certificationId: req.query.certificationId,
+        action: req.query.action,
+      });
+
+      const search = searchSchema.parse({
+        search: req.query.search,
+      });
+
+      const dateRange = dateRangeSchema.parse({
+        startDate: req.query.startDate,
+        endDate: req.query.endDate,
+      });
+
+      // Get paginated NFC events
+      const { data, total } = await storage.getNFCEventsWithPagination({
+        ...pagination,
+        ...filters,
+        ...search,
+        ...dateRange,
+      });
+
+      // Calculate pagination metadata
+      const totalPages = Math.ceil(total / pagination.limit);
+      const hasNext = pagination.page < totalPages;
+      const hasPrev = pagination.page > 1;
+
+      res.json({
+        data,
+        meta: {
+          page: pagination.page,
+          limit: pagination.limit,
+          total,
+          totalPages,
+          hasNext,
+          hasPrev,
+        },
+      });
+    } catch (error: any) {
+      logger.error("Failed to fetch NFC events", { error: error.message });
+      res.status(400).json({ message: error.message });
     }
   });
 

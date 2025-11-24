@@ -149,6 +149,66 @@ export const certificationsFilterSchema = z.object({
 export type CertificationsFilterParams = z.infer<typeof certificationsFilterSchema>;
 
 /**
+ * Providers filter schema
+ * Status uses enum values: normal, warning, critical, suspended
+ */
+export const providersFilterSchema = z.object({
+  status: z.enum(["normal", "warning", "critical", "suspended"]).optional(),
+  active: z.boolean().optional(),
+});
+
+export type ProvidersFilterParams = z.infer<typeof providersFilterSchema>;
+
+/**
+ * Users filter schema
+ * Role uses enum values from userRoleEnum (16 roles total)
+ */
+export const usersFilterSchema = z.object({
+  role: z.enum([
+    "admin",
+    "gerente_general",
+    "manager_operaciones",
+    "cps",
+    "evaluador",
+    "auditor",
+    "comite",
+    "proveedor",
+    "cliente_mineria",
+    "viewer",
+    "analista",
+    "coordinador",
+    "tecnico",
+    "inspector",
+    "supervisor",
+    "programador_nfc"
+  ]).optional(),
+  active: z.boolean().optional(),
+  companyId: z.string().uuid().optional(),
+});
+
+export type UsersFilterParams = z.infer<typeof usersFilterSchema>;
+
+/**
+ * NFC Events filter schema
+ */
+export const nfcEventsFilterSchema = z.object({
+  certificationId: z.string().uuid().optional(),
+  action: z.string().min(1).optional(),
+});
+
+export type NFCEventsFilterParams = z.infer<typeof nfcEventsFilterSchema>;
+
+/**
+ * Workflow History filter schema
+ */
+export const workflowHistoryFilterSchema = z.object({
+  certificationId: z.string().uuid().optional(),
+  phase: z.string().min(1).optional(),
+});
+
+export type WorkflowHistoryFilterParams = z.infer<typeof workflowHistoryFilterSchema>;
+
+/**
  * Build ILIKE search clause across multiple columns using Drizzle's or() helper
  * This ensures correct SQL precedence when combined with other filters
  */
