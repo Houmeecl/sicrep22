@@ -18,6 +18,7 @@ export const userRoleEnum = pgEnum("user_role", [
   "analista",
   "coordinador",
   "tecnico",
+  "tecnico_rfid",
   "inspector",
   "supervisor",
   "programador_nfc"
@@ -147,6 +148,64 @@ export const nfcProgrammingMethodEnum = pgEnum("nfc_programming_method", [
   "masivo_lector",
   "api_integracion"
 ]);
+
+export const rfidDeviceTypeEnum = pgEnum("rfid_device_type", [
+  "lector_fijo",
+  "portal_rfid",
+  "tunel_rfid",
+  "scanner_movil",
+  "middleware"
+]);
+
+export const rfidDeviceStatusEnum = pgEnum("rfid_device_status", [
+  "online",
+  "offline",
+  "en_mantenimiento",
+  "fuera_servicio",
+  "diagnostico"
+]);
+
+// RFID Devices table
+export const rfidDevices = pgTable("rfid_devices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tipo: rfidDeviceTypeEnum("tipo").notNull(),
+  modelo: text("modelo").notNull(),
+  numeroSerie: text("numero_serie").notNull().unique(),
+  ubicacion: text("ubicacion").notNull(),
+  latitud: decimal("latitud", { precision: 10, scale: 8 }),
+  longitud: decimal("longitud", { precision: 11, scale: 8 }),
+  direccionIP: text("direccion_ip"),
+  estado: rfidDeviceStatusEnum("estado").notNull().default("offline"),
+  uptime: decimal("uptime", { precision: 5, scale: 2 }).default("0"),
+  tasaLectura: decimal("tasa_lectura", { precision: 5, scale: 2 }).default("0"),
+  ultimaValidacion: timestamp("ultima_validacion"),
+  latenciaPromedio: integer("latencia_promedio").default(0),
+  lecturasExitosas: integer("lecturas_exitosas").default(0),
+  lecturasFallidas: integer("lecturas_fallidas").default(0),
+  companyId: varchar("company_id").references(() => companies.id),
+  plantaId: text("planta_id"),
+  tecnicoAsignado: varchar("tecnico_asignado").references(() => users.id),
+  observaciones: text("observaciones"),
+  activo: boolean("activo").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// RFID Device Logs table
+export const rfidDeviceLogs = pgTable("rfid_device_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  deviceId: varchar("device_id").notNull().references(() => rfidDevices.id),
+  tipoEvento: text("tipo_evento").notNull(), // "conexion", "desconexion", "error", "calibracion", "mantenimiento"
+  descripcion: text("descripcion"),
+  detallesError: text("detalles_error"),
+  uptime: decimal("uptime", { precision: 5, scale: 2 }),
+  latencia: integer("latencia"),
+  tasaLectura: decimal("tasa_lectura", { precision: 5, scale: 2 }),
+  usuarioId: varchar("usuario_id").references(() => users.id),
+  ipAddress: text("ip_address"),
+  estado: rfidDeviceStatusEnum("estado"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
 
 // Companies table
 export const companies = pgTable("companies", {
@@ -782,6 +841,17 @@ export const insertNFCProgrammingLogSchema = createInsertSchema(nfcProgrammingLo
   createdAt: true,
 });
 
+export const insertRFIDDeviceSchema = createInsertSchema(rfidDevices).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRFIDDeviceLogSchema = createInsertSchema(rfidDeviceLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type Company = typeof companies.$inferSelect;
@@ -863,3 +933,9 @@ export type NFCProgrammingWorkflow = typeof nfcProgrammingWorkflow.$inferSelect;
 
 export type InsertNFCProgrammingLog = z.infer<typeof insertNFCProgrammingLogSchema>;
 export type NFCProgrammingLog = typeof nfcProgrammingLogs.$inferSelect;
+
+export type InsertRFIDDevice = z.infer<typeof insertRFIDDeviceSchema>;
+export type RFIDDevice = typeof rfidDevices.$inferSelect;
+
+export type InsertRFIDDeviceLog = z.infer<typeof insertRFIDDeviceLogSchema>;
+export type RFIDDeviceLog = typeof rfidDeviceLogs.$inferSelect;

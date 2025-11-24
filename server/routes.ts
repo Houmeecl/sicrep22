@@ -32,6 +32,7 @@ import { calculateESGMetrics, calculateAggregatedESG } from "./esg-calculator";
 import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import { nfcProgrammingService } from "./services/nfcProgrammingService";
+import { registerRFIDDeviceRoutes } from "./routes/rfidDevices";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -1699,6 +1700,9 @@ export function registerRoutes(app: Express): Server {
       res.status(400).json({ message: error.message });
     }
   });
+
+  // Register RFID Device routes
+  registerRFIDDeviceRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
