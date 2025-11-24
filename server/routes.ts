@@ -33,6 +33,13 @@ import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import { nfcProgrammingService } from "./services/nfcProgrammingService";
 import { registerRFIDDeviceRoutes } from "./routes/rfidDevices";
+import { 
+  loginLimiter, 
+  apiLimiter, 
+  registerSecurityMiddleware, 
+  getHealthStatus,
+  validateEnvironment
+} from "./middleware/production";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -61,6 +68,20 @@ function requireRole(...allowedRoles: string[]) {
 }
 
 export function registerRoutes(app: Express): Server {
+  // Validate environment on startup
+  try {
+    validateEnvironment();
+  } catch (error: any) {
+    console.error("❌ Environment validation failed:", error.message);
+    process.exit(1);
+  }
+
+  // Register security middleware globally
+  registerSecurityMiddleware(app);
+
+  // Apply API rate limiting to all routes
+  app.use(apiLimiter);
+
   // Multer configuration for file uploads
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -81,6 +102,16 @@ export function registerRoutes(app: Express): Server {
   // Initialize certification request service
   const certificationRequestService = new CertificationRequestService(storage);
 
+  // Health check endpoint (for monitoring)
+  app.get("/health", async (_req: Request, res: Response) => {
+    try {
+      const health = await getHealthStatus();
+      res.json(health);
+    } catch (error: any) {
+      res.status(503).json({ status: "unhealthy", message: error.message });
+    }
+  });
+
   // Auth routes
   app.post("/api/auth/register", async (req: Request, res: Response) => {
     try {
@@ -99,7 +130,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post("/api/auth/login", async (req: Request, res: Response) => {
+  app.post("/api/auth/login", loginLimiter, async (req: Request, res: Response) => {
     try {
       const { username, password } = req.body;
       const user = await storage.getUserByUsername(username);

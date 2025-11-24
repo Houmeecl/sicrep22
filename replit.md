@@ -47,6 +47,27 @@ All test users are created with format: **username** / **password**
 - cliente_mineria1 / cliente123 (Mining client)
 - viewer1 / viewer123 (View-only access)
 
+## Production Improvements (November 2025)
+
+### Security & Performance Enhancements
+- **Rate Limiting**: Protects against brute force attacks on login (5 intentos/15 min), general API limit (100 req/min)
+- **Security Headers**: X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, HSTS in production
+- **Request Logging**: All API calls logged with timestamp, user, endpoint, HTTP status, duration
+- **Health Check**: `GET /health` endpoint for monitoring system uptime, memory usage, environment status
+- **Environment Validation**: Validates required env vars (DATABASE_URL, NODE_ENV) at startup
+- **Middleware Architecture**: Centralized production middleware in `/server/middleware/production.ts`
+- **CORS Protection**: Configurable allowed origins for cross-origin requests
+- **Express Rate Limit**: Industry-standard npm package for throttling protection
+
+### How to Deploy to Production
+1. Set environment variables:
+   - `DATABASE_URL` - Neon PostgreSQL connection string
+   - `NODE_ENV=production` - Production environment flag
+   - `ALLOWED_ORIGINS` - Comma-separated list of allowed frontend origins
+2. Run: `npm run build && npm run start`
+3. Monitor: Check `/health` endpoint for system status
+4. Logs: All requests are logged to console with duration and user info
+
 ## System Architecture
 
 ### Frontend Architecture
