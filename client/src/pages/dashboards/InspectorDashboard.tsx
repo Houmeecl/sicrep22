@@ -1,8 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ClipboardList, MapPin, CheckCircle2, XCircle } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 export default function InspectorDashboard() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["/api/dashboards/inspector"],
+  });
+
+  if (isLoading) return <div>Cargando...</div>;
+
+  const d = data as any;
+
   return (
     <div className="space-y-6">
       <div>
@@ -13,11 +22,11 @@ export default function InspectorDashboard() {
       <div className="grid gap-6 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Inspecciones Programadas</CardTitle>
+            <CardTitle className="text-sm font-medium">Programadas</CardTitle>
             <ClipboardList className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
+            <div className="text-2xl font-bold">{d?.plannedInspections || 0}</div>
             <p className="text-xs text-muted-foreground">Próximos 7 días</p>
           </CardContent>
         </Card>
@@ -28,19 +37,19 @@ export default function InspectorDashboard() {
             <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">45</div>
+            <div className="text-2xl font-bold">{d?.completed || 0}</div>
             <p className="text-xs text-muted-foreground">Este mes</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Conformes</CardTitle>
+            <CardTitle className="text-sm font-medium">Hallazgos</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">42</div>
-            <p className="text-xs text-muted-foreground">93% aprobación</p>
+            <div className="text-2xl font-bold">{d?.findings || 0}</div>
+            <p className="text-xs text-muted-foreground">Registrados</p>
           </CardContent>
         </Card>
 
@@ -50,7 +59,7 @@ export default function InspectorDashboard() {
             <XCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3</div>
+            <div className="text-2xl font-bold">{d?.nonConformities || 0}</div>
             <p className="text-xs text-muted-foreground">Con plan de acción</p>
           </CardContent>
         </Card>
@@ -62,20 +71,18 @@ export default function InspectorDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {[
-              { id: 1, date: "10 Nov", provider: "Empaques Industrial", location: "Antofagasta" },
-              { id: 2, date: "12 Nov", provider: "Plásticos Bio", location: "Santiago" },
-              { id: 3, date: "15 Nov", provider: "Cartón Premium", location: "Coquimbo" },
-            ].map((inspection) => (
+            {d?.inspectionSchedule?.map((inspection: any) => (
               <div key={inspection.id} className="flex items-center justify-between p-4 border rounded-lg">
                 <div className="flex items-center gap-4">
                   <MapPin className="h-5 w-5 text-muted-foreground" />
                   <div>
                     <p className="font-medium">{inspection.provider}</p>
-                    <p className="text-sm text-muted-foreground">{inspection.location}</p>
+                    <p className="text-sm text-muted-foreground">{inspection.date}</p>
                   </div>
                 </div>
-                <Badge variant="secondary">{inspection.date}</Badge>
+                <Badge variant={inspection.priority === "Alta" ? "destructive" : "secondary"}>
+                  {inspection.priority}
+                </Badge>
               </div>
             ))}
           </div>

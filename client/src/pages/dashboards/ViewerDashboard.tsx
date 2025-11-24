@@ -2,8 +2,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Eye, FileText, QrCode, BarChart3 } from "lucide-react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 
 export default function ViewerDashboard() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["/api/dashboards/viewer"],
+  });
+
+  if (isLoading) return <div>Cargando...</div>;
+
+  const d = data as any;
+
   return (
     <div className="space-y-6">
       <div>
@@ -18,30 +27,30 @@ export default function ViewerDashboard() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,234</div>
-            <p className="text-xs text-muted-foreground">Emitidas a la fecha</p>
+            <div className="text-2xl font-bold">{d?.certificationsPublished || 0}</div>
+            <p className="text-xs text-muted-foreground">Emitidas</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Proveedores Activos</CardTitle>
+            <CardTitle className="text-sm font-medium">Materiales Trazados</CardTitle>
             <Eye className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">87</div>
-            <p className="text-xs text-muted-foreground">Con certificados vigentes</p>
+            <div className="text-2xl font-bold">{d?.materialsTracked || 0}</div>
+            <p className="text-xs text-muted-foreground">En inventario</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Reportes Disponibles</CardTitle>
+            <CardTitle className="text-sm font-medium">Seguimiento Activo</CardTitle>
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">45</div>
-            <p className="text-xs text-muted-foreground">Para descarga</p>
+            <div className="text-2xl font-bold">{d?.activeTracking || 0}</div>
+            <p className="text-xs text-muted-foreground">Despachos vivos</p>
           </CardContent>
         </Card>
       </div>
@@ -67,12 +76,6 @@ export default function ViewerDashboard() {
             <Button className="w-full justify-start" variant="outline" data-testid="button-validate-qr">
               <QrCode className="h-4 w-4 mr-2" />
               Validar Código QR
-            </Button>
-          </Link>
-          <Link href="/esg">
-            <Button className="w-full justify-start" variant="outline" data-testid="button-view-reports">
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Ver Reportes ESG
             </Button>
           </Link>
         </CardContent>
