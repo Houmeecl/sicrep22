@@ -105,6 +105,32 @@ export default function DigitalPassport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // SEO & Metadata
+  useEffect(() => {
+    const title = data?.shipment?.code 
+      ? `${data.shipment.code} - Pasaporte Digital REP | SICREP`
+      : 'Pasaporte Digital REP - Validación de Certificaciones | SICREP';
+    
+    const description = data?.shipment?.code
+      ? `Validación de certificación REP para ${data.provider?.name || 'Proveedor'}. Trazabilidad blockchain, ESG metrics, reciclabilidad: ${data.shipment.recyclabilityPercent}%.`
+      : 'Validador público de certificaciones REP con trazabilidad blockchain, sostenibilidad ESG y análisis de reciclabilidad.';
+    
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    
+    // Open Graph tags
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    const ogType = document.querySelector('meta[property="og:type"]');
+    
+    if (ogTitle) ogTitle.setAttribute('content', title);
+    if (ogDesc) ogDesc.setAttribute('content', description);
+    if (ogUrl) ogUrl.setAttribute('content', window.location.href);
+    if (ogType) ogType.setAttribute('content', 'website');
+  }, [data]);
+
+  // Fetch digital passport data
   useEffect(() => {
     if (params?.qrCode) {
       fetch(`/api/validate/${params.qrCode}`)

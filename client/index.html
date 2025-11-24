@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <meta name="description" content="Validador público de certificaciones REP con trazabilidad blockchain, sostenibilidad ESG y análisis de reciclabilidad." />
+    <meta name="keywords" content="REP, Chile, certificación, trazabilidad, ESG, sostenibilidad, reciclaje" />
+    <meta property="og:title" content="Pasaporte Digital REP - SICREP" />
+    <meta property="og:description" content="Validador público de certificaciones REP con trazabilidad blockchain" />
+    <meta property="og:url" content="https://sicrep.cl" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#1a1a1a" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,5 +19,15 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Register Service Worker for PWA
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((reg) => console.log('SW registered:', reg))
+            .catch((err) => console.log('SW registration failed:', err));
+        });
+      }
+    </script>
   </body>
 </html>
