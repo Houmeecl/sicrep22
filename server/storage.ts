@@ -47,6 +47,16 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
+  getUsersWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    role?: string;
+    active?: boolean;
+    companyId?: string;
+    search?: string;
+  }): Promise<{ data: Omit<User, 'password'>[]; total: number }>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
 
   // NFC Tags
@@ -61,6 +71,15 @@ export interface IStorage {
   getProvider(id: string): Promise<Provider | undefined>;
   getProviderByRut(rut: string): Promise<Provider | undefined>;
   getAllProviders(): Promise<Provider[]>;
+  getProvidersWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    status?: string;
+    active?: boolean;
+    search?: string;
+  }): Promise<{ data: Provider[]; total: number }>;
   createProvider(provider: InsertProvider): Promise<Provider>;
   updateProvider(id: string, provider: Partial<InsertProvider>): Promise<Provider | undefined>;
 
@@ -93,10 +112,32 @@ export interface IStorage {
   // Workflow History
   getWorkflowHistory(certificationId: string): Promise<WorkflowHistory[]>;
   getWorkflowHistoryWithUsers(certificationId: string): Promise<any[]>;
+  getWorkflowHistoryWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    certificationId?: string;
+    phase?: string;
+    startDate?: Date;
+    endDate?: Date;
+    search?: string;
+  }): Promise<{ data: any[]; total: number }>;
   createWorkflowHistory(history: InsertWorkflowHistory): Promise<WorkflowHistory>;
 
   // NFC Events
   getNFCEvents(certificationId: string): Promise<NFCEvent[]>;
+  getNFCEventsWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    certificationId?: string;
+    action?: string;
+    startDate?: Date;
+    endDate?: Date;
+    search?: string;
+  }): Promise<{ data: NFCEvent[]; total: number }>;
   createNFCEvent(event: InsertNFCEvent): Promise<NFCEvent>;
 
   // ESG Metrics
@@ -258,6 +299,93 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users);
   }
 
+  async getUsersWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    role?: string;
+    active?: boolean;
+    companyId?: string;
+    search?: string;
+  }): Promise<{ data: Omit<User, 'password'>[]; total: number }> {
+    const { page, limit, sortBy = "createdAt", sortOrder = "desc", role, active, companyId, search } = params;
+    const offset = (page - 1) * limit;
+
+    // Build WHERE clauses
+    const whereClauses: (SQL | undefined)[] = [];
+
+    // Role filter
+    if (role) {
+      whereClauses.push(eq(users.role, role as any));
+    }
+
+    // Active filter
+    if (active !== undefined) {
+      whereClauses.push(eq(users.active, active));
+    }
+
+    // CompanyId filter
+    if (companyId) {
+      whereClauses.push(eq(users.companyId, companyId));
+    }
+
+    // Search across username, email, fullName, rut
+    if (search) {
+      whereClauses.push(
+        buildSearchClause(search, [users.username, users.email, users.fullName, users.rut])
+      );
+    }
+
+    const whereClause = combineWhereClauses(whereClauses);
+
+    // Get total count
+    const countQuery = whereClause
+      ? db.select({ count: sql<number>`count(*)::int` }).from(users).where(whereClause)
+      : db.select({ count: sql<number>`count(*)::int` }).from(users);
+
+    const [{ count: total }] = await countQuery;
+
+    // Build sort column
+    const sortColumn = sortBy === "username" ? users.username :
+                       sortBy === "fullName" ? users.fullName :
+                       sortBy === "createdAt" ? users.createdAt :
+                       users.createdAt;
+
+    const orderByClause = sortOrder === "asc" ? sortColumn : sql`${sortColumn} DESC`;
+
+    // Get paginated data (exclude password)
+    const query = whereClause
+      ? db.select({
+          id: users.id,
+          username: users.username,
+          email: users.email,
+          fullName: users.fullName,
+          rut: users.rut,
+          role: users.role,
+          companyId: users.companyId,
+          customPanels: users.customPanels,
+          active: users.active,
+          createdAt: users.createdAt,
+        }).from(users).where(whereClause).orderBy(orderByClause).limit(limit).offset(offset)
+      : db.select({
+          id: users.id,
+          username: users.username,
+          email: users.email,
+          fullName: users.fullName,
+          rut: users.rut,
+          role: users.role,
+          companyId: users.companyId,
+          customPanels: users.customPanels,
+          active: users.active,
+          createdAt: users.createdAt,
+        }).from(users).orderBy(orderByClause).limit(limit).offset(offset);
+
+    const data = await query;
+
+    return { data, total };
+  }
+
   async updateUser(id: string, userData: Partial<InsertUser>): Promise<User | undefined> {
     const [user] = await db.update(users).set(userData).where(eq(users.id, id)).returning();
     return user;
@@ -306,6 +434,65 @@ export class DatabaseStorage implements IStorage {
 
   async getAllProviders(): Promise<Provider[]> {
     return await db.select().from(providers);
+  }
+
+  async getProvidersWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    status?: string;
+    active?: boolean;
+    search?: string;
+  }): Promise<{ data: Provider[]; total: number }> {
+    const { page, limit, sortBy = "createdAt", sortOrder = "desc", status, active, search } = params;
+    const offset = (page - 1) * limit;
+
+    // Build WHERE clauses
+    const whereClauses: (SQL | undefined)[] = [];
+
+    // Status filter
+    if (status) {
+      whereClauses.push(eq(providers.status, status as any));
+    }
+
+    // Active filter
+    if (active !== undefined) {
+      whereClauses.push(eq(providers.active, active));
+    }
+
+    // Search across name, rut, email
+    if (search) {
+      whereClauses.push(
+        buildSearchClause(search, [providers.name, providers.rut, providers.email])
+      );
+    }
+
+    const whereClause = combineWhereClauses(whereClauses);
+
+    // Get total count
+    const countQuery = whereClause
+      ? db.select({ count: sql<number>`count(*)::int` }).from(providers).where(whereClause)
+      : db.select({ count: sql<number>`count(*)::int` }).from(providers);
+
+    const [{ count: total }] = await countQuery;
+
+    // Build sort column
+    const sortColumn = sortBy === "name" ? providers.name :
+                       sortBy === "createdAt" ? providers.createdAt :
+                       sortBy === "currentCapacity" ? providers.currentCapacity :
+                       providers.createdAt;
+
+    const orderByClause = sortOrder === "asc" ? sortColumn : sql`${sortColumn} DESC`;
+
+    // Get paginated data
+    const query = whereClause
+      ? db.select().from(providers).where(whereClause).orderBy(orderByClause).limit(limit).offset(offset)
+      : db.select().from(providers).orderBy(orderByClause).limit(limit).offset(offset);
+
+    const data = await query;
+
+    return { data, total };
   }
 
   async createProvider(insertProvider: InsertProvider): Promise<Provider> {
@@ -500,6 +687,98 @@ export class DatabaseStorage implements IStorage {
       .where(eq(workflowHistory.certificationId, certificationId));
   }
 
+  async getWorkflowHistoryWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    certificationId?: string;
+    phase?: string;
+    startDate?: Date;
+    endDate?: Date;
+    search?: string;
+  }): Promise<{ data: any[]; total: number }> {
+    const { page, limit, sortBy = "createdAt", sortOrder = "desc", certificationId, phase, startDate, endDate, search } = params;
+    const offset = (page - 1) * limit;
+
+    // Build WHERE clauses
+    const whereClauses: (SQL | undefined)[] = [];
+
+    // CertificationId filter
+    if (certificationId) {
+      whereClauses.push(eq(workflowHistory.certificationId, certificationId));
+    }
+
+    // Phase filter
+    if (phase) {
+      whereClauses.push(eq(workflowHistory.phase, phase));
+    }
+
+    // Date range filter
+    if (startDate || endDate) {
+      whereClauses.push(
+        buildDateRangeClause(workflowHistory.createdAt, startDate, endDate)
+      );
+    }
+
+    // Search across phase, notes
+    if (search) {
+      whereClauses.push(
+        buildSearchClause(search, [workflowHistory.phase, workflowHistory.notes])
+      );
+    }
+
+    const whereClause = combineWhereClauses(whereClauses);
+
+    // Get total count
+    const countQuery = whereClause
+      ? db.select({ count: sql<number>`count(*)::int` }).from(workflowHistory).where(whereClause)
+      : db.select({ count: sql<number>`count(*)::int` }).from(workflowHistory);
+
+    const [{ count: total }] = await countQuery;
+
+    // Build sort column
+    const sortColumn = sortBy === "phase" ? workflowHistory.phase :
+                       sortBy === "createdAt" ? workflowHistory.createdAt :
+                       workflowHistory.createdAt;
+
+    const orderByClause = sortOrder === "asc" ? sortColumn : sql`${sortColumn} DESC`;
+
+    // Get paginated data with user joins
+    const query = whereClause
+      ? db.select({
+          history: workflowHistory,
+          user: {
+            id: users.id,
+            username: users.username,
+            fullName: users.fullName,
+            role: users.role,
+          },
+        }).from(workflowHistory)
+          .leftJoin(users, eq(workflowHistory.userId, users.id))
+          .where(whereClause)
+          .orderBy(orderByClause)
+          .limit(limit)
+          .offset(offset)
+      : db.select({
+          history: workflowHistory,
+          user: {
+            id: users.id,
+            username: users.username,
+            fullName: users.fullName,
+            role: users.role,
+          },
+        }).from(workflowHistory)
+          .leftJoin(users, eq(workflowHistory.userId, users.id))
+          .orderBy(orderByClause)
+          .limit(limit)
+          .offset(offset);
+
+    const data = await query;
+
+    return { data, total };
+  }
+
   async createWorkflowHistory(insertHistory: InsertWorkflowHistory): Promise<WorkflowHistory> {
     const [history] = await db.insert(workflowHistory).values(insertHistory).returning();
     return history;
@@ -508,6 +787,73 @@ export class DatabaseStorage implements IStorage {
   // NFC Events
   async getNFCEvents(certificationId: string): Promise<NFCEvent[]> {
     return await db.select().from(nfcEvents).where(eq(nfcEvents.certificationId, certificationId));
+  }
+
+  async getNFCEventsWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    certificationId?: string;
+    action?: string;
+    startDate?: Date;
+    endDate?: Date;
+    search?: string;
+  }): Promise<{ data: NFCEvent[]; total: number }> {
+    const { page, limit, sortBy = "createdAt", sortOrder = "desc", certificationId, action, startDate, endDate, search } = params;
+    const offset = (page - 1) * limit;
+
+    // Build WHERE clauses
+    const whereClauses: (SQL | undefined)[] = [];
+
+    // CertificationId filter
+    if (certificationId) {
+      whereClauses.push(eq(nfcEvents.certificationId, certificationId));
+    }
+
+    // Action filter
+    if (action) {
+      whereClauses.push(eq(nfcEvents.action, action));
+    }
+
+    // Date range filter
+    if (startDate || endDate) {
+      whereClauses.push(
+        buildDateRangeClause(nfcEvents.createdAt, startDate, endDate)
+      );
+    }
+
+    // Search across nfcTag, location, userName
+    if (search) {
+      whereClauses.push(
+        buildSearchClause(search, [nfcEvents.nfcTag, nfcEvents.location, nfcEvents.userName])
+      );
+    }
+
+    const whereClause = combineWhereClauses(whereClauses);
+
+    // Get total count
+    const countQuery = whereClause
+      ? db.select({ count: sql<number>`count(*)::int` }).from(nfcEvents).where(whereClause)
+      : db.select({ count: sql<number>`count(*)::int` }).from(nfcEvents);
+
+    const [{ count: total }] = await countQuery;
+
+    // Build sort column
+    const sortColumn = sortBy === "action" ? nfcEvents.action :
+                       sortBy === "createdAt" ? nfcEvents.createdAt :
+                       nfcEvents.createdAt;
+
+    const orderByClause = sortOrder === "asc" ? sortColumn : sql`${sortColumn} DESC`;
+
+    // Get paginated data
+    const query = whereClause
+      ? db.select().from(nfcEvents).where(whereClause).orderBy(orderByClause).limit(limit).offset(offset)
+      : db.select().from(nfcEvents).orderBy(orderByClause).limit(limit).offset(offset);
+
+    const data = await query;
+
+    return { data, total };
   }
 
   async createNFCEvent(insertEvent: InsertNFCEvent): Promise<NFCEvent> {
