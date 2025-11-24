@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
@@ -10,62 +11,73 @@ import { AppBreadcrumbs } from "@/components/AppBreadcrumbs";
 import ThemeToggle from "@/components/ThemeToggle";
 import UserMenu from "@/components/UserMenu";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PageLoader from "@/components/PageLoader";
 
+// Critical pages - loaded immediately
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
-import Certifications from "@/pages/Certifications";
-import CertificationDetail from "@/pages/CertificationDetail";
-import CPSPage from "@/pages/CPSPage";
-import Providers from "@/pages/Providers";
-import ProvidersDirectory from "@/pages/ProvidersDirectory";
-import Traceability from "@/pages/Traceability";
-import TraceabilityLanding from "@/pages/TraceabilityLanding";
-import ESG from "@/pages/ESG";
-import Roles from "@/pages/Roles";
-import UserManagement from "@/pages/UserManagement";
-import PackagingCertification from "@/pages/PackagingCertification";
-import ShipmentsList from "@/pages/ShipmentsList";
-import ValidateQR from "@/pages/ValidateQR";
-import ValidateNFC from "@/pages/ValidateNFC";
-import NFCTrack from "@/pages/NFCTrack";
-import NFCScanning from "@/pages/NFCScanning";
-import DigitalPassport from "@/pages/DigitalPassport";
-import LoginSettings from "@/pages/LoginSettings";
-import Reports from "@/pages/Reports";
-import Manual from "@/pages/Manual";
-import Procedimientos from "@/pages/Procedimientos";
-import SolicitarCertificacion from "@/pages/SolicitarCertificacion";
-import AutoEvaluacion from "@/pages/AutoEvaluacion";
-import Solicitudes from "@/pages/admin/Solicitudes";
 import NotFound from "@/pages/not-found";
 
-// Role-specific dashboards
-import AdminDashboard from "@/pages/dashboards/AdminDashboard";
-import GerenteGeneralDashboard from "@/pages/dashboards/GerenteGeneralDashboard";
-import ManagerOperacionesDashboard from "@/pages/dashboards/ManagerOperacionesDashboard";
-import CPSDashboard from "@/pages/dashboards/CPSDashboard";
-import EvaluadorDashboard from "@/pages/dashboards/EvaluadorDashboard";
-import AuditorDashboard from "@/pages/dashboards/AuditorDashboard";
-import ComiteDashboard from "@/pages/dashboards/ComiteDashboard";
-import ProveedorDashboard from "@/pages/dashboards/ProveedorDashboard";
-import ClienteMineriaDashboard from "@/pages/dashboards/ClienteMineriaDashboard";
-import ViewerDashboard from "@/pages/dashboards/ViewerDashboard";
-import AnalistaDashboard from "@/pages/dashboards/AnalistaDashboard";
-import CoordinadorDashboard from "@/pages/dashboards/CoordinadorDashboard";
-import TecnicoDashboard from "@/pages/dashboards/TecnicoDashboard";
-import InspectorDashboard from "@/pages/dashboards/InspectorDashboard";
-import SupervisorDashboard from "@/pages/dashboards/SupervisorDashboard";
-import ProgramadorNFCDashboard from "@/pages/dashboards/ProgramadorNFCDashboard";
+// Lazy-loaded pages for code splitting
+const Certifications = lazy(() => import("@/pages/Certifications"));
+const CertificationDetail = lazy(() => import("@/pages/CertificationDetail"));
+const CPSPage = lazy(() => import("@/pages/CPSPage"));
+const Providers = lazy(() => import("@/pages/Providers"));
+const ProvidersDirectory = lazy(() => import("@/pages/ProvidersDirectory"));
+const Traceability = lazy(() => import("@/pages/Traceability"));
+const TraceabilityLanding = lazy(() => import("@/pages/TraceabilityLanding"));
+const ESG = lazy(() => import("@/pages/ESG"));
+const Roles = lazy(() => import("@/pages/Roles"));
+const UserManagement = lazy(() => import("@/pages/UserManagement"));
+const PackagingCertification = lazy(() => import("@/pages/PackagingCertification"));
+const ShipmentsList = lazy(() => import("@/pages/ShipmentsList"));
+const ValidateQR = lazy(() => import("@/pages/ValidateQR"));
+const ValidateNFC = lazy(() => import("@/pages/ValidateNFC"));
+const NFCTrack = lazy(() => import("@/pages/NFCTrack"));
+const NFCScanning = lazy(() => import("@/pages/NFCScanning"));
+const DigitalPassport = lazy(() => import("@/pages/DigitalPassport"));
+const LoginSettings = lazy(() => import("@/pages/LoginSettings"));
+const Reports = lazy(() => import("@/pages/Reports"));
+const Manual = lazy(() => import("@/pages/Manual"));
+const Procedimientos = lazy(() => import("@/pages/Procedimientos"));
+const SolicitarCertificacion = lazy(() => import("@/pages/SolicitarCertificacion"));
+const AutoEvaluacion = lazy(() => import("@/pages/AutoEvaluacion"));
+const Solicitudes = lazy(() => import("@/pages/admin/Solicitudes"));
+
+// Role-specific dashboards - lazy loaded
+const AdminDashboard = lazy(() => import("@/pages/dashboards/AdminDashboard"));
+const GerenteGeneralDashboard = lazy(() => import("@/pages/dashboards/GerenteGeneralDashboard"));
+const ManagerOperacionesDashboard = lazy(() => import("@/pages/dashboards/ManagerOperacionesDashboard"));
+const CPSDashboard = lazy(() => import("@/pages/dashboards/CPSDashboard"));
+const EvaluadorDashboard = lazy(() => import("@/pages/dashboards/EvaluadorDashboard"));
+const AuditorDashboard = lazy(() => import("@/pages/dashboards/AuditorDashboard"));
+const ComiteDashboard = lazy(() => import("@/pages/dashboards/ComiteDashboard"));
+const ProveedorDashboard = lazy(() => import("@/pages/dashboards/ProveedorDashboard"));
+const ClienteMineriaDashboard = lazy(() => import("@/pages/dashboards/ClienteMineriaDashboard"));
+const ViewerDashboard = lazy(() => import("@/pages/dashboards/ViewerDashboard"));
+const AnalistaDashboard = lazy(() => import("@/pages/dashboards/AnalistaDashboard"));
+const CoordinadorDashboard = lazy(() => import("@/pages/dashboards/CoordinadorDashboard"));
+const TecnicoDashboard = lazy(() => import("@/pages/dashboards/TecnicoDashboard"));
+const InspectorDashboard = lazy(() => import("@/pages/dashboards/InspectorDashboard"));
+const SupervisorDashboard = lazy(() => import("@/pages/dashboards/SupervisorDashboard"));
+const ProgramadorNFCDashboard = lazy(() => import("@/pages/dashboards/ProgramadorNFCDashboard"));
 
 function Router() {
   return (
-    <Switch>
+    <Suspense fallback={<PageLoader />}>
+      <Switch>
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
-      <Route path="/verify" component={TraceabilityLanding} />
-      <Route path="/solicitar-certificacion" component={SolicitarCertificacion} />
-      <Route path="/auto-evaluacion" component={AutoEvaluacion} />
+      <Route path="/verify">
+        <TraceabilityLanding />
+      </Route>
+      <Route path="/solicitar-certificacion">
+        <SolicitarCertificacion />
+      </Route>
+      <Route path="/auto-evaluacion">
+        <AutoEvaluacion />
+      </Route>
       <Route path="/dashboard">
         <ProtectedRoute>
           <Dashboard />
@@ -146,7 +158,9 @@ function Router() {
           <Manual />
         </ProtectedRoute>
       </Route>
-      <Route path="/procedimientos" component={Procedimientos} />
+      <Route path="/procedimientos">
+        <Procedimientos />
+      </Route>
       
       {/* Role-specific Dashboards */}
       <Route path="/dashboard/admin">
@@ -230,16 +244,23 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
-      <Route path="/validate/:qrCode" component={ValidateQR} />
-      <Route path="/validate-nfc" component={ValidateNFC} />
+      <Route path="/validate/:qrCode">
+        <ValidateQR />
+      </Route>
+      <Route path="/validate-nfc">
+        <ValidateNFC />
+      </Route>
       <Route path="/nfc-scanning">
         <ProtectedRoute allowedRoles={['viewer', 'inspector', 'cliente_mineria', 'auditor', 'admin', 'tecnico']}>
           <NFCScanning />
         </ProtectedRoute>
       </Route>
-      <Route path="/pasaporte-digital/:qrCode" component={DigitalPassport} />
+      <Route path="/pasaporte-digital/:qrCode">
+        <DigitalPassport />
+      </Route>
       <Route component={NotFound} />
-    </Switch>
+      </Switch>
+    </Suspense>
   );
 }
 

@@ -127,14 +127,14 @@ export function registerDashboardRoutes(app: Express) {
   // CPS Dashboard
   app.get("/api/dashboards/cps", requireAuth, async (_req: Request, res: Response) => {
     try {
-      const catalog = await storage.getAllCPSCatalog();
-      const active = catalog.filter(c => c.status === "active");
+      const catalog = await storage.getAllCPS();
+      const active = catalog.filter((c: any) => c.status === "active");
       res.json({
-        catalogItems: catalog.length,
+        catalogTotal: catalog.length,
         activeItems: active.length,
-        materialsSupported: new Set(catalog.map(c => c.material)).size,
-        avgRecyclability: Math.round(catalog.reduce((sum, c) => sum + c.recyclability, 0) / catalog.length),
-        catalogItems: catalog.slice(0, 6).map(c => ({
+        materialsSupported: new Set(catalog.map((c: any) => c.material)).size,
+        avgRecyclability: Math.round(catalog.reduce((sum: number, c: any) => sum + c.recyclability, 0) / catalog.length),
+        catalogItems: catalog.slice(0, 6).map((c: any) => ({
           id: c.id,
           code: c.code,
           material: c.material,
