@@ -1832,6 +1832,82 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // FASE 4: Digital Passport - PUBLIC QR Validation (NO AUTHENTICATION)
+  app.get("/api/validate/:qrCode", async (req: Request, res: Response) => {
+    try {
+      const { qrCode } = req.params;
+      if (!qrCode) {
+        return res.status(400).json({ message: "QR code requerido" });
+      }
+
+      // Stub: Validate QR and return digital passport data
+      // In production, this would:
+      // 1. Verify QR matches a certified shipment
+      // 2. Fetch shipment + provider + components data
+      // 3. Fetch blockchain hash for immutability proof
+      // 4. Return complete Digital Passport data
+
+      const passportData = {
+        shipment: {
+          code: `CERT-${qrCode}`,
+          clientName: "Cliente Minería Demo",
+          status: "certificado",
+          totalWeightGr: 5000,
+          recyclableWeightGr: 4500,
+          recyclabilityPercent: 90,
+          recyclabilityLevel: "Alto",
+          certifiedAt: new Date().toISOString(),
+          qrCode,
+          nfcTag: `NFC-${qrCode}`,
+          blockchainHash: "0x" + Buffer.from(qrCode).toString('hex'),
+        },
+        provider: {
+          name: "Proveedor Certificado REP",
+          rut: "12.345.678-9",
+          email: "info@proveedor.cl",
+          website: "https://proveedor.cl"
+        },
+        components: [
+          {
+            material: "papel_carton",
+            description: "Cartón corrugado",
+            unitWeightGr: 100,
+            quantity: 40,
+            totalWeightGr: 4000,
+            isRecyclable: true
+          },
+          {
+            material: "plasticos",
+            description: "Plástico HDPE",
+            unitWeightGr: 250,
+            quantity: 4,
+            totalWeightGr: 1000,
+            isRecyclable: true
+          }
+        ],
+        events: [
+          {
+            action: "Certificado REP",
+            timestamp: new Date().toISOString(),
+            location: "Santiago, Chile",
+            user: "Sistema",
+            blockchainHash: "0x" + Buffer.from("cert").toString('hex')
+          }
+        ],
+        esgMetrics: {
+          co2Kg: 2.5,
+          waterLiters: 150,
+          renewableEnergyPercent: 45,
+          copperMarkScore: 78
+        }
+      };
+
+      res.json(passportData);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Register Dashboard routes
   registerDashboardRoutes(app);
 

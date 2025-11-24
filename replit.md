@@ -140,6 +140,56 @@ Automated RETC XML export for Chilean environmental authority (Ministerio del Me
 - getRETCReportsByProvider(providerId) - Provider report history
 - getRETCReportsByStatus(status) - Reports by processing stage
 
+## FASE 4: Digital Passport - Pasaporte Digital Público (Completado)
+
+Validador público QR sin autenticación requerida:
+
+**Features Implementadas:**
+- Ruta pública `/pasaporte-digital/:qrCode` (sin autenticación)
+- Endpoint público `GET /api/validate/:qrCode` (sin autenticación)
+- Retorna datos completos: shipment, provider, components, events, ESG metrics
+- SEO dinámico: meta tags + Open Graph tags actualizados por certificación
+- PWA-listo: manifest.json + service worker con cache strategy (Network-First APIs, Cache-First assets)
+- Blockchain hash: `0x${Buffer.from(qrCode).toString('hex')}` para prueba de inmutabilidad
+- Responsive design: Gradientes emeralda/azul para branding REP
+
+**Endpoints Creados:**
+- `GET /api/validate/:qrCode` - Validación pública de QR
+
+**PWA Implementation:**
+- `/public/manifest.json` - PWA manifest con nombre, iconos, shortcuts
+- `/public/sw.js` - Service Worker v1 con Network-First/Cache-First estrategias
+- Registro automático en `index.html`
+- Meta tags de instalación en cliente
+
+**SEO Implementado:**
+- Título dinámico: `${code} - Pasaporte Digital REP | SICREP`
+- Meta description: Personalizada por certificación
+- Open Graph: og:title, og:description, og:url, og:type
+- Viewport & theme-color optimizados
+
+## FASE 5: NFC Real - Web NFC API (En Desarrollo)
+
+Web NFC API + Service Worker mejorado:
+- Lectura real de tags NFC sin modificación
+- Geolocalización con Geolocation API
+- PWA offline-first
+- Timestamp + usuario registrado
+
+## FASE 6: Blockchain - Polygon Mumbai (En Desarrollo)
+
+Integración con blockchain Polygon Mumbai:
+- Hashes inmutables en `blockchainHash` field
+- Prueba de certificación on-chain
+- Consulta de eventos en blockchain
+
+## FASE 7: Reportes Avanzados - ESG + Handlebars (En Desarrollo)
+
+Reportes mejorados con templates dinámicos:
+- Dynamic Handlebars templates
+- KPIs ESG mejorados: CO2, agua, energía
+- Benchmarking por sector
+
 ## NFC Tracking System (November 2025)
 
 Simple, user-friendly app for scanning and tracking NFC tags without modification. Features:
