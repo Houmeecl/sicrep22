@@ -1,5 +1,6 @@
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql, SQL } from "drizzle-orm";
+import { buildSearchClause, combineWhereClauses, buildDateRangeClause } from "./pagination";
 import {
   type User, type InsertUser,
   type Company, type InsertCompany,
@@ -75,6 +76,17 @@ export interface IStorage {
   getCertificationWithRelations(id: string): Promise<any>;
   getAllCertifications(): Promise<Certification[]>;
   getAllCertificationsWithProviders(): Promise<any[]>;
+  getCertificationsWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    status?: string;
+    providerId?: string;
+    startDate?: Date;
+    endDate?: Date;
+    search?: string;
+  }): Promise<{ data: any[]; total: number }>;
   createCertification(certification: InsertCertification): Promise<Certification>;
   updateCertification(id: string, certification: Partial<InsertCertification>): Promise<Certification | undefined>;
 
@@ -368,6 +380,98 @@ export class DatabaseStorage implements IStorage {
       .from(certifications)
       .leftJoin(providers, eq(certifications.providerId, providers.id))
       .leftJoin(users, eq(certifications.assignedTo, users.id));
+  }
+
+  async getCertificationsWithPagination(params: {
+    page: number;
+    limit: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+    status?: string;
+    providerId?: string;
+    startDate?: Date;
+    endDate?: Date;
+    search?: string;
+  }): Promise<{ data: any[]; total: number }> {
+    const { page, limit, sortBy, sortOrder = "desc", status, providerId, startDate, endDate, search } = params;
+    
+    // Calculate offset from page/limit
+    const offset = (page - 1) * limit;
+
+    // Build WHERE conditions array
+    const conditions: (SQL | undefined)[] = [];
+
+    // Status filter
+    if (status) {
+      conditions.push(eq(certifications.status, status));
+    }
+
+    // Provider filter
+    if (providerId) {
+      conditions.push(eq(certifications.providerId, providerId));
+    }
+
+    // Date range filter using helper
+    if (startDate || endDate) {
+      conditions.push(buildDateRangeClause(certifications.createdAt, { startDate, endDate }));
+    }
+
+    // Search filter using helper
+    if (search) {
+      conditions.push(buildSearchClause(search, [certifications.code, providers.name]));
+    }
+
+    // Combine all WHERE clauses using helper
+    const whereClause = combineWhereClauses(conditions);
+
+    // Define allowed sort columns and select based on sortBy
+    const orderColumn = (() => {
+      switch (sortBy) {
+        case "code": return certifications.code;
+        case "status": return certifications.status;
+        case "currentPhase": return certifications.currentPhase;
+        case "createdAt":
+        default: return certifications.createdAt;
+      }
+    })();
+
+    // Build order direction
+    const orderDir = sortOrder === "asc" ? sql`ASC` : sql`DESC`;
+    const orderByClause = sql`${orderColumn} ${orderDir}`;
+
+    // Get total count
+    const countQuery = db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(certifications)
+      .leftJoin(providers, eq(certifications.providerId, providers.id));
+
+    if (whereClause) {
+      countQuery.where(whereClause);
+    }
+
+    const [{ count: total }] = await countQuery;
+
+    // Get paginated data
+    const dataQuery = db
+      .select({
+        certification: certifications,
+        provider: providers,
+        assignedUser: users,
+      })
+      .from(certifications)
+      .leftJoin(providers, eq(certifications.providerId, providers.id))
+      .leftJoin(users, eq(certifications.assignedTo, users.id))
+      .orderBy(orderByClause)
+      .limit(limit)
+      .offset(offset);
+
+    if (whereClause) {
+      dataQuery.where(whereClause);
+    }
+
+    const data = await dataQuery;
+
+    return { data, total };
   }
 
   async createCertification(insertCert: InsertCertification): Promise<Certification> {
