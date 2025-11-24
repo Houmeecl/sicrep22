@@ -556,10 +556,18 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Certifications routes
+  // Certifications routes - Get all with JOIN (no N+1)
   app.get("/api/certifications", requireAuth, async (_req: Request, res: Response) => {
     try {
-      const certs = await storage.getAllCertificationsWithProviders();
+      const certsData = await storage.getAllCertificationsWithProviders();
+      
+      // Flatten for API consistency (but keep storage helpers nested)
+      const certs = certsData.map((item: any) => ({
+        ...item.certification,
+        provider: item.provider,
+        assignedUser: item.assignedUser,
+      }));
+      
       res.json(certs);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -572,11 +580,11 @@ export function registerRoutes(app: Express): Server {
       const { id } = req.params;
       const certData = await storage.getCertificationWithRelations(id);
       
-      if (!certData || !certData.certification) {
+      if (!certData) {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
       
-      // Flatten response for frontend compatibility
+      // Flatten for API consistency (but keep storage helpers nested)
       const response = {
         ...certData.certification,
         provider: certData.provider,
@@ -652,7 +660,7 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
       
-      const cert = certData.certification; // Extract certification object from JOIN result
+      const cert = certData.certification;
       
       // Official 10-phase workflow according to SICREP_Workflow_Completo
       const phaseOrder = [
@@ -712,7 +720,7 @@ export function registerRoutes(app: Express): Server {
         updates.qrCode = `QR-${updates.nfcTag}`;
       }
       
-      const updatedCert = await storage.updateCertification(id, updates);
+      await storage.updateCertification(id, updates);
       
       await storage.createWorkflowHistory({
         certificationId: id,
@@ -729,7 +737,21 @@ export function registerRoutes(app: Express): Server {
         status: "success",
       });
       
-      res.json(updatedCert);
+      // Refetch with JOINs to include related data for response
+      const refreshedData = await storage.getCertificationWithRelations(id);
+      if (!refreshedData) {
+        return res.status(404).json({ message: "Error al recuperar la certificación actualizada" });
+      }
+      
+      // Flatten for API consistency
+      const response = {
+        ...refreshedData.certification,
+        provider: refreshedData.provider,
+        cps: refreshedData.cps,
+        assignedUser: refreshedData.assignedUser,
+      };
+      
+      res.json(response);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -745,7 +767,7 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
       
-      const cert = certData.certification; // Extract certification from JOIN result
+      const cert = certData.certification;
       const provider = certData.provider;
       const cps = certData.cps;
       
@@ -808,7 +830,7 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
       
-      const cert = certData.certification; // Extract certification object from JOIN result
+      const cert = certData.certification;
       
       const scoreTotal = (scoreDocumentales || 0) + (scoreOperativos || 0) + (scoreValorAgregado || 0);
       
@@ -820,7 +842,7 @@ export function registerRoutes(app: Express): Server {
       const qrCode = `QR-${nfcTag}`;
       
       // Update certification with scores and codes
-      const updatedCert = await storage.updateCertification(id, {
+      await storage.updateCertification(id, {
         scoreDocumentales: scoreDocumentales || 0,
         scoreOperativos: scoreOperativos || 0,
         scoreValorAgregado: scoreValorAgregado || 0,
@@ -860,7 +882,21 @@ export function registerRoutes(app: Express): Server {
         status: scoreTotal >= 60 ? "success" : "warning",
       });
       
-      res.json(updatedCert);
+      // Refetch with JOINs to include related data for response
+      const refreshedData = await storage.getCertificationWithRelations(id);
+      if (!refreshedData) {
+        return res.status(404).json({ message: "Error al recuperar la certificación actualizada" });
+      }
+      
+      // Flatten for API consistency
+      const response = {
+        ...refreshedData.certification,
+        provider: refreshedData.provider,
+        cps: refreshedData.cps,
+        assignedUser: refreshedData.assignedUser,
+      };
+      
+      res.json(response);
     } catch (error: any) {
       console.error("Error completing certification:", error);
       res.status(500).json({ message: error.message });
