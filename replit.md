@@ -98,3 +98,25 @@ Preferred communication style: Simple, everyday language.
     - `/api/internal/health/ready`: Protected readiness probe (DB connectivity, memory usage, env vars)
     - `/api/internal/metrics`: Protected Prometheus-compatible metrics endpoint
     - Auth: X-Monitoring-Token header or authenticated session required in production
+
+### Service Resilience
+12. **Resilience Module (`server/resilience.ts`)**: Comprehensive resilience infrastructure for external service integrations:
+    - `retry()`: Generic retry with exponential backoff (configurable maxAttempts, delays, backoff factor)
+    - `withTimeout()`: Promise timeout wrapper with automatic cleanup
+    - `CircuitBreaker` class: Full circuit breaker pattern (CLOSED/OPEN/HALF_OPEN states, configurable thresholds)
+    - `shouldRetryNetworkError()`: Network error classifier (5xx, timeouts, connection errors)
+    - `shouldRetryDatabaseError()`: Database error classifier (connection errors, serialization failures)
+    - `withDatabaseRetry()`: Convenient database operation wrapper
+
+13. **Email Service Resilience (`server/services/email.ts`)**: Triple-layer protection for email operations:
+    - Dedicated circuit breaker (3 failure threshold, 30s timeout, 60s reset)
+    - Retry logic with exponential backoff (3 attempts, 2s→10s delays)
+    - 30s timeout per send attempt
+    - Structured logging for retries and circuit state changes
+
+14. **Object Storage Resilience (`server/objectStorage.ts`)**: Resilient uploads to Google Cloud Storage:
+    - Dedicated circuit breaker (5 failure threshold, 60s timeout, 120s reset)
+    - Applied to `uploadPDF()` and `uploadRETCXML()` methods
+    - Retry with exponential backoff (3 attempts, 1s→10s delays)
+    - 60s timeout per upload operation
+    - Comprehensive structured logging
