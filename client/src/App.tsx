@@ -52,6 +52,7 @@ import ViewerDashboard from "@/pages/dashboards/ViewerDashboard";
 import AnalistaDashboard from "@/pages/dashboards/AnalistaDashboard";
 import CoordinadorDashboard from "@/pages/dashboards/CoordinadorDashboard";
 import TecnicoDashboard from "@/pages/dashboards/TecnicoDashboard";
+import TecnicoRFIDDashboard from "@/pages/dashboards/TecnicoRFIDDashboard";
 import InspectorDashboard from "@/pages/dashboards/InspectorDashboard";
 import SupervisorDashboard from "@/pages/dashboards/SupervisorDashboard";
 import ProgramadorNFCDashboard from "@/pages/dashboards/ProgramadorNFCDashboard";
@@ -210,6 +211,16 @@ function Router() {
       <Route path="/dashboard/tecnico">
         <ProtectedRoute allowedRoles={['tecnico']}>
           <TecnicoDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboard/tecnico-rfid">
+        <ProtectedRoute allowedRoles={['tecnico_rfid', 'admin']}>
+          <TecnicoRFIDDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/rfid-devices">
+        <ProtectedRoute allowedRoles={['tecnico_rfid', 'admin', 'tecnico']}>
+          <TecnicoRFIDDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/dashboard/inspector">
