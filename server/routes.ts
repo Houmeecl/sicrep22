@@ -17,6 +17,7 @@ import {
   insertLoginConfigSchema,
   insertCertificationRequestSchema,
 } from "@shared/schema";
+import { AVAILABLE_PANELS } from "@shared/panel-permissions";
 import bcrypt from "bcrypt";
 import multer from "multer";
 import {
@@ -191,9 +192,16 @@ export function registerRoutes(app: Express): Server {
       const validatedData = insertUserSchema.parse(req.body);
       const hashedPassword = await bcrypt.hash(validatedData.password, 10);
       
+      // If role is admin and no custom panels, automatically assign all panels
+      let panelsToAssign = validatedData.customPanels;
+      if (validatedData.role === 'admin' && !validatedData.customPanels) {
+        panelsToAssign = AVAILABLE_PANELS.map(p => p.id);
+      }
+      
       const user = await storage.createUser({
         ...validatedData,
         password: hashedPassword,
+        customPanels: panelsToAssign,
       });
       
       const { password: _, ...userWithoutPassword } = user;
