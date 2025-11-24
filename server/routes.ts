@@ -1930,18 +1930,75 @@ export function registerRoutes(app: Express): Server {
 
   // ========== CERTIFICATION REQUESTS ROUTES ==========
   // Public route - no authentication required
-  app.post("/api/public/certification-requests", uploadLimiter, upload.array('documents', 5), async (req: Request, res: Response) => {
+  app.post("/api/public/certification-requests", uploadLimiter, upload.fields([
+    { name: 'documents', maxCount: 5 },
+    { name: 'paymentProof', maxCount: 1 }
+  ]), async (req: Request, res: Response) => {
     try {
       const validatedData = insertCertificationRequestSchema.parse(req.body);
       
-      const files = req.files as Express.Multer.File[];
-      const documents = files ? files.map(file => ({
-        fileName: file.originalname,
-        fileSize: file.size,
-        fileType: file.mimetype,
-        fileData: file.buffer.toString('base64'),
-        category: file.fieldname || 'otros'
-      })) : [];
+      const filesObj = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const documents: Array<{
+        fileName: string;
+        fileSize: number;
+        fileType: string;
+        fileData: string;
+        category: string;
+      }> = [];
+
+      // Add regular documents
+      if (filesObj.documents) {
+        filesObj.documents.forEach(file => {
+          documents.push({
+            fileName: file.originalname,
+            fileSize: file.size,
+            fileType: file.mimetype,
+            fileData: file.buffer.toString('base64'),
+            category: 'otros'
+          });
+        });
+      }
+
+      // Add payment proof with specific category
+      if (filesObj.paymentProof && filesObj.paymentProof[0]) {
+        const paymentFile = filesObj.paymentProof[0];
+        documents.push({
+          fileName: paymentFile.originalname,
+          fileSize: paymentFile.size,
+          fileType: paymentFile.mimetype,
+          fileData: paymentFile.buffer.toString('base64'),
+          category: 'paymentProof'
+        });
+      }
+
+      // Validate payment proof requirement server-side
+      if (validatedData.paymentMethod === 'transferencia') {
+        const hasPaymentProof = documents.some(doc => doc.category === 'paymentProof');
+        if (!hasPaymentProof) {
+          return res.status(400).json({ 
+            message: 'Debe adjuntar el comprobante de pago para transferencias bancarias' 
+          });
+        }
+
+        // Validate file type and size for payment proof
+        const paymentProofDoc = documents.find(doc => doc.category === 'paymentProof');
+        if (paymentProofDoc) {
+          const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+          const maxSize = 1024 * 1024; // 1MB
+
+          if (!validTypes.includes(paymentProofDoc.fileType)) {
+            return res.status(400).json({
+              message: 'Formato de comprobante inválido. Solo se permiten archivos JPG, PNG o PDF'
+            });
+          }
+
+          if (paymentProofDoc.fileSize > maxSize) {
+            return res.status(400).json({
+              message: 'El comprobante de pago debe pesar menos de 1MB'
+            });
+          }
+        }
+      }
 
       const request = await certificationRequestService.createRequest(validatedData, documents);
 

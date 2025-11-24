@@ -44,6 +44,7 @@ const Procedimientos = lazy(() => import("@/pages/Procedimientos"));
 const SolicitarCertificacion = lazy(() => import("@/pages/SolicitarCertificacion"));
 const AutoEvaluacion = lazy(() => import("@/pages/AutoEvaluacion"));
 const Solicitudes = lazy(() => import("@/pages/admin/Solicitudes"));
+const PublicInscripcion = lazy(() => import("@/pages/PublicInscripcion"));
 
 // Role-specific dashboards - lazy loaded
 const AdminDashboard = lazy(() => import("@/pages/dashboards/AdminDashboard"));
@@ -77,6 +78,9 @@ function Router() {
       </Route>
       <Route path="/auto-evaluacion">
         <AutoEvaluacion />
+      </Route>
+      <Route path="/inscripcion">
+        <PublicInscripcion />
       </Route>
       <Route path="/dashboard">
         <ProtectedRoute>
