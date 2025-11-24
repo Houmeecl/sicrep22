@@ -4,6 +4,9 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { registerSecurityMiddleware } from "./middleware/production";
 import { attachCSRFToken, validateCSRFToken, getCSRFTokenHandler } from "./middleware/csrf";
+import { requestLoggingMiddleware } from "./middleware/logging";
+import { registerHealthcheckRoutes } from "./healthcheck";
+import { logger } from "./logger";
 
 const app = express();
 
@@ -48,6 +51,7 @@ app.use(
   })
 );
 
+// Body parsers must come first
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;
@@ -55,7 +59,13 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: false }));
 
-// Register security middleware (headers, sanitization, logging)
+// Healthcheck routes early but after body parsers
+registerHealthcheckRoutes(app);
+
+// Structured request logging middleware
+app.use(requestLoggingMiddleware);
+
+// Register security middleware (headers, sanitization)
 registerSecurityMiddleware(app);
 
 // Attach CSRF token to all requests
@@ -67,35 +77,7 @@ app.get("/api/csrf-token", getCSRFTokenHandler);
 // Validate CSRF token on state-changing requests (POST/PUT/PATCH/DELETE)
 app.use(validateCSRFToken);
 
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
-    }
-  });
-
-  next();
-});
+// Legacy logging removed - using structured logger instead
 
 (async () => {
   const server = await registerRoutes(app);
