@@ -13,13 +13,12 @@ Key capabilities include:
 - An interactive REP Compliance Calculator and a full NFC/QR traceability demo.
 - Expansion to include the energy sector alongside mining.
 - Public auto-evaluation tool for REP compliance.
-- Comprehensive RFID device management system.
-- Modular NFC tag programming architecture.
+- Modular NFC tag programming architecture for adhesive tags.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
-## Test Credentials (17 Roles - All Active)
+## Test Credentials (16 Roles - All Active)
 All test users are created with format: **username** / **password**
 
 **Administrative Users (4):**
@@ -35,10 +34,9 @@ All test users are created with format: **username** / **password**
 - inspector1 / inspector123 (Field inspection)
 - supervisor1 / supervisor123 (Supervision)
 
-**Technical Specialists (5):**
+**Technical Specialists (4):**
 - cps1 / cps123 (Catalog specialist)
 - tecnico1 / tecnico123 (General technician)
-- tecnico_rfid1 / tecnico_rfid123 (RFID device management)
 - programador_nfc1 / programador123 (NFC tag programming)
 - analista1 / analista123 (Data analysis)
 
@@ -141,19 +139,18 @@ Simple, user-friendly app for scanning and tracking NFC tags without modificatio
 -   `AppSidebar`: Role-based navigation with 4 categories.
 -   `AppBreadcrumbs`: Hierarchical navigation with dynamic route support.
 -   `ProtectedRoute`: Role-based access control.
--   Dashboards: For statistics, workflow, CPS catalog, NFC traceability, ESG metrics, RFID technical management, and NFC programming.
--   Role-specific views for 15 user roles.
+-   Dashboards: For statistics, workflow, CPS catalog, NFC traceability, ESG metrics, and NFC programming.
+-   Role-specific views for 16 user roles.
 -   CertificationDetail page: Comprehensive view with a 10-phase workflow timeline, document attachments, and phase advancement controls.
 -   Multi-step public certification request form.
 
 ### Backend Architecture
 **Technology Stack:** Node.js, Express.js, TypeScript, Drizzle ORM, Neon serverless PostgreSQL, Bcrypt.
 **API Design:** RESTful endpoints with JSON format. Authentication currently returns a user object upon login.
-**Data Models:** Includes `users`, `providers`, `cpsCatalog`, `certifications` (10-phase workflow), `workflowHistory`, `nfcEvents`, `esgMetrics`, `activityLog`, `certificationDocuments`, `shipments`, `packagingComponents`, `productCatalog`, `productionBatches`, `nfcValidations`, `rfidDevices`, `rfidDeviceLogs`, `certificationRequests`, `requestDocuments`.
+**Data Models:** Includes `users`, `providers`, `cpsCatalog`, `certifications` (10-phase workflow), `workflowHistory`, `nfcEvents`, `esgMetrics`, `activityLog`, `certificationDocuments`, `shipments`, `packagingComponents`, `productCatalog`, `productionBatches`, `nfcValidations`, `certificationRequests`, `requestDocuments`.
 **Workflow Engine:** A 10-phase certification process from "Solicitud Inicial" to "Monitoreo Continuo" with detailed evaluation guides and checklists.
 **Code Generation:** Automatic generation of unique codes for CPS, NFC tags, and blockchain hashes.
 **NFC Programming:** Features a Clean Architecture with modular core for UID generation, validation, and a state machine for workflow management (pending → in_proceso → programado → validated/error/cancelado). It uses a Strategy pattern for different programming methods (Manual, MassiveCSV, MassiveReader, APIIntegration).
-**RFID Management:** Includes specific roles (`tecnico_rfid`), dedicated database tables, 5 device types, 5 operational states, and 7 REST endpoints for device management, diagnostics, and statistics, along with a real-time dashboard.
 
 ### Database Design
 **Technology:** PostgreSQL with Drizzle ORM.

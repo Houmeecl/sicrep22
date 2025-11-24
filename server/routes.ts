@@ -33,7 +33,6 @@ import { calculateESGMetrics, calculateAggregatedESG } from "./esg-calculator";
 import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import { nfcProgrammingService } from "./services/nfcProgrammingService";
-import { registerRFIDDeviceRoutes } from "./routes/rfidDevices";
 import { registerDashboardRoutes } from "./routes/dashboards";
 import { 
   loginLimiter, 
@@ -1808,9 +1807,6 @@ export function registerRoutes(app: Express): Server {
       res.status(500).json({ message: error.message });
     }
   });
-
-  // Register RFID Device routes
-  registerRFIDDeviceRoutes(app);
 
   // Register Dashboard routes
   registerDashboardRoutes(app);

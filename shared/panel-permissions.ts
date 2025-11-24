@@ -22,8 +22,7 @@ export type PanelId =
   | 'shipments'
   | 'validate-qr'
   | 'validate-nfc'
-  | 'nfc-programming'
-  | 'rfid-devices';
+  | 'nfc-programming';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -131,14 +130,6 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     category: 'certificacion',
   },
   {
-    id: 'rfid-devices',
-    name: 'Dispositivos RFID',
-    path: '/rfid-devices',
-    icon: 'Wifi',
-    description: 'Gestión de dispositivos RFID y hardware',
-    category: 'cumplimiento',
-  },
-  {
     id: 'manual',
     name: 'Manual',
     path: '/manual',
@@ -228,7 +219,6 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'validate-qr',
     'validate-nfc',
     'nfc-programming',
-    'rfid-devices',
     'roles',
     'user-management',
     'login-settings',
@@ -265,8 +255,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   viewer: ['dashboard', 'providers-directory', 'procedimientos', 'validate-qr', 'validate-nfc'],
   analista: ['dashboard', 'esg', 'certifications', 'reports', 'procedimientos', 'traceability'],
   coordinador: ['dashboard', 'certifications', 'providers', 'shipments', 'reports', 'procedimientos'],
-  tecnico: ['dashboard', 'certifications', 'procedimientos', 'validate-qr', 'validate-nfc', 'rfid-devices'],
-  tecnico_rfid: ['dashboard', 'rfid-devices', 'traceability', 'procedimientos', 'validate-nfc'],
+  tecnico: ['dashboard', 'certifications', 'procedimientos', 'validate-qr', 'validate-nfc'],
   inspector: ['dashboard', 'certifications', 'traceability', 'procedimientos', 'validate-nfc'],
   supervisor: ['dashboard', 'certifications', 'providers', 'shipments', 'reports', 'procedimientos', 'traceability'],
   programador_nfc: ['dashboard', 'nfc-programming', 'traceability', 'procedimientos', 'validate-nfc', 'packaging', 'shipments'],
