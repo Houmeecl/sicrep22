@@ -68,6 +68,40 @@ All test users are created with format: **username** / **password**
 3. Monitor: Check `/health` endpoint for system status
 4. Logs: All requests are logged to console with duration and user info
 
+### Email Configuration (SMTP)
+Email service is ready with **Nodemailer**. To enable automated notifications:
+
+**Free Options:**
+1. **Gmail** - Free SMTP with app password
+   - `SMTP_HOST=smtp.gmail.com`
+   - `SMTP_PORT=587`
+   - `SMTP_USER=your-email@gmail.com`
+   - `SMTP_PASS=your-app-password` (generate at myaccount.google.com/apppasswords)
+
+2. **Ethereal Email** - Free testing SMTP (no real delivery)
+   - `SMTP_HOST=smtp.ethereal.email`
+   - `SMTP_PORT=587`
+   - Sign up at ethereal.email for credentials
+
+3. **Resend** - 100 free emails/day (resend.com)
+   - `SMTP_HOST=smtp.resend.com`
+   - `SMTP_PORT=587`
+   - `SMTP_USER=resend`
+   - `SMTP_PASS=your-api-key`
+
+**Environment Variables:**
+- `SMTP_HOST` - SMTP server hostname
+- `SMTP_PORT` - Port (usually 587 for TLS)
+- `SMTP_USER` - Username/email
+- `SMTP_PASS` - Password/API key
+- `FROM_EMAIL` - Sender email (default: noreply@sicrep.cl)
+
+**Email Endpoints:**
+- `POST /api/email/send-test` - Test email delivery
+- `POST /api/email/certificate-approved` - Certificate approval notification
+- `POST /api/email/certificate-rejected` - Certificate rejection notification
+- Templates available for: workflow phase updates, audit reminders, NFC tag generation, new requests
+
 ## System Architecture
 
 ### Frontend Architecture

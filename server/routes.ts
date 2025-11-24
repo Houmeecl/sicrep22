@@ -41,6 +41,7 @@ import {
   getHealthStatus,
   validateEnvironment
 } from "./middleware/production";
+import { sendEmail, emailTemplates } from "./services/email";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -1730,6 +1731,73 @@ export function registerRoutes(app: Express): Server {
       res.json(workflow);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Email notification endpoints
+  app.post("/api/email/send-test", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email requerido" });
+      }
+
+      const success = await sendEmail({
+        to: email,
+        subject: "Prueba de Email SICREP",
+        html: "<h2>Email de Prueba</h2><p>Este es un email de prueba del sistema SICREP.</p>",
+      });
+
+      if (!success) {
+        return res.status(500).json({ message: "Email no configurado. Revisa variables SMTP_HOST, SMTP_USER, SMTP_PASS" });
+      }
+
+      res.json({ message: "Email enviado exitosamente" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/email/certificate-approved", requireRole('admin', 'evaluador', 'comite'), async (req: Request, res: Response) => {
+    try {
+      const { email, providerName, certificateId } = req.body;
+      if (!email || !providerName || !certificateId) {
+        return res.status(400).json({ message: "Email, providerName y certificateId requeridos" });
+      }
+
+      const html = emailTemplates.certificateApproved(providerName, certificateId);
+      const success = await sendEmail({
+        to: email,
+        subject: "Certificación REP Aprobada",
+        html,
+      });
+
+      res.json({ 
+        message: success ? "Email enviado" : "Email no configurado",
+        sent: success
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/email/certificate-rejected", requireRole('admin', 'evaluador', 'comite'), async (req: Request, res: Response) => {
+    try {
+      const { email, providerName, certificateId, reason } = req.body;
+      if (!email || !providerName || !certificateId) {
+        return res.status(400).json({ message: "Parámetros requeridos" });
+      }
+
+      const html = emailTemplates.certificationRejected(providerName, certificateId, reason || "No especificada");
+      const success = await sendEmail({
+        to: email,
+        subject: "Certificación REP Rechazada",
+        html,
+      });
+
+      res.json({ message: success ? "Email enviado" : "Email no configurado", sent: success });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 
