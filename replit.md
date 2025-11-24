@@ -100,6 +100,46 @@ Email service is ready with **Nodemailer**. To enable automated notifications:
 - `POST /api/email/certificate-rejected` - Certificate rejection notification
 - Templates available for: workflow phase updates, audit reminders, NFC tag generation, new requests
 
+## RETC Compliance System (November 2025)
+
+Automated RETC XML export for Chilean environmental authority (Ministerio del Medio Ambiente):
+
+**Database Tables:**
+- `esgMaterialFactors` - Database-driven ESG factors (replacing hardcoded values)
+  - Material-specific CO2, water, and energy factors for virgin vs. recycled materials
+  - Source tracking (IPCC/EPA), year, active status
+  - Updatable per year for compliance accuracy
+
+- `retcReports` - RETC export tracking
+  - Unique report codes (RETC-YYYY-NNNNNN)
+  - Weight totals by material type (JSON: papel_carton, plasticos, vidrio, metales, madera, compuestos, otros)
+  - XML content generation and signature tracking
+  - Status workflow: draft → generated → submitted → validated → archived
+  - CO2 offset calculations
+
+**Services:**
+- `server/services/retcReporting.ts` - RETC XML generation per MMA regulations
+  - `generateRETCReport()` - Create compliant XML from shipment data
+  - `saveRETCReport()` - Persist report to database
+  - Auto-calculation of material totals and CO2 offsets
+  - Material name translation (papel_carton → Papel y Cartón)
+
+- `server/services/legalTemplates.ts` - Required legal documents per Law 20.920
+  - POE (Procedimiento Operación Estándar) - Customer information documents
+  - Packaging Report Templates - Weight/material composition declarations
+  - Waste Management Plans - Compliance documentation
+
+**API Endpoints:**
+- `POST /api/compliance/retc-export` - Generate RETC XML for provider period
+- `GET /api/compliance/retc-reports/:providerId` - Retrieve provider's RETC history
+- Role-based access: admin, gerente_general, manager_ops
+
+**Storage Methods:**
+- getAllESGMaterialFactors() - Active material factors
+- getESGMaterialFactorsByMaterial(material) - Specific material data
+- getRETCReportsByProvider(providerId) - Provider report history
+- getRETCReportsByStatus(status) - Reports by processing stage
+
 ## NFC Tracking System (November 2025)
 
 Simple, user-friendly app for scanning and tracking NFC tags without modification. Features:

@@ -1808,6 +1808,30 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // RETC Compliance Routes
+  app.post("/api/compliance/retc-export", requireRole('admin', 'gerente_general', 'manager_ops'), async (req: Request, res: Response) => {
+    try {
+      const { providerId, year, period, startDate, endDate } = req.body;
+      if (!providerId || !year || !period) {
+        return res.status(400).json({ message: "Parámetros requeridos: providerId, year, period" });
+      }
+      // Stub: Export RETC XML - implement with retcReporting service
+      res.json({ message: "RETC export initiated", providerId, year, period });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/compliance/retc-reports/:providerId", requireRole('admin', 'gerente_general', 'manager_ops'), async (req: Request, res: Response) => {
+    try {
+      const { providerId } = req.params;
+      const reports = await storage.getRETCReportsByProvider(providerId);
+      res.json(reports);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Register Dashboard routes
   registerDashboardRoutes(app);
 
