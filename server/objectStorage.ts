@@ -13,6 +13,8 @@ import {
   getObjectAclPolicy,
   setObjectAclPolicy,
 } from "./objectAcl";
+import { retry, CircuitBreaker, shouldRetryNetworkError, withTimeout } from "./resilience";
+import { logger } from "./logger";
 
 const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
 
@@ -32,6 +34,16 @@ export const objectStorageClient = new Storage({
     universe_domain: "googleapis.com",
   },
   projectId: "",
+});
+
+const objectStorageCircuitBreaker = new CircuitBreaker({
+  failureThreshold: 5,
+  successThreshold: 2,
+  timeout: 60000,
+  resetTimeout: 120000,
+  onStateChange: (state) => {
+    logger.info(`Object Storage circuit breaker state: ${state}`);
+  },
 });
 
 export class ObjectNotFoundError extends Error {
@@ -238,13 +250,42 @@ export class ObjectStorageService {
     const bucket = objectStorageClient.bucket(bucketName);
     const file = bucket.file(objectName);
 
-    // Upload with ACL metadata in the same operation
-    await file.save(pdfBuffer, {
-      contentType: 'application/pdf',
-      metadata: {
-        contentType: 'application/pdf',
-        'custom:aclPolicy': JSON.stringify(aclPolicy),
-      },
+    // Upload with resilience (circuit breaker + retry + timeout)
+    await objectStorageCircuitBreaker.execute(async () => {
+      return await retry(
+        async () => {
+          return await withTimeout(
+            file.save(pdfBuffer, {
+              contentType: 'application/pdf',
+              metadata: {
+                contentType: 'application/pdf',
+                'custom:aclPolicy': JSON.stringify(aclPolicy),
+              },
+            }),
+            60000,
+            "PDF upload timed out"
+          );
+        },
+        {
+          maxAttempts: 3,
+          initialDelay: 1000,
+          maxDelay: 10000,
+          backoffFactor: 2,
+          shouldRetry: shouldRetryNetworkError,
+          onRetry: (error, attempt) => {
+            logger.warn(`Retrying PDF upload`, {
+              filename: sanitizedFilename,
+              attempt,
+              error: error.message,
+            });
+          },
+        }
+      );
+    });
+
+    logger.info("PDF uploaded successfully", {
+      filename: sanitizedFilename,
+      objectId,
     });
 
     return `/objects/pdfs/${objectId}/${sanitizedFilename}`;
@@ -269,13 +310,42 @@ export class ObjectStorageService {
     const bucket = objectStorageClient.bucket(bucketName);
     const file = bucket.file(objectName);
 
-    // Upload with ACL metadata in the same operation
-    await file.save(xmlContent, {
-      contentType: 'application/xml',
-      metadata: {
-        contentType: 'application/xml',
-        'custom:aclPolicy': JSON.stringify(aclPolicy),
-      },
+    // Upload with resilience (circuit breaker + retry + timeout)
+    await objectStorageCircuitBreaker.execute(async () => {
+      return await retry(
+        async () => {
+          return await withTimeout(
+            file.save(xmlContent, {
+              contentType: 'application/xml',
+              metadata: {
+                contentType: 'application/xml',
+                'custom:aclPolicy': JSON.stringify(aclPolicy),
+              },
+            }),
+            60000,
+            "RETC XML upload timed out"
+          );
+        },
+        {
+          maxAttempts: 3,
+          initialDelay: 1000,
+          maxDelay: 10000,
+          backoffFactor: 2,
+          shouldRetry: shouldRetryNetworkError,
+          onRetry: (error, attempt) => {
+            logger.warn(`Retrying RETC XML upload`, {
+              filename: sanitizedFilename,
+              attempt,
+              error: error.message,
+            });
+          },
+        }
+      );
+    });
+
+    logger.info("RETC XML uploaded successfully", {
+      filename: sanitizedFilename,
+      objectId,
     });
 
     return `/objects/retc/${objectId}/${sanitizedFilename}`;

@@ -82,3 +82,19 @@ Preferred communication style: Simple, everyday language.
    - Routes: `/public-objects/*` (public assets), `/objects/*` (ACL-protected), `/api/objects/upload` (presigned URLs)
 
 6. **TypeScript Definitions (`client/src/types/background-sync.d.ts`)**: Type definitions for Background Sync API (removed from TS stdlib v4.4+).
+
+### Frontend Performance Optimization
+7. **Lazy Loading & Code Splitting (`client/src/App.tsx`)**: Implemented React.lazy() for 39+ routes with dynamic imports, reducing initial bundle size. PageLoader component provides loading states during chunk downloads. Wouter routing uses children pattern for optimal lazy loading compatibility.
+
+8. **React Query Optimization (`client/src/lib/queryClient.ts`)**: Intelligent caching configuration with 5-minute staleTime, retry logic (3 attempts with exponential backoff), 10-minute garbage collection time, and background refetching. Reduces unnecessary API calls and improves perceived performance.
+
+### Production Observability
+9. **Structured Logging System (`server/logger.ts`)**: JSON-formatted logging with 4 severity levels (debug/info/warn/error), pretty-print in development. Context-aware methods for requests, queries, and metrics with requestId, userId, IP, and userAgent tracking.
+
+10. **Request Logging Middleware (`server/middleware/logging.ts`)**: Automatic request/response logging with unique UUID requestIds for distributed tracing. Captures timing, status codes, and performance warnings (>1000ms). Uses finish event for accurate status code capture.
+
+11. **Production Healthchecks (`server/healthcheck.ts`)**: Three-tier health monitoring:
+    - `/health`: Public liveness check for load balancers
+    - `/api/internal/health/ready`: Protected readiness probe (DB connectivity, memory usage, env vars)
+    - `/api/internal/metrics`: Protected Prometheus-compatible metrics endpoint
+    - Auth: X-Monitoring-Token header or authenticated session required in production

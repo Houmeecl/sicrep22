@@ -1,4 +1,6 @@
 import nodemailer from "nodemailer";
+import { retry, CircuitBreaker, shouldRetryNetworkError, withTimeout } from "../resilience";
+import { logger } from "../logger";
 
 // Get SMTP configuration from environment variables
 function getEmailConfig() {
@@ -9,7 +11,7 @@ function getEmailConfig() {
   const fromEmail = process.env.FROM_EMAIL || "noreply@sicrep.cl";
 
   if (!smtpHost || !smtpUser || !smtpPass) {
-    console.warn(
+    logger.warn(
       "Email configuration incomplete. Set SMTP_HOST, SMTP_USER, SMTP_PASS environment variables."
     );
     return null;
@@ -29,12 +31,22 @@ function getEmailConfig() {
 
 let transporter: nodemailer.Transporter | null = null;
 
+const emailCircuitBreaker = new CircuitBreaker({
+  failureThreshold: 3,
+  successThreshold: 2,
+  timeout: 30000,
+  resetTimeout: 60000,
+  onStateChange: (state) => {
+    logger.info(`Email service circuit breaker state: ${state}`);
+  },
+});
+
 export async function getTransporter() {
   if (transporter) return transporter;
 
   const config = getEmailConfig();
   if (!config) {
-    console.warn("Email service not configured");
+    logger.warn("Email service not configured");
     return null;
   }
 
@@ -53,9 +65,9 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
     const transport = await getTransporter();
     if (!transport) {
-      console.log(
+      logger.warn(
         "Email not sent - service not configured. Would send to:",
-        params.to
+        { to: params.to, subject: params.subject }
       );
       return false;
     }
@@ -63,18 +75,49 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
     const config = getEmailConfig();
     if (!config) return false;
 
-    const info = await transport.sendMail({
-      from: config.from,
-      to: params.to,
-      subject: params.subject,
-      text: params.text || params.html,
-      html: params.html,
+    await emailCircuitBreaker.execute(async () => {
+      return await retry(
+        async () => {
+          return await withTimeout(
+            transport.sendMail({
+              from: config.from,
+              to: params.to,
+              subject: params.subject,
+              text: params.text || params.html,
+              html: params.html,
+            }),
+            30000,
+            "Email send operation timed out"
+          );
+        },
+        {
+          maxAttempts: 3,
+          initialDelay: 2000,
+          maxDelay: 10000,
+          backoffFactor: 2,
+          shouldRetry: shouldRetryNetworkError,
+          onRetry: (error, attempt) => {
+            logger.warn(`Retrying email send to ${params.to}`, {
+              attempt,
+              error: error.message,
+            });
+          },
+        }
+      );
     });
 
-    console.log("Email sent:", info.messageId);
+    logger.info("Email sent successfully", {
+      to: params.to,
+      subject: params.subject,
+    });
     return true;
-  } catch (error) {
-    console.error("Error sending email:", error);
+  } catch (error: any) {
+    logger.error("Failed to send email after all retries", {
+      to: params.to,
+      subject: params.subject,
+      error: error.message,
+      circuitState: emailCircuitBreaker.getState(),
+    });
     return false;
   }
 }
