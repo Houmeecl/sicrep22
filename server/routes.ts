@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
 import {
   insertUserSchema,
   insertCompanySchema,
@@ -613,6 +614,165 @@ export function registerRoutes(app: Express): Server {
       res.json(provider);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Document Validation routes
+  app.post("/api/certifications/:id/documents/:documentId/validate", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
+    try {
+      const { id: certificationId, documentId } = req.params;
+      const userId = req.session.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      // Validar request body
+      const { z } = await import("zod");
+      const validateRequestSchema = z.object({
+        validationType: z.enum(['ocr_check', 'checklistValidation', 'ai_scoring', 'manual_review']).optional().default('ocr_check'),
+      });
+
+      const { validationType } = validateRequestSchema.parse(req.body);
+
+      const { documentValidationService } = await import("./services/document-validation");
+      
+      const validation = await documentValidationService.validateCertificationDocument(
+        documentId,
+        certificationId,
+        validationType,
+        userId
+      );
+
+      res.status(201).json(validation);
+    } catch (error: any) {
+      console.error("Document validation error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos de validación inválidos", errors: error.errors });
+      }
+      if (error.message.includes('not found') || error.message.includes('does not belong')) {
+        return res.status(404).json({ message: error.message });
+      }
+      if (error.message.includes('no file data')) {
+        return res.status(422).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/certification-requests/:requestId/documents/:documentId/validate", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
+    try {
+      const { requestId, documentId } = req.params;
+      const userId = req.session.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      // Validar request body
+      const { z } = await import("zod");
+      const validateRequestSchema = z.object({
+        validationType: z.enum(['ocr_check', 'checklistValidation', 'ai_scoring', 'manual_review']).optional().default('ocr_check'),
+      });
+
+      const { validationType } = validateRequestSchema.parse(req.body);
+
+      const { documentValidationService } = await import("./services/document-validation");
+      
+      const validation = await documentValidationService.validateRequestDocument(
+        documentId,
+        requestId,
+        validationType,
+        userId
+      );
+
+      res.status(201).json(validation);
+    } catch (error: any) {
+      console.error("Request document validation error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos de validación inválidos", errors: error.errors });
+      }
+      if (error.message.includes('not found')) {
+        return res.status(404).json({ message: error.message });
+      }
+      if (error.message.includes('no file data')) {
+        return res.status(422).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/document-validations/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { documentValidations } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+      
+      const [validation] = await db
+        .select()
+        .from(documentValidations)
+        .where(eq(documentValidations.id, id))
+        .limit(1);
+
+      if (!validation) {
+        return res.status(404).json({ message: "Validación no encontrada" });
+      }
+
+      res.json(validation);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/document-validations/:id/override", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const userId = req.session.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      // Validar request body
+      const { z } = await import("zod");
+      const overrideRequestSchema = z.object({
+        status: z.enum(['approved', 'rejected', 'requires_review']),
+        notes: z.string().min(1, "Las notas del evaluador son requeridas"),
+      });
+
+      const { status, notes } = overrideRequestSchema.parse(req.body);
+
+      const { documentValidationService } = await import("./services/document-validation");
+      
+      const validation = await documentValidationService.overrideValidation(
+        id,
+        userId,
+        status,
+        notes
+      );
+
+      res.json(validation);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos de override inválidos", errors: error.errors });
+      }
+      if (error.message.includes('not found')) {
+        return res.status(404).json({ message: "Validación no encontrada" });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/documents/:documentId/validations", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { documentId } = req.params;
+
+      const { documentValidationService } = await import("./services/document-validation");
+      const validations = await documentValidationService.getDocumentValidations(documentId);
+
+      res.json(validations);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 
