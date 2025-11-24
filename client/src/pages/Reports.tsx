@@ -550,6 +550,27 @@ export default function Reports() {
     });
   };
 
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="rounded-lg border bg-card p-3 shadow-lg">
+          <p className="text-sm font-medium mb-2">{label}</p>
+          {payload.map((entry: any, index: number) => (
+            <div key={index} className="flex items-center gap-2 text-sm">
+              <div 
+                className="h-3 w-3 rounded-full" 
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="text-muted-foreground">{entry.name}:</span>
+              <span className="font-medium">{entry.value}</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -558,37 +579,42 @@ export default function Reports() {
       </div>
 
       {/* Filtros */}
-      <Card>
+      <Card className="border-2 animate-fade-in">
         <CardHeader>
-          <CardTitle>Filtros de Reporte</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <FileBarChart className="h-5 w-5 text-primary" />
+            Filtros de Reporte
+          </CardTitle>
           <CardDescription>Personalice el período y alcance del informe</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-4">
             <div className="space-y-2">
-              <Label htmlFor="date-from">Desde</Label>
+              <Label htmlFor="date-from" className="text-sm font-medium">Desde</Label>
               <Input
                 id="date-from"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
                 data-testid="input-date-from"
+                className="border-2"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="date-to">Hasta</Label>
+              <Label htmlFor="date-to" className="text-sm font-medium">Hasta</Label>
               <Input
                 id="date-to"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
                 data-testid="input-date-to"
+                className="border-2"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="provider-select">Proveedor</Label>
+              <Label htmlFor="provider-select" className="text-sm font-medium">Proveedor</Label>
               <Select value={selectedProvider} onValueChange={setSelectedProvider}>
-                <SelectTrigger id="provider-select" data-testid="select-provider">
+                <SelectTrigger id="provider-select" data-testid="select-provider" className="border-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -602,9 +628,9 @@ export default function Reports() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="report-type">Tipo de Informe</Label>
+              <Label htmlFor="report-type" className="text-sm font-medium">Tipo de Informe</Label>
               <Select value={reportType} onValueChange={setReportType}>
-                <SelectTrigger id="report-type" data-testid="select-report-type">
+                <SelectTrigger id="report-type" data-testid="select-report-type" className="border-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -705,29 +731,49 @@ export default function Reports() {
         {/* Vista General */}
         <TabsContent value="overview" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="animate-fade-in">
               <CardHeader>
-                <CardTitle>Evolución de Certificaciones</CardTitle>
-                <CardDescription>Últimos 6 meses</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 text-chart-1" />
+                  Evolución de Certificaciones
+                </CardTitle>
+                <CardDescription>Últimos 6 meses - Tendencia positiva</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={timelineData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
+                  <AreaChart data={timelineData}>
+                    <defs>
+                      <linearGradient id="colorCertificaciones" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.8}/>
+                        <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0.1}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
+                    <XAxis 
+                      dataKey="month" 
+                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    />
+                    <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                    <Tooltip content={<CustomTooltip />} />
                     <Legend />
-                    <Line type="monotone" dataKey="certificaciones" stroke="#22c55e" strokeWidth={2} />
-                  </LineChart>
+                    <Area
+                      type="monotone"
+                      dataKey="certificaciones"
+                      stroke="hsl(var(--chart-1))"
+                      fillOpacity={1}
+                      fill="url(#colorCertificaciones)"
+                      strokeWidth={3}
+                      name="Certificaciones"
+                    />
+                  </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="animate-fade-in">
               <CardHeader>
                 <CardTitle>Distribución por Estado</CardTitle>
-                <CardDescription>Certificaciones actuales</CardDescription>
+                <CardDescription>Certificaciones actuales por estado</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -738,7 +784,8 @@ export default function Reports() {
                       cy="50%"
                       labelLine={false}
                       label={(entry) => `${entry.name}: ${entry.value}`}
-                      outerRadius={80}
+                      outerRadius={100}
+                      innerRadius={60}
                       fill="#8884d8"
                       dataKey="value"
                     >
@@ -746,7 +793,7 @@ export default function Reports() {
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip content={<CustomTooltip />} />
                   </PieChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -756,20 +803,40 @@ export default function Reports() {
 
         {/* Certificaciones */}
         <TabsContent value="certifications" className="space-y-6">
-          <Card>
+          <Card className="animate-fade-in">
             <CardHeader>
-              <CardTitle>Certificaciones por Fase del Workflow</CardTitle>
-              <CardDescription>10 fases del proceso de certificación REP</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-chart-2" />
+                Certificaciones por Fase del Workflow
+              </CardTitle>
+              <CardDescription>10 fases del proceso de certificación REP - Law 20.920</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
                 <BarChart data={certificationsByPhase}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" angle={-45} textAnchor="end" height={120} />
-                  <YAxis />
-                  <Tooltip />
+                  <defs>
+                    <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--chart-1))" stopOpacity={1}/>
+                      <stop offset="100%" stopColor="hsl(var(--chart-2))" stopOpacity={0.8}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
+                  <XAxis 
+                    dataKey="name" 
+                    angle={-45} 
+                    textAnchor="end" 
+                    height={120}
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                  <Tooltip content={<CustomTooltip />} />
                   <Legend />
-                  <Bar dataKey="value" fill="#22c55e" />
+                  <Bar 
+                    dataKey="value" 
+                    fill="url(#barGradient)" 
+                    radius={[8, 8, 0, 0]}
+                    name="Certificaciones"
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -778,21 +845,40 @@ export default function Reports() {
 
         {/* Proveedores */}
         <TabsContent value="providers" className="space-y-6">
-          <Card>
+          <Card className="animate-fade-in">
             <CardHeader>
-              <CardTitle>Uso de Capacidad por Proveedor</CardTitle>
-              <CardDescription>Límite 300kg/año según Ley 20.920</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5 text-chart-3" />
+                Uso de Capacidad por Proveedor
+              </CardTitle>
+              <CardDescription>Límite 300kg/año según Ley 20.920 - Compliance REP</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
                 <BarChart data={providersByCapacity}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" angle={-45} textAnchor="end" height={120} />
-                  <YAxis />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
+                  <XAxis 
+                    dataKey="name" 
+                    angle={-45} 
+                    textAnchor="end" 
+                    height={120}
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                  <Tooltip content={<CustomTooltip />} />
                   <Legend />
-                  <Bar dataKey="capacidad" fill="#3b82f6" name="Capacidad Actual (kg)" />
-                  <Bar dataKey="limite" fill="#ef4444" name="Límite Legal (kg)" />
+                  <Bar 
+                    dataKey="capacidad" 
+                    fill="hsl(var(--chart-2))" 
+                    name="Capacidad Actual (kg)"
+                    radius={[8, 8, 0, 0]}
+                  />
+                  <Bar 
+                    dataKey="limite" 
+                    fill="hsl(var(--destructive))" 
+                    name="Límite Legal (kg)"
+                    radius={[8, 8, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -802,53 +888,73 @@ export default function Reports() {
         {/* ESG */}
         <TabsContent value="esg" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="animate-fade-in">
               <CardHeader>
-                <CardTitle>Métricas ESG Promedio</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Leaf className="h-5 w-5 text-chart-1" />
+                  Métricas ESG Promedio
+                </CardTitle>
                 <CardDescription>Indicadores ambientales y sostenibilidad</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={esgData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="value" fill="#22c55e" />
+                    <defs>
+                      <linearGradient id="esgGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--chart-1))" stopOpacity={1}/>
+                        <stop offset="100%" stopColor="hsl(var(--chart-1))" stopOpacity={0.6}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    />
+                    <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar 
+                      dataKey="value" 
+                      fill="url(#esgGradient)"
+                      radius={[8, 8, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="animate-fade-in">
               <CardHeader>
                 <CardTitle>Resumen Sostenibilidad</CardTitle>
-                <CardDescription>Indicadores clave</CardDescription>
+                <CardDescription>Indicadores clave del sector minero</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between p-3 border rounded-lg">
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-gradient-to-r from-green-500/10 to-transparent">
                   <div>
                     <p className="text-sm text-muted-foreground">Emisiones CO2 Promedio</p>
                     <p className="text-2xl font-bold">{avgESGMetrics.co2} tons</p>
                   </div>
+                  <Leaf className="h-8 w-8 text-green-500 opacity-50" />
                 </div>
-                <div className="flex items-center justify-between p-3 border rounded-lg">
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-gradient-to-r from-primary/10 to-transparent">
                   <div>
                     <p className="text-sm text-muted-foreground">Reciclabilidad Promedio</p>
                     <p className="text-2xl font-bold text-primary">{avgESGMetrics.reciclabilidad}%</p>
                   </div>
+                  <TrendingUp className="h-8 w-8 text-primary opacity-50" />
                 </div>
-                <div className="flex items-center justify-between p-3 border rounded-lg">
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-gradient-to-r from-blue-500/10 to-transparent">
                   <div>
                     <p className="text-sm text-muted-foreground">Uso de Agua</p>
                     <p className="text-2xl font-bold">{avgESGMetrics.agua} m³</p>
                   </div>
+                  <Droplet className="h-8 w-8 text-blue-500 opacity-50" />
                 </div>
-                <div className="flex items-center justify-between p-3 border rounded-lg">
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-gradient-to-r from-amber-500/10 to-transparent">
                   <div>
                     <p className="text-sm text-muted-foreground">Energía Renovable</p>
                     <p className="text-2xl font-bold text-primary">{avgESGMetrics.energia}%</p>
                   </div>
+                  <Zap className="h-8 w-8 text-amber-500 opacity-50" />
                 </div>
               </CardContent>
             </Card>
