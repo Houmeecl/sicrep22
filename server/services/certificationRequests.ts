@@ -72,6 +72,38 @@ export class CertificationRequestService {
       await this.storage.createMultipleRequestDocuments(docsToCreate);
     }
 
+    // Send confirmation email (non-blocking - don't fail request if email fails)
+    try {
+      await emailService.sendConfirmationEmail(
+        requestData.contactEmail,
+        requestData.companyName,
+        requestData.contactName,
+        code
+      );
+    } catch (error) {
+      // Log detailed error for diagnostics
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorStack = error instanceof Error ? error.stack : '';
+      
+      logger.error('Failed to send confirmation email', {
+        to: requestData.contactEmail,
+        companyName: requestData.companyName,
+        requestCode: code,
+        error: errorMessage,
+        stack: errorStack,
+      });
+
+      // Create activity log for admin visibility
+      await this.storage.createActivity({
+        type: "email_failed",
+        title: "Error al enviar email de confirmación",
+        description: `No se pudo enviar email a ${requestData.contactEmail}. Solicitud ${code} creada exitosamente. Error: ${errorMessage}`,
+        userId: null,
+        relatedId: request.id,
+        status: "error",
+      });
+    }
+
     return request;
   }
 
@@ -192,13 +224,39 @@ export class CertificationRequestService {
         };
       });
 
-      // 10. Send email (outside transaction)
-      await emailService.sendCredentials(
-        request.contactEmail,
-        result.username,
-        result.tempPassword,
-        request.companyName
-      );
+      // 10. Send email (outside transaction - non-blocking)
+      try {
+        await emailService.sendCredentials(
+          request.contactEmail,
+          result.username,
+          result.tempPassword,
+          request.companyName,
+          request.contactName
+        );
+      } catch (error) {
+        // Log detailed error for diagnostics
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        const errorStack = error instanceof Error ? error.stack : '';
+        
+        logger.error('Failed to send credentials email', {
+          to: request.contactEmail,
+          username: result.username,
+          companyName: request.companyName,
+          certificationId: result.certificationId,
+          error: errorMessage,
+          stack: errorStack,
+        });
+
+        // Create activity log for admin visibility - admin can manually send credentials
+        await this.storage.createActivity({
+          type: "email_failed",
+          title: "Error al enviar credenciales por email",
+          description: `Usuario creado: ${result.username}. Email no enviado a ${request.contactEmail}. Contactar manualmente. Error: ${errorMessage}`,
+          userId: reviewerId,
+          relatedId: result.certificationId,
+          status: "error",
+        });
+      }
 
       return {
         success: true,
@@ -232,11 +290,36 @@ export class CertificationRequestService {
         reviewNotes,
       });
 
-      await emailService.sendRejectionNotice(
-        request.contactEmail,
-        request.companyName,
-        reviewNotes
-      );
+      try {
+        await emailService.sendRejectionNotice(
+          request.contactEmail,
+          request.companyName,
+          reviewNotes,
+          request.contactName
+        );
+      } catch (error) {
+        // Log detailed error for diagnostics
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        const errorStack = error instanceof Error ? error.stack : '';
+        
+        logger.error('Failed to send rejection email', {
+          to: request.contactEmail,
+          companyName: request.companyName,
+          requestId,
+          error: errorMessage,
+          stack: errorStack,
+        });
+
+        // Create activity log for admin visibility
+        await this.storage.createActivity({
+          type: "email_failed",
+          title: "Error al enviar email de rechazo",
+          description: `Solicitud rechazada pero email no enviado a ${request.contactEmail}. Contactar manualmente. Error: ${errorMessage}`,
+          userId: reviewerId,
+          relatedId: requestId,
+          status: "error",
+        });
+      }
 
       await this.storage.createActivity({
         type: "certification_request_rejected",

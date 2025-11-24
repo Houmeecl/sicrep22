@@ -185,4 +185,184 @@ export const emailTemplates = {
     <p>Su certificación <strong>${certificateId}</strong> ha avanzado a la fase: <strong>${phase}</strong></p>
     <p>Acceda al panel de control para ver los detalles.</p>
   `,
+
+  inscripcionRecibida: (
+    companyName: string,
+    contactName: string,
+    requestCode: string
+  ) => `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #2563eb; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background-color: #f9fafb; }
+        .footer { padding: 20px; text-align: center; font-size: 12px; color: #6b7280; }
+        .box { background-color: white; padding: 15px; margin: 15px 0; border-left: 4px solid #2563eb; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>SICREP - Sistema Integral de Certificación REP</h1>
+        </div>
+        <div class="content">
+          <h2>Solicitud de Inscripción Recibida</h2>
+          <p>Estimado/a ${contactName},</p>
+          <p>Su solicitud de inscripción en SICREP ha sido recibida exitosamente.</p>
+          
+          <div class="box">
+            <p><strong>Empresa:</strong> ${companyName}</p>
+            <p><strong>Código de Solicitud:</strong> ${requestCode}</p>
+            <p><strong>Estado:</strong> Pendiente de revisión</p>
+          </div>
+
+          <h3>Próximos Pasos:</h3>
+          <ol>
+            <li>Nuestro equipo revisará su solicitud y comprobante de pago en las próximas 24-48 horas.</li>
+            <li>Recibirá una notificación por email cuando la solicitud sea aprobada o si requiere información adicional.</li>
+            <li>Una vez aprobada, le enviaremos sus credenciales de acceso al sistema.</li>
+          </ol>
+
+          <p>Si tiene alguna consulta, puede contactarnos a <a href="mailto:soporte@sicrep.cl">soporte@sicrep.cl</a></p>
+          
+          <p>Saludos cordiales,<br><strong>Equipo SICREP</strong></p>
+        </div>
+        <div class="footer">
+          <p>SICREP - Cumplimiento Ley 20.920 de Responsabilidad Extendida del Productor</p>
+          <p>Este es un correo automático, por favor no responder.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `,
+
+  inscripcionAprobada: (
+    companyName: string,
+    contactName: string,
+    username: string,
+    tempPassword: string,
+    loginUrl: string
+  ) => `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #16a34a; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background-color: #f9fafb; }
+        .footer { padding: 20px; text-align: center; font-size: 12px; color: #6b7280; }
+        .credentials { background-color: #fef3c7; padding: 20px; margin: 20px 0; border-radius: 8px; border: 2px solid #f59e0b; }
+        .button { display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 20px 0; }
+        .warning { background-color: #fee2e2; padding: 15px; margin: 15px 0; border-left: 4px solid #dc2626; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>¡Solicitud Aprobada!</h1>
+        </div>
+        <div class="content">
+          <h2>Bienvenido a SICREP</h2>
+          <p>Estimado/a ${contactName},</p>
+          <p>Nos complace informarle que su solicitud de inscripción para <strong>${companyName}</strong> ha sido aprobada.</p>
+          
+          <div class="credentials">
+            <h3 style="margin-top: 0;">Credenciales de Acceso</h3>
+            <p><strong>Usuario:</strong> ${username}</p>
+            <p><strong>Contraseña Temporal:</strong> <code style="background-color: white; padding: 4px 8px; border-radius: 4px;">${tempPassword}</code></p>
+          </div>
+
+          <div class="warning">
+            <strong>⚠️ Importante:</strong> Por seguridad, le recomendamos cambiar su contraseña inmediatamente después del primer acceso.
+          </div>
+
+          <center>
+            <a href="${loginUrl}" class="button">Acceder al Sistema</a>
+          </center>
+
+          <h3>Próximos Pasos:</h3>
+          <ol>
+            <li>Ingrese al sistema con sus credenciales</li>
+            <li>Complete su perfil de empresa</li>
+            <li>Inicie el proceso de certificación REP</li>
+          </ol>
+
+          <p>Si tiene alguna dificultad para acceder, contáctenos a <a href="mailto:soporte@sicrep.cl">soporte@sicrep.cl</a></p>
+          
+          <p>Saludos cordiales,<br><strong>Equipo SICREP</strong></p>
+        </div>
+        <div class="footer">
+          <p>SICREP - Sistema Integral de Certificación REP</p>
+          <p>Este es un correo automático, por favor no responder.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `,
+
+  inscripcionRechazada: (
+    companyName: string,
+    contactName: string,
+    reason: string
+  ) => `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #dc2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background-color: #f9fafb; }
+        .footer { padding: 20px; text-align: center; font-size: 12px; color: #6b7280; }
+        .reason-box { background-color: #fee2e2; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #dc2626; }
+        .info-box { background-color: #dbeafe; padding: 15px; margin: 15px 0; border-left: 4px solid #2563eb; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Solicitud de Inscripción</h1>
+        </div>
+        <div class="content">
+          <h2>Solicitud No Aprobada</h2>
+          <p>Estimado/a ${contactName},</p>
+          <p>Lamentamos informarle que su solicitud de inscripción para <strong>${companyName}</strong> no ha sido aprobada en esta oportunidad.</p>
+          
+          <div class="reason-box">
+            <h3 style="margin-top: 0;">Motivo:</h3>
+            <p>${reason}</p>
+          </div>
+
+          <div class="info-box">
+            <h3 style="margin-top: 0;">¿Qué puedo hacer?</h3>
+            <ul>
+              <li>Revise la información proporcionada y asegúrese de que cumple con todos los requisitos</li>
+              <li>Verifique que el comprobante de pago sea válido y legible</li>
+              <li>Puede volver a solicitar la inscripción corrigiendo los puntos mencionados</li>
+            </ul>
+          </div>
+
+          <p>Si tiene dudas o requiere más información, puede contactarnos a:</p>
+          <ul>
+            <li>Email: <a href="mailto:soporte@sicrep.cl">soporte@sicrep.cl</a></li>
+            <li>Teléfono: +56 2 1234 5678</li>
+          </ul>
+          
+          <p>Saludos cordiales,<br><strong>Equipo SICREP</strong></p>
+        </div>
+        <div class="footer">
+          <p>SICREP - Sistema Integral de Certificación REP</p>
+          <p>Este es un correo automático, por favor no responder.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `,
 };
