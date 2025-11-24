@@ -3,7 +3,7 @@
  * Specific workers for PDFs, emails, blockchain transactions, etc.
  */
 
-import { queueManager, Job } from "./queue";
+import { persistentQueueManager as queueManager, Job } from "./persistent-queue";
 import { generateOfficialREPCertificate, generateEvaluationReport } from "./pdf-generator";
 import { generateESGReport } from "./esg-pdf-generator";
 import { sendEmail, emailTemplates } from "./services/email";
@@ -103,7 +103,7 @@ const emailQueue = queueManager.getQueue<EmailJobData>("email", {
 });
 
 emailQueue.process(async (job: Job<EmailJobData>) => {
-  const { to, subject, html, attachments, templateName, templateData } = job.data;
+  const { to, subject, html, templateName, templateData } = job.data;
 
   let emailHtml = html;
 
@@ -111,7 +111,8 @@ emailQueue.process(async (job: Job<EmailJobData>) => {
   if (templateName && templateName in emailTemplates) {
     const template = emailTemplates[templateName as keyof typeof emailTemplates];
     if (typeof template === 'function') {
-      emailHtml = template(templateData || {});
+      // Templates may have different number of arguments, so we use spread
+      emailHtml = (template as any)(...Object.values(templateData || {}));
     }
   }
 

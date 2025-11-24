@@ -72,12 +72,15 @@ export interface IStorage {
 
   // Certifications
   getCertification(id: string): Promise<Certification | undefined>;
+  getCertificationWithRelations(id: string): Promise<any>;
   getAllCertifications(): Promise<Certification[]>;
+  getAllCertificationsWithProviders(): Promise<any[]>;
   createCertification(certification: InsertCertification): Promise<Certification>;
   updateCertification(id: string, certification: Partial<InsertCertification>): Promise<Certification | undefined>;
 
   // Workflow History
   getWorkflowHistory(certificationId: string): Promise<WorkflowHistory[]>;
+  getWorkflowHistoryWithUsers(certificationId: string): Promise<any[]>;
   createWorkflowHistory(history: InsertWorkflowHistory): Promise<WorkflowHistory>;
 
   // NFC Events
@@ -334,8 +337,37 @@ export class DatabaseStorage implements IStorage {
     return cert;
   }
 
+  async getCertificationWithRelations(id: string): Promise<any> {
+    const [result] = await db
+      .select({
+        certification: certifications,
+        provider: providers,
+        cps: cpsCatalog,
+        assignedUser: users,
+      })
+      .from(certifications)
+      .leftJoin(providers, eq(certifications.providerId, providers.id))
+      .leftJoin(cpsCatalog, eq(certifications.cpsId, cpsCatalog.id))
+      .leftJoin(users, eq(certifications.assignedTo, users.id))
+      .where(eq(certifications.id, id));
+    
+    return result;
+  }
+
   async getAllCertifications(): Promise<Certification[]> {
     return await db.select().from(certifications);
+  }
+
+  async getAllCertificationsWithProviders(): Promise<any[]> {
+    return await db
+      .select({
+        certification: certifications,
+        provider: providers,
+        assignedUser: users,
+      })
+      .from(certifications)
+      .leftJoin(providers, eq(certifications.providerId, providers.id))
+      .leftJoin(users, eq(certifications.assignedTo, users.id));
   }
 
   async createCertification(insertCert: InsertCertification): Promise<Certification> {
@@ -351,6 +383,17 @@ export class DatabaseStorage implements IStorage {
   // Workflow History
   async getWorkflowHistory(certificationId: string): Promise<WorkflowHistory[]> {
     return await db.select().from(workflowHistory).where(eq(workflowHistory.certificationId, certificationId));
+  }
+
+  async getWorkflowHistoryWithUsers(certificationId: string): Promise<any[]> {
+    return await db
+      .select({
+        history: workflowHistory,
+        user: users,
+      })
+      .from(workflowHistory)
+      .leftJoin(users, eq(workflowHistory.userId, users.id))
+      .where(eq(workflowHistory.certificationId, certificationId));
   }
 
   async createWorkflowHistory(insertHistory: InsertWorkflowHistory): Promise<WorkflowHistory> {

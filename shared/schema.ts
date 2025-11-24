@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, decimal, pgEnum, serial, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal, pgEnum, serial, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -286,17 +286,53 @@ export const nfcEvents = pgTable("nfc_events", {
   certificationIdIdx: index("nfc_events_certification_id_idx").on(table.certificationId),
 }));
 
-// ESG Metrics table
+// ESG Metrics table - Granular fact table por certificación/material/mes
 export const esgMetrics = pgTable("esg_metrics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  month: text("month").notNull(),
+  certificationId: varchar("certification_id").notNull().references(() => certifications.id),
+  companyId: varchar("company_id").notNull().references(() => companies.id),
+  providerId: varchar("provider_id").references(() => providers.id),
+  material: text("material").notNull(), // "Plástico PET", "Aluminio", "Cartón", etc.
+  month: text("month").notNull(), // "2025-01" formato YYYY-MM
+  
+  // Métricas ambientales
   co2Avoided: decimal("co2_avoided", { precision: 10, scale: 2 }).notNull().default("0"),
+  absoluteEmissions: decimal("absolute_emissions", { precision: 10, scale: 2 }).notNull().default("0"),
+  avoidedEmissions: decimal("avoided_emissions", { precision: 10, scale: 2 }).notNull().default("0"),
+  carbonReductionPercent: decimal("carbon_reduction_percent", { precision: 5, scale: 2 }).notNull().default("0"),
+  
+  // Métricas de recursos
   recyclabilityRate: decimal("recyclability_rate", { precision: 5, scale: 2 }).notNull().default("0"),
   waterConserved: decimal("water_conserved", { precision: 10, scale: 2 }).notNull().default("0"),
+  waterSaved: decimal("water_saved", { precision: 10, scale: 2 }).notNull().default("0"),
+  energySaved: decimal("energy_saved", { precision: 10, scale: 2 }).notNull().default("0"),
   renewableEnergyPercent: decimal("renewable_energy_percent", { precision: 5, scale: 2 }).notNull().default("0"),
+  
+  // Scores y metadata
+  copperMarkScore: decimal("copper_mark_score", { precision: 5, scale: 2 }).notNull().default("0"),
+  metadata: text("metadata"), // JSON con detalles adicionales
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
-  monthIdx: index("esg_metrics_month_idx").on(table.month),
+  // Unique constraint: una fila por certificación/material/mes
+  uniqueCertMaterialMonth: uniqueIndex("esg_metrics_cert_material_month_unique").on(
+    table.certificationId, 
+    table.material, 
+    table.month
+  ),
+  // Covering index para queries por compañía/material/mes
+  companyMaterialMonthIdx: index("esg_metrics_company_material_month_idx").on(
+    table.companyId,
+    table.material,
+    table.month
+  ),
+  // Index para agregados por compañía/mes
+  companyMonthIdx: index("esg_metrics_company_month_idx").on(
+    table.companyId,
+    table.month
+  ),
+  // Index para lookup por certificación
+  certificationIdIdx: index("esg_metrics_certification_id_idx").on(table.certificationId),
 }));
 
 // Activity Log table
@@ -759,6 +795,35 @@ export const retcReports = pgTable("retc_reports", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Jobs Queue table - Sistema de cola persistente para background jobs
+export const jobsQueue = pgTable("jobs_queue", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  queueName: text("queue_name").notNull(), // pdf, email, blockchain, retc
+  jobData: text("job_data").notNull(), // JSON serializado del job
+  status: text("status").notNull().default("pending"), // pending, processing, completed, failed, retrying
+  priority: integer("priority").notNull().default(0), // Mayor número = mayor prioridad
+  attempts: integer("attempts").notNull().default(0),
+  maxAttempts: integer("max_attempts").notNull().default(3),
+  nextRetryAt: timestamp("next_retry_at"),
+  result: text("result"), // JSON del resultado exitoso
+  error: text("error"), // Mensaje de error si falla
+  processingStartedAt: timestamp("processing_started_at"),
+  completedAt: timestamp("completed_at"),
+  failedAt: timestamp("failed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+  // Index para polling de jobs pendientes por prioridad
+  statusPriorityIdx: index("jobs_queue_status_priority_idx").on(
+    table.status,
+    table.priority,
+    table.nextRetryAt
+  ),
+  // Index para queries por queue name
+  queueNameIdx: index("jobs_queue_queue_name_idx").on(table.queueName),
+  // Index para cleanup de jobs viejos completados
+  completedAtIdx: index("jobs_queue_completed_at_idx").on(table.completedAt),
+}));
+
 export const insertCertificationDocumentSchema = createInsertSchema(certificationDocuments).omit({
   id: true,
   createdAt: true,
@@ -859,6 +924,14 @@ export const insertRETCReportSchema = createInsertSchema(retcReports).omit({
   submittedAt: true,
 });
 
+export const insertJobsQueueSchema = createInsertSchema(jobsQueue).omit({
+  id: true,
+  createdAt: true,
+  processingStartedAt: true,
+  completedAt: true,
+  failedAt: true,
+});
+
 // Types
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type Company = typeof companies.$inferSelect;
@@ -946,3 +1019,6 @@ export type ESGMaterialFactors = typeof esgMaterialFactors.$inferSelect;
 
 export type InsertRETCReport = z.infer<typeof insertRETCReportSchema>;
 export type RETCReport = typeof retcReports.$inferSelect;
+
+export type InsertJobsQueue = z.infer<typeof insertJobsQueueSchema>;
+export type JobsQueue = typeof jobsQueue.$inferSelect;

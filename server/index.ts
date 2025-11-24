@@ -2,6 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { registerSecurityMiddleware } from "./middleware/production";
+import { attachCSRFToken, validateCSRFToken, getCSRFTokenHandler } from "./middleware/csrf";
 
 const app = express();
 
@@ -52,6 +54,18 @@ app.use(express.json({
   }
 }));
 app.use(express.urlencoded({ extended: false }));
+
+// Register security middleware (headers, sanitization, logging)
+registerSecurityMiddleware(app);
+
+// Attach CSRF token to all requests
+app.use(attachCSRFToken);
+
+// CSRF token endpoint for frontend
+app.get("/api/csrf-token", getCSRFTokenHandler);
+
+// Validate CSRF token on state-changing requests (POST/PUT/PATCH/DELETE)
+app.use(validateCSRFToken);
 
 app.use((req, res, next) => {
   const start = Date.now();
