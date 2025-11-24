@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, decimal, pgEnum, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal, pgEnum, serial, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -190,7 +190,10 @@ export const nfcTags = pgTable("nfc_tags", {
   lastScanned: timestamp("last_scanned"),
   scanCount: integer("scan_count").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  entityIdIdx: index("nfc_tags_entity_id_idx").on(table.entityId),
+  entityTypeIdx: index("nfc_tags_entity_type_idx").on(table.entityType),
+}));
 
 // Providers table
 export const providers = pgTable("providers", {
@@ -241,7 +244,13 @@ export const certifications = pgTable("certifications", {
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  statusIdx: index("certifications_status_idx").on(table.status),
+  currentPhaseIdx: index("certifications_current_phase_idx").on(table.currentPhase),
+  providerIdIdx: index("certifications_provider_id_idx").on(table.providerId),
+  createdAtIdx: index("certifications_created_at_idx").on(table.createdAt),
+  assignedToIdx: index("certifications_assigned_to_idx").on(table.assignedTo),
+}));
 
 // Workflow History table
 export const workflowHistory = pgTable("workflow_history", {
@@ -254,7 +263,10 @@ export const workflowHistory = pgTable("workflow_history", {
   sla: text("sla"),
   completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  certificationIdIdx: index("workflow_history_certification_id_idx").on(table.certificationId),
+  createdAtIdx: index("workflow_history_created_at_idx").on(table.createdAt),
+}));
 
 // NFC Events table
 export const nfcEvents = pgTable("nfc_events", {
@@ -268,7 +280,11 @@ export const nfcEvents = pgTable("nfc_events", {
   blockchainHash: text("blockchain_hash").notNull(),
   metadata: text("metadata"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  nfcTagIdx: index("nfc_events_nfc_tag_idx").on(table.nfcTag),
+  createdAtIdx: index("nfc_events_created_at_idx").on(table.createdAt),
+  certificationIdIdx: index("nfc_events_certification_id_idx").on(table.certificationId),
+}));
 
 // ESG Metrics table
 export const esgMetrics = pgTable("esg_metrics", {
@@ -279,7 +295,9 @@ export const esgMetrics = pgTable("esg_metrics", {
   waterConserved: decimal("water_conserved", { precision: 10, scale: 2 }).notNull().default("0"),
   renewableEnergyPercent: decimal("renewable_energy_percent", { precision: 5, scale: 2 }).notNull().default("0"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  monthIdx: index("esg_metrics_month_idx").on(table.month),
+}));
 
 // Activity Log table
 export const activityLog = pgTable("activity_log", {
@@ -291,7 +309,11 @@ export const activityLog = pgTable("activity_log", {
   relatedId: text("related_id"),
   status: text("status").notNull().default("info"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  userIdIdx: index("activity_log_user_id_idx").on(table.userId),
+  createdAtIdx: index("activity_log_created_at_idx").on(table.createdAt),
+  typeIdx: index("activity_log_type_idx").on(table.type),
+}));
 
 // Shipments table - Despachos certificados
 export const shipments = pgTable("shipments", {

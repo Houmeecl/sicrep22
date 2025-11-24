@@ -23,6 +23,26 @@ export const apiLimiter = rateLimit({
   skip: (req) => process.env.NODE_ENV === "development",
 });
 
+// Stricter rate limiting for sensitive endpoints
+export const strictLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 10, // 10 requests per minute
+  message: "Demasiadas solicitudes a este endpoint. Intenta más tarde.",
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => process.env.NODE_ENV === "development",
+});
+
+// Rate limiter for file uploads
+export const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // 20 uploads per window
+  message: "Demasiadas subidas de archivos. Intenta más tarde.",
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => process.env.NODE_ENV === "development",
+});
+
 // Security headers middleware
 export function securityHeaders(req: Request, res: Response, next: NextFunction) {
   // Prevent clickjacking
@@ -40,12 +60,63 @@ export function securityHeaders(req: Request, res: Response, next: NextFunction)
   // Permissions Policy
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   
+  // Content Security Policy (CSP)
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Allow inline scripts for React
+    "style-src 'self' 'unsafe-inline'", // Allow inline styles
+    "img-src 'self' data: https: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://storage.googleapis.com",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+  res.setHeader("Content-Security-Policy", csp);
+  
   // HSTS (only in production)
   if (process.env.NODE_ENV === "production") {
-    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   }
   
   next();
+}
+
+// Input sanitization middleware
+export function sanitizeInputs(req: Request, res: Response, next: NextFunction) {
+  if (req.body) {
+    req.body = sanitizeObject(req.body);
+  }
+  if (req.query) {
+    req.query = sanitizeObject(req.query as any);
+  }
+  next();
+}
+
+// Recursively sanitize an object
+function sanitizeObject(obj: any): any {
+  if (typeof obj !== "object" || obj === null) {
+    return typeof obj === "string" ? sanitizeString(obj) : obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(sanitizeObject);
+  }
+
+  const sanitized: any = {};
+  for (const [key, value] of Object.entries(obj)) {
+    sanitized[key] = sanitizeObject(value);
+  }
+  return sanitized;
+}
+
+// Sanitize strings to prevent XSS
+function sanitizeString(str: string): string {
+  return str
+    .replace(/[<>]/g, "") // Remove < and >
+    .replace(/javascript:/gi, "") // Remove javascript: protocol
+    .replace(/on\w+\s*=/gi, "") // Remove event handlers
+    .trim();
 }
 
 // Request logging middleware
@@ -110,6 +181,9 @@ export async function getHealthStatus() {
 export function registerSecurityMiddleware(app: Express) {
   // Apply security headers to all routes
   app.use(securityHeaders);
+  
+  // Apply input sanitization to all routes
+  app.use(sanitizeInputs);
   
   // Apply request logging to all routes
   app.use(requestLogger);
