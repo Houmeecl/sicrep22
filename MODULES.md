@@ -64,7 +64,7 @@ GET    /api/certifications/:id/history  - Historial de workflow
 - Vidrio
 - Metales
 - Madera
-- Compuestos
+- Compuesto
 - Otros
 
 **Características**:
