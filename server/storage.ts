@@ -22,11 +22,14 @@ import {
   type RequestDocument, type InsertRequestDocument,
   type NFCProgrammingWorkflow, type InsertNFCProgrammingWorkflow,
   type NFCProgrammingLog, type InsertNFCProgrammingLog,
+  type ESGMaterialFactors, type InsertESGMaterialFactors,
+  type RETCReport, type InsertRETCReport,
   users, companies, nfcTags, providers, cpsCatalog, certifications,
   workflowHistory, nfcEvents, esgMetrics, activityLog,
   shipments, packagingComponents, productCatalog, productionBatches, nfcValidations,
   certificationDocuments, loginConfig, certificationRequests, requestDocuments,
-  nfcProgrammingWorkflow, nfcProgrammingLogs
+  nfcProgrammingWorkflow, nfcProgrammingLogs,
+  esgMaterialFactors, retcReports
 } from "@shared/schema";
 
 export interface IStorage {
@@ -164,6 +167,21 @@ export interface IStorage {
   getNFCProgrammingLogsByTag(tagUid: string): Promise<NFCProgrammingLog[]>;
   createNFCProgrammingLog(log: InsertNFCProgrammingLog): Promise<NFCProgrammingLog>;
   createMultipleNFCProgrammingLogs(logs: InsertNFCProgrammingLog[]): Promise<NFCProgrammingLog[]>;
+
+  // ESG Material Factors
+  getAllESGMaterialFactors(): Promise<ESGMaterialFactors[]>;
+  getESGMaterialFactorsByMaterial(material: string): Promise<ESGMaterialFactors | undefined>;
+  createESGMaterialFactor(factor: InsertESGMaterialFactors): Promise<ESGMaterialFactors>;
+  updateESGMaterialFactor(id: string, factor: Partial<InsertESGMaterialFactors>): Promise<ESGMaterialFactors | undefined>;
+
+  // RETC Reports
+  getRETCReport(id: string): Promise<RETCReport | undefined>;
+  getRETCReportByCode(code: string): Promise<RETCReport | undefined>;
+  getAllRETCReports(): Promise<RETCReport[]>;
+  getRETCReportsByProvider(providerId: string): Promise<RETCReport[]>;
+  getRETCReportsByStatus(status: string): Promise<RETCReport[]>;
+  createRETCReport(report: InsertRETCReport): Promise<RETCReport>;
+  updateRETCReport(id: string, report: Partial<InsertRETCReport>): Promise<RETCReport | undefined>;
 
   // Dashboard Statistics
   getDashboardStats(): Promise<{
@@ -644,6 +662,60 @@ export class DatabaseStorage implements IStorage {
     if (logs.length === 0) return [];
     const created = await db.insert(nfcProgrammingLogs).values(logs).returning();
     return created;
+  }
+
+  // ESG Material Factors
+  async getAllESGMaterialFactors(): Promise<ESGMaterialFactors[]> {
+    return await db.select().from(esgMaterialFactors).where(eq(esgMaterialFactors.active, true));
+  }
+
+  async getESGMaterialFactorsByMaterial(material: string): Promise<ESGMaterialFactors | undefined> {
+    const [factor] = await db.select().from(esgMaterialFactors)
+      .where(and(eq(esgMaterialFactors.material, material as any), eq(esgMaterialFactors.active, true)));
+    return factor;
+  }
+
+  async createESGMaterialFactor(insertFactor: InsertESGMaterialFactors): Promise<ESGMaterialFactors> {
+    const [factor] = await db.insert(esgMaterialFactors).values(insertFactor).returning();
+    return factor;
+  }
+
+  async updateESGMaterialFactor(id: string, factorData: Partial<InsertESGMaterialFactors>): Promise<ESGMaterialFactors | undefined> {
+    const [factor] = await db.update(esgMaterialFactors).set(factorData).where(eq(esgMaterialFactors.id, id)).returning();
+    return factor;
+  }
+
+  // RETC Reports
+  async getRETCReport(id: string): Promise<RETCReport | undefined> {
+    const [report] = await db.select().from(retcReports).where(eq(retcReports.id, id));
+    return report;
+  }
+
+  async getRETCReportByCode(code: string): Promise<RETCReport | undefined> {
+    const [report] = await db.select().from(retcReports).where(eq(retcReports.code, code));
+    return report;
+  }
+
+  async getAllRETCReports(): Promise<RETCReport[]> {
+    return await db.select().from(retcReports);
+  }
+
+  async getRETCReportsByProvider(providerId: string): Promise<RETCReport[]> {
+    return await db.select().from(retcReports).where(eq(retcReports.providerId, providerId));
+  }
+
+  async getRETCReportsByStatus(status: string): Promise<RETCReport[]> {
+    return await db.select().from(retcReports).where(eq(retcReports.status, status));
+  }
+
+  async createRETCReport(insertReport: InsertRETCReport): Promise<RETCReport> {
+    const [report] = await db.insert(retcReports).values(insertReport).returning();
+    return report;
+  }
+
+  async updateRETCReport(id: string, reportData: Partial<InsertRETCReport>): Promise<RETCReport | undefined> {
+    const [report] = await db.update(retcReports).set(reportData).where(eq(retcReports.id, id)).returning();
+    return report;
   }
 
   // Dashboard Statistics
