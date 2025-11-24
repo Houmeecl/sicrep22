@@ -1,7 +1,7 @@
 # SICREP - Sistema Integral de Certificación REP
 
 ## Overview
-SICREP is a comprehensive SaaS platform for Extended Producer Responsibility (REP) compliance certification in Chile, focusing on the mining industry and its suppliers. It facilitates end-to-end certification for packaging materials under Law 20.920, ensuring accurate weight/materiality data reporting to RETC, mitigating fines, and transforming compliance into a competitive advantage. The platform offers individual packaging certification, NFC+QR validation, blockchain traceability, ESG analytics, automated RETC reporting, and professional PDF report generation. Future expansion includes the energy sector and advanced NFC tag programming.
+SICREP is a comprehensive SaaS platform designed for Extended Producer Responsibility (REP) compliance certification in Chile, specifically targeting the mining industry and its suppliers. The platform's core purpose is to streamline the certification process for packaging materials under Law 20.920, ensuring accurate data reporting to RETC, mitigating compliance-related fines, and transforming regulatory adherence into a competitive advantage. Key capabilities include individual packaging certification, NFC+QR validation for traceability, ESG analytics, automated RETC reporting, and professional PDF report generation. The project aims to expand into the energy sector and incorporate advanced NFC tag programming.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -9,45 +9,25 @@ Preferred communication style: Simple, everyday language.
 ## System Architecture
 
 ### Frontend Architecture
-**Technology Stack:** React 18 (TypeScript), Vite, Wouter, TanStack Query, shadcn/ui, Tailwind CSS.
-**Design System:** Hybrid Material Design 3 and modern SaaS aesthetic with custom Tailwind, HSL color variables, Inter and JetBrains Mono fonts, responsive across devices.
-**State Management:** `AuthProvider` for authentication (localStorage), React Query for server state.
-**Key UI Components:** Role-based navigation (`AppSidebar`, `ProtectedRoute`), hierarchical breadcrumbs, various dashboards (workflow, CPS catalog, NFC traceability, ESG, NFC programming), role-specific views for 16 user roles, a 10-phase certification workflow with document attachments, and a multi-step public certification request form.
-**Progressive Web App (PWA):** Production-ready PWA with advanced Service Worker featuring cache versioning, multiple cache strategies (network-first for APIs, cache-first for assets), and precaching of critical routes. Offline-first architecture with IndexedDB queue system (`client/src/lib/offline-db.ts`) for storing offline scans, pending PDFs, and cached data with automatic Background Sync when connection is restored (Chromium-only).
-**NFC Capabilities:** Multi-platform NFC detection system (`client/src/lib/nfc-capabilities.ts`) with auto-detection for Android (Web NFC API), iOS (NDEF URL records), and desktop (QR fallback). Provides device-specific UI recommendations and graceful degradation.
+The frontend is built with React 18 (TypeScript), Vite, Wouter, TanStack Query, shadcn/ui, and Tailwind CSS. It features a hybrid Material Design 3 and modern SaaS aesthetic, responsive design, and uses HSL color variables and custom fonts. State management utilizes `AuthProvider` for authentication and React Query for server-side data. The UI includes role-based navigation, hierarchical breadcrumbs, various dashboards (workflow, CPS catalog, NFC traceability, ESG), and a 10-phase certification workflow. It's a production-ready Progressive Web App (PWA) with an offline-first architecture, leveraging a Service Worker for caching and an IndexedDB queue system for offline data synchronization via Background Sync. NFC capabilities are multi-platform, detecting Android (Web NFC API), iOS (NDEF URL records), and desktop (QR fallback).
 
 ### Backend Architecture
-**Technology Stack:** Node.js, Express.js, TypeScript, Drizzle ORM, Neon serverless PostgreSQL, Bcrypt.
-**API Design:** RESTful endpoints with JSON format.
-**Data Models:** Comprehensive models including users, providers, certifications (10-phase workflow), workflow history, NFC events, ESG metrics, activity logs, and more, all defined with type safety using enums.
-**Workflow Engine:** Manages a 10-phase certification process with evaluation guides and checklists.
-**Code Generation:** Automatic generation of unique codes for CPS, NFC tags, and blockchain hashes.
-**NFC Programming:** Clean Architecture with modular core for UID generation, validation, and a state machine, using a Strategy pattern for various programming methods.
-**Email Service:** Integrated with Nodemailer, supporting various SMTP providers for automated notifications.
-**RETC Compliance System:** Automates XML export for the Chilean environmental authority, including database-driven ESG factors, RETC report tracking, and services for compliant XML generation and legal document templates.
-**Object Storage:** Integrated Replit Object Storage (Google Cloud Storage backend) for scalable file management. Handles PDFs (certification reports, evaluation documents), RETC XML exports, and certification attachments. Features ACL-based access control with three group types (Provider, Role, Certification), presigned URLs for direct uploads, and automatic cleanup job for old files (>90 days). Services located at `server/objectStorage.ts` and `server/objectAcl.ts`.
+The backend is developed with Node.js, Express.js, TypeScript, Drizzle ORM, and Neon serverless PostgreSQL. It exposes RESTful JSON APIs and implements comprehensive data models for users, providers, certifications (10-phase workflow), NFC events, and ESG metrics. A workflow engine manages the 10-phase certification process with evaluation guides. The system includes code generation for unique identifiers, a clean architecture for NFC programming utilizing a Strategy pattern, and an integrated email service via Nodemailer. The RETC Compliance System automates XML export for Chilean environmental authorities and handles legal document templates. Object storage is managed through Replit Object Storage (Google Cloud Storage backend) for various file types, featuring ACL-based access control and presigned URLs.
 
 ### Database Design
-**Technology:** PostgreSQL with Drizzle ORM.
-**Schema:** Defined in TypeScript with type safety, timestamps, and decimal types.
-**Migration Strategy:** `drizzle-kit push` for schema changes, `server/seed.ts` for initial data.
-**Storage Interface:** Abstraction layer (`server/storage.ts`) for type-safe CRUD operations.
+PostgreSQL is used with Drizzle ORM for type-safe schema definitions, timestamps, and decimal types. Schema changes are managed with `drizzle-kit push`, and initial data is seeded via `server/seed.ts`. A storage interface provides an abstraction layer for type-safe CRUD operations.
 
 ### Key Architectural Decisions
-**Monorepo Structure:** `/client` (React), `/server` (Express), `/shared` (shared types/schemas).
-**Type Safety:** Full TypeScript coverage with Zod schemas generated from Drizzle models.
-**Component Library:** shadcn/ui for unstyled, accessible, customizable components via Tailwind.
-**Database ORM:** Drizzle chosen for TypeScript inference, SQL-like syntax, and native PostgreSQL support.
-**Security & Performance:** Implemented rate limiting, security headers, request logging, health checks, environment validation, and CORS protection.
+The project adopts a monorepo structure (`/client`, `/server`, `/shared`) with full TypeScript coverage and Zod schemas generated from Drizzle models. shadcn/ui is used for unstyled, accessible, and customizable UI components. Drizzle ORM was chosen for its TypeScript inference and native PostgreSQL support. Security and performance are addressed through rate limiting, security headers, request logging, health checks, environment validation, and CORS protection. The system incorporates resilience patterns such as retries with exponential backoff, timeouts, and a Circuit Breaker pattern for external service integrations (e.g., email, object storage). Observability is enhanced with structured JSON logging, request logging middleware, and multi-tier health checks including Prometheus-compatible metrics. Frontend performance is optimized through lazy loading, code splitting, and intelligent React Query caching.
 
 ## External Dependencies
 
 ### Third-Party Services
 -   **Neon Database:** Serverless PostgreSQL hosting.
 -   **Polygon Mumbai:** Blockchain testnet for immutable traceability.
--   **NFC Technology:** Physical NFC tags and Web NFC API (Android Chrome 89+), NDEF URL records (iOS Safari 13+).
--   **Nodemailer:** For email services (integrates with Gmail, Ethereal Email, Resend).
--   **Replit Object Storage:** Google Cloud Storage-backed object storage for PDFs, XMLs, and file attachments.
+-   **NFC Technology:** Physical NFC tags and Web NFC API (Android), NDEF URL records (iOS).
+-   **Nodemailer:** For email services (integrates with various SMTP providers).
+-   **Replit Object Storage:** Google Cloud Storage-backed object storage.
 
 ### NPM Packages
 -   **UI & Styling:** `@radix-ui/*`, `tailwindcss`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
@@ -57,66 +37,3 @@ Preferred communication style: Simple, everyday language.
 -   **Routing:** `wouter`.
 -   **Object Storage:** `@google-cloud/storage`, `google-auth-library`.
 -   **Offline Support:** IndexedDB (native), Background Sync API (native, Chromium-only).
-
-## Recent Changes (November 24, 2025)
-
-### Production Scalability Infrastructure
-1. **Advanced Service Worker (`public/sw.js`)**: Versioned caching system with network-first strategy for APIs, cache-first for static assets, and automatic cleanup of old caches.
-
-2. **Offline Database System (`client/src/lib/offline-db.ts`)**: IndexedDB wrapper with four stores:
-   - `offline-scans`: NFC/QR scans made while offline
-   - `pending-pdfs`: PDF generation requests queued for later
-   - `cached-certifications`: Certification data for offline viewing
-   - `cached-esg-metrics`: ESG metrics cache
-
-3. **Offline React Hooks (`client/src/hooks/use-offline.ts`)**: Custom hooks for offline detection, offline scan saving with Background Sync, and sync status monitoring.
-
-4. **NFC Capabilities Detection (`client/src/lib/nfc-capabilities.ts`)**: Multi-platform detection system:
-   - Android Chrome 89+: Full Web NFC API support
-   - iOS Safari 13+: NDEF URL records (user taps notification)
-   - Desktop/Other: QR code fallback
-
-5. **Object Storage Integration**:
-   - `server/objectStorage.ts`: Service for uploading/downloading PDFs, RETC XMLs, and attachments to Google Cloud Storage
-   - `server/objectAcl.ts`: ACL system with Provider, Role, and Certification-based access groups
-   - Routes: `/public-objects/*` (public assets), `/objects/*` (ACL-protected), `/api/objects/upload` (presigned URLs)
-
-6. **TypeScript Definitions (`client/src/types/background-sync.d.ts`)**: Type definitions for Background Sync API (removed from TS stdlib v4.4+).
-
-### Frontend Performance Optimization
-7. **Lazy Loading & Code Splitting (`client/src/App.tsx`)**: Implemented React.lazy() for 39+ routes with dynamic imports, reducing initial bundle size. PageLoader component provides loading states during chunk downloads. Wouter routing uses children pattern for optimal lazy loading compatibility.
-
-8. **React Query Optimization (`client/src/lib/queryClient.ts`)**: Intelligent caching configuration with 5-minute staleTime, retry logic (3 attempts with exponential backoff), 10-minute garbage collection time, and background refetching. Reduces unnecessary API calls and improves perceived performance.
-
-### Production Observability
-9. **Structured Logging System (`server/logger.ts`)**: JSON-formatted logging with 4 severity levels (debug/info/warn/error), pretty-print in development. Context-aware methods for requests, queries, and metrics with requestId, userId, IP, and userAgent tracking.
-
-10. **Request Logging Middleware (`server/middleware/logging.ts`)**: Automatic request/response logging with unique UUID requestIds for distributed tracing. Captures timing, status codes, and performance warnings (>1000ms). Uses finish event for accurate status code capture.
-
-11. **Production Healthchecks (`server/healthcheck.ts`)**: Three-tier health monitoring:
-    - `/health`: Public liveness check for load balancers
-    - `/api/internal/health/ready`: Protected readiness probe (DB connectivity, memory usage, env vars)
-    - `/api/internal/metrics`: Protected Prometheus-compatible metrics endpoint
-    - Auth: X-Monitoring-Token header or authenticated session required in production
-
-### Service Resilience
-12. **Resilience Module (`server/resilience.ts`)**: Comprehensive resilience infrastructure for external service integrations:
-    - `retry()`: Generic retry with exponential backoff (configurable maxAttempts, delays, backoff factor)
-    - `withTimeout()`: Promise timeout wrapper with automatic cleanup
-    - `CircuitBreaker` class: Full circuit breaker pattern (CLOSED/OPEN/HALF_OPEN states, configurable thresholds)
-    - `shouldRetryNetworkError()`: Network error classifier (5xx, timeouts, connection errors)
-    - `shouldRetryDatabaseError()`: Database error classifier (connection errors, serialization failures)
-    - `withDatabaseRetry()`: Convenient database operation wrapper
-
-13. **Email Service Resilience (`server/services/email.ts`)**: Triple-layer protection for email operations:
-    - Dedicated circuit breaker (3 failure threshold, 30s timeout, 60s reset)
-    - Retry logic with exponential backoff (3 attempts, 2s→10s delays)
-    - 30s timeout per send attempt
-    - Structured logging for retries and circuit state changes
-
-14. **Object Storage Resilience (`server/objectStorage.ts`)**: Resilient uploads to Google Cloud Storage:
-    - Dedicated circuit breaker (5 failure threshold, 60s timeout, 120s reset)
-    - Applied to `uploadPDF()` and `uploadRETCXML()` methods
-    - Retry with exponential backoff (3 attempts, 1s→10s delays)
-    - 60s timeout per upload operation
-    - Comprehensive structured logging
