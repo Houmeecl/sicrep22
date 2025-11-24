@@ -5,6 +5,27 @@
 SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibility) compliance certification in Chile, targeting the mining industry and its suppliers. The system facilitates end-to-end certification for packaging materials under Law 20.920, with specialized features for providers handling less than 300kg annually. It addresses the legal requirement for accurate weight/materiality data reporting to RETC, mitigating potential fines.
 
 **Latest Updates (November 2025):**
+- ✅ **NEW: Arquitectura Modular NFC Programming** - Sistema completo de programación de tags NFC con Clean Architecture
+  - **Nuevo Rol:** `programador_nfc` con permisos específicos para gestión de workflows
+  - **Core Modular** (`server/core/nfc/`):
+    - `generator.ts` - Generación de UIDs, WorkflowCodes, firmas y datos de tags
+    - `validators.ts` - Validaciones completas para UIDs, datos, workflows y CSV
+    - `workflowMachine.ts` - Máquina de estados para workflow (pendiente → en_proceso → programado → validado/error/cancelado)
+  - **Patrón Strategy** (`server/core/nfc/strategies.ts`):
+    - ManualProgramming (100 tags, 0.5s/tag)
+    - MassiveCSV (10k tags, 0.3s/tag)
+    - MassiveReader (5k tags, 0.2s/tag)
+    - APIIntegration (10k tags, 0.1s/tag)
+  - **Servicio Unificado** (`server/services/nfcProgrammingService.ts`):
+    - Ciclo completo: createWorkflow → startWorkflow → programTag → validateWorkflow
+    - Transiciones de estado automáticas basadas en máquina de estados
+    - Cálculo de progreso, tasa de éxito y tiempo estimado
+  - **Endpoints REST** - 6 rutas modulares en `/api/nfc-programming/`
+  - **Dashboard Frontend** (`client/src/pages/dashboards/ProgramadorNFCDashboard.tsx`):
+    - Vista en tiempo real de workflows activos
+    - Métricas: workflows activos, completados, tags programados, tasa de éxito
+    - Detalles de workflow con barra de progreso
+    - Control de inicio y validación
 - ✅ **NEW: Auto-Evaluación REP** - Herramienta pública para empresas en `/auto-evaluacion`
   - Cuestionario interactivo de 8 preguntas sobre cumplimiento REP
   - Categorías: Información Legal, Cumplimiento REP, Documentación, Sostenibilidad
