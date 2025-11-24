@@ -556,20 +556,49 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Certifications routes - Get all with JOIN (no N+1)
-  app.get("/api/certifications", requireAuth, async (_req: Request, res: Response) => {
+  // Certifications routes - Get all with JOIN, pagination, and filters
+  app.get("/api/certifications", requireAuth, async (req: Request, res: Response) => {
     try {
-      const certsData = await storage.getAllCertificationsWithProviders();
+      // Import pagination helpers
+      const { paginationSchema, dateRangeSchema, searchSchema, certificationsFilterSchema, calculatePagination } = await import("./pagination");
+      
+      // Validate pagination params
+      const paginationParams = paginationSchema.parse(req.query);
+      
+      // Validate date range params
+      const dateRangeParams = dateRangeSchema.parse(req.query);
+      
+      // Validate search params
+      const searchParams = searchSchema.parse(req.query);
+      
+      // Validate certifications filters (status, providerId)
+      const filterParams = certificationsFilterSchema.parse(req.query);
+
+      const { data, total } = await storage.getCertificationsWithPagination({
+        ...paginationParams,
+        ...dateRangeParams,
+        ...searchParams,
+        ...filterParams,
+      });
       
       // Flatten for API consistency (but keep storage helpers nested)
-      const certs = certsData.map((item: any) => ({
+      const certs = data.map((item: any) => ({
         ...item.certification,
         provider: item.provider,
         assignedUser: item.assignedUser,
       }));
-      
-      res.json(certs);
+
+      // Calculate pagination metadata using helper
+      const pagination = calculatePagination(paginationParams.page, paginationParams.limit, total);
+
+      res.json({
+        data: certs,
+        pagination,
+      });
     } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid query parameters", errors: error.errors });
+      }
       res.status(500).json({ message: error.message });
     }
   });
