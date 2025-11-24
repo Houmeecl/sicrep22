@@ -33,6 +33,7 @@ import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import { nfcProgrammingService } from "./services/nfcProgrammingService";
 import { registerRFIDDeviceRoutes } from "./routes/rfidDevices";
+import { registerDashboardRoutes } from "./routes/dashboards";
 import { 
   loginLimiter, 
   apiLimiter, 
@@ -1734,6 +1735,9 @@ export function registerRoutes(app: Express): Server {
 
   // Register RFID Device routes
   registerRFIDDeviceRoutes(app);
+
+  // Register Dashboard routes
+  registerDashboardRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
