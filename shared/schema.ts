@@ -124,6 +124,39 @@ export const packagingCertStatusEnum = pgEnum("packaging_cert_status", [
   "completado"
 ]);
 
+export const documentValidationStatusEnum = pgEnum("document_validation_status", [
+  "pending",
+  "validating",
+  "valid",
+  "invalid",
+  "requires_review",
+  "approved",
+  "rejected"
+]);
+
+export const documentValidationTypeEnum = pgEnum("document_validation_type", [
+  "ocr_check",
+  "checklistValidation",
+  "ai_scoring",
+  "manual_review"
+]);
+
+export const fieldEvaluationStatusEnum = pgEnum("field_evaluation_status", [
+  "draft",
+  "pending_sync",
+  "synced",
+  "failed",
+  "approved",
+  "rejected"
+]);
+
+export const fieldEvaluationAnswerEnum = pgEnum("field_evaluation_answer", [
+  "yes",
+  "no",
+  "na",
+  "partial"
+]);
+
 export const visitSlotStatusEnum = pgEnum("visit_slot_status", [
   "disponible",
   "reservado",
@@ -824,6 +857,101 @@ export const jobsQueue = pgTable("jobs_queue", {
   completedAtIdx: index("jobs_queue_completed_at_idx").on(table.completedAt),
 }));
 
+// Document Validations table - Validaciones automáticas de documentos
+// Note: certificationId is nullable to support validations during public inscription (before certification exists)
+// At least one of: certificationId, documentId, or requestDocumentId must be present
+export const documentValidations = pgTable("document_validations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  certificationId: varchar("certification_id").references(() => certifications.id), // Nullable para soportar validaciones de request documents
+  documentId: varchar("document_id").references(() => certificationDocuments.id), // FK to certification_documents
+  requestDocumentId: varchar("request_document_id").references(() => requestDocuments.id), // FK to request_documents
+  documentType: text("document_type").notNull(), // "rut_certificate", "incorporation_cert", etc.
+  documentUrl: text("document_url"), // URL en object storage
+  validationType: documentValidationTypeEnum("validation_type").notNull(),
+  status: documentValidationStatusEnum("status").notNull().default("pending"),
+  confidenceScore: decimal("confidence_score", { precision: 5, scale: 2 }), // 0-100
+  findings: text("findings"), // JSON con hallazgos de la validación
+  ocrText: text("ocr_text"), // Texto extraído por OCR
+  aiAnalysis: text("ai_analysis"), // JSON con análisis semántico de AI
+  evaluatorOverride: boolean("evaluator_override").default(false),
+  evaluatorNotes: text("evaluator_notes"),
+  validatedBy: varchar("validated_by").references(() => users.id),
+  validatedAt: timestamp("validated_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => ({
+  certificationIdx: index("document_validations_certification_idx").on(table.certificationId),
+  documentIdx: index("document_validations_document_idx").on(table.documentId),
+  requestDocumentIdx: index("document_validations_request_document_idx").on(table.requestDocumentId),
+  statusIdx: index("document_validations_status_idx").on(table.status),
+  // Constraint: at least one of certificationId, documentId, or requestDocumentId must be present
+  atLeastOneRefCheck: sql`CHECK (
+    certification_id IS NOT NULL OR 
+    document_id IS NOT NULL OR 
+    request_document_id IS NOT NULL
+  )`,
+}));
+
+// Field Evaluations table - Evaluaciones de terreno offline-first
+export const fieldEvaluations = pgTable("field_evaluations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  certificationId: varchar("certification_id").notNull().references(() => certifications.id),
+  evaluatorId: varchar("evaluator_id").notNull().references(() => users.id),
+  visitDate: timestamp("visit_date").notNull(),
+  locationLat: decimal("location_lat", { precision: 10, scale: 8 }),
+  locationLng: decimal("location_lng", { precision: 11, scale: 8 }),
+  locationAccuracy: decimal("location_accuracy", { precision: 8, scale: 2 }), // meters
+  locationAddress: text("location_address"),
+  checklistData: text("checklist_data").notNull(), // JSON array de respuestas
+  signatureRepName: text("signature_rep_name"),
+  signatureRepRut: text("signature_rep_rut"),
+  signatureVectorPath: text("signature_vector_path"), // SVG path data
+  signedAt: timestamp("signed_at"),
+  status: fieldEvaluationStatusEnum("status").notNull().default("draft"),
+  syncedAt: timestamp("synced_at"),
+  error: text("error"),
+  retryCount: integer("retry_count").notNull().default(0),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => ({
+  certificationIdx: index("field_evaluations_certification_idx").on(table.certificationId),
+  evaluatorIdx: index("field_evaluations_evaluator_idx").on(table.evaluatorId),
+  statusIdx: index("field_evaluations_status_idx").on(table.status),
+  visitDateIdx: index("field_evaluations_visit_date_idx").on(table.visitDate),
+}));
+
+// Field Evaluation Photos table - Fotos capturadas en evaluaciones de terreno
+export const fieldEvaluationPhotos = pgTable("field_evaluation_photos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fieldEvaluationId: varchar("field_evaluation_id").notNull().references(() => fieldEvaluations.id, { onDelete: "cascade" }),
+  photoUrl: text("photo_url").notNull(), // URL en object storage
+  thumbnailUrl: text("thumbnail_url"),
+  capturedAt: timestamp("captured_at").notNull(),
+  locationLat: decimal("location_lat", { precision: 10, scale: 8 }),
+  locationLng: decimal("location_lng", { precision: 11, scale: 8 }),
+  description: text("description"),
+  questionId: text("question_id"), // Relacionada a una pregunta específica del checklist
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+  evaluationIdx: index("field_evaluation_photos_evaluation_idx").on(table.fieldEvaluationId),
+}));
+
+// Field Evaluation NFC Scans table - Escaneos NFC durante evaluaciones
+export const fieldEvaluationNFCScans = pgTable("field_evaluation_nfc_scans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fieldEvaluationId: varchar("field_evaluation_id").notNull().references(() => fieldEvaluations.id, { onDelete: "cascade" }),
+  tagId: text("tag_id").notNull(),
+  scannedAt: timestamp("scanned_at").notNull(),
+  locationLat: decimal("location_lat", { precision: 10, scale: 8 }),
+  locationLng: decimal("location_lng", { precision: 11, scale: 8 }),
+  validationResult: text("validation_result"), // valid, invalid, unknown
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+  evaluationIdx: index("field_evaluation_nfc_scans_evaluation_idx").on(table.fieldEvaluationId),
+  tagIdIdx: index("field_evaluation_nfc_scans_tag_id_idx").on(table.tagId),
+}));
+
 export const insertCertificationDocumentSchema = createInsertSchema(certificationDocuments).omit({
   id: true,
   createdAt: true,
@@ -932,6 +1060,36 @@ export const insertJobsQueueSchema = createInsertSchema(jobsQueue).omit({
   failedAt: true,
 });
 
+export const insertDocumentValidationSchema = createInsertSchema(documentValidations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  validatedAt: true,
+  validatedBy: true,
+}).extend({
+  // Make all FK fields optional (database CHECK constraint ensures at least one is present)
+  certificationId: z.string().uuid().optional(),
+  documentId: z.string().uuid().optional(),
+  requestDocumentId: z.string().uuid().optional(),
+});
+
+export const insertFieldEvaluationSchema = createInsertSchema(fieldEvaluations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  syncedAt: true,
+});
+
+export const insertFieldEvaluationPhotoSchema = createInsertSchema(fieldEvaluationPhotos).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFieldEvaluationNFCScanSchema = createInsertSchema(fieldEvaluationNFCScans).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type Company = typeof companies.$inferSelect;
@@ -1022,3 +1180,15 @@ export type RETCReport = typeof retcReports.$inferSelect;
 
 export type InsertJobsQueue = z.infer<typeof insertJobsQueueSchema>;
 export type JobsQueue = typeof jobsQueue.$inferSelect;
+
+export type InsertDocumentValidation = z.infer<typeof insertDocumentValidationSchema>;
+export type DocumentValidation = typeof documentValidations.$inferSelect;
+
+export type InsertFieldEvaluation = z.infer<typeof insertFieldEvaluationSchema>;
+export type FieldEvaluation = typeof fieldEvaluations.$inferSelect;
+
+export type InsertFieldEvaluationPhoto = z.infer<typeof insertFieldEvaluationPhotoSchema>;
+export type FieldEvaluationPhoto = typeof fieldEvaluationPhotos.$inferSelect;
+
+export type InsertFieldEvaluationNFCScan = z.infer<typeof insertFieldEvaluationNFCScanSchema>;
+export type FieldEvaluationNFCScan = typeof fieldEvaluationNFCScans.$inferSelect;
