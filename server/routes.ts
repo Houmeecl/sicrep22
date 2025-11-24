@@ -31,6 +31,7 @@ import { generateOfficialREPCertificate, generateEvaluationReport } from "./pdf-
 import { calculateESGMetrics, calculateAggregatedESG } from "./esg-calculator";
 import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
+import { nfcProgrammingService } from "./services/nfcProgrammingService";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -1603,6 +1604,99 @@ export function registerRoutes(app: Express): Server {
     } catch (error: any) {
       console.error('Error rejecting certification request:', error);
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ========== NFC PROGRAMMING ROUTES ==========
+  app.post("/api/nfc-programming/workflows", requireRole('admin', 'programador_nfc'), async (req: Request, res: Response) => {
+    try {
+      const user = req.session.user;
+      const workflow = await nfcProgrammingService.createWorkflow({
+        providerId: req.body.providerId,
+        batchId: req.body.batchId,
+        packageId: req.body.packageId,
+        programmerId: user!.id,
+        method: req.body.method,
+        totalTags: req.body.totalTags,
+        location: req.body.location,
+        equipment: req.body.equipment,
+        notes: req.body.notes,
+      });
+      res.status(201).json(workflow);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/nfc-programming/workflows", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { providerId, status } = req.query;
+      let workflows;
+
+      if (providerId) {
+        workflows = await nfcProgrammingService.getWorkflowsByProvider(providerId as string);
+      } else if (status) {
+        workflows = await nfcProgrammingService.getWorkflowsByStatus(status as string);
+      } else {
+        workflows = await nfcProgrammingService.getAllWorkflows();
+      }
+
+      res.json(workflows);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/nfc-programming/workflows/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const progress = await nfcProgrammingService.getWorkflowProgress(req.params.id);
+      res.json(progress);
+    } catch (error: any) {
+      res.status(404).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/nfc-programming/workflows/:id/start", requireRole('admin', 'programador_nfc'), async (req: Request, res: Response) => {
+    try {
+      const workflow = await nfcProgrammingService.startWorkflow(req.params.id);
+      res.json(workflow);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/nfc-programming/workflows/:id/program-tag", requireRole('admin', 'programador_nfc'), async (req: Request, res: Response) => {
+    try {
+      const log = await nfcProgrammingService.programTag({
+        workflowId: req.params.id,
+        tagUid: req.body.tagUid,
+        sequenceNumber: req.body.sequenceNumber,
+        data: req.body.data,
+      });
+      res.status(201).json(log);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/nfc-programming/workflows/:id/validate", requireRole('admin', 'auditor', 'evaluador'), async (req: Request, res: Response) => {
+    try {
+      const workflow = await nfcProgrammingService.validateWorkflow({
+        workflowId: req.params.id,
+        validatedBy: req.session.user!.id,
+      });
+      res.json(workflow);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/nfc-programming/workflows/:id/cancel", requireRole('admin', 'programador_nfc'), async (req: Request, res: Response) => {
+    try {
+      const workflow = await nfcProgrammingService.cancelWorkflow(req.params.id);
+      res.json(workflow);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   });
 
