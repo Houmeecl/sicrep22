@@ -19,6 +19,34 @@ Key capabilities include:
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Test Credentials (17 Roles - All Active)
+All test users are created with format: **username** / **password**
+
+**Administrative Users (4):**
+- admin / admin123 (Full platform access)
+- gerente_general1 / gerente123 (Executive dashboard)
+- manager_ops1 / manager123 (Operations management)
+- coordinador1 / coordinador123 (Coordination)
+
+**Evaluation & Audit (5):**
+- evaluador1 / evaluador123 (Certification evaluation)
+- auditor1 / auditor123 (Audit compliance)
+- comite1 / comite123 (Committee approval)
+- inspector1 / inspector123 (Field inspection)
+- supervisor1 / supervisor123 (Supervision)
+
+**Technical Specialists (5):**
+- cps1 / cps123 (Catalog specialist)
+- tecnico1 / tecnico123 (General technician)
+- tecnico_rfid1 / tecnico_rfid123 (RFID device management)
+- programador_nfc1 / programador123 (NFC tag programming)
+- analista1 / analista123 (Data analysis)
+
+**External Users (3):**
+- sicrep@sicrep.cl / demo123 (Provider - Demo account)
+- cliente_mineria1 / cliente123 (Mining client)
+- viewer1 / viewer123 (View-only access)
+
 ## System Architecture
 
 ### Frontend Architecture

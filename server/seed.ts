@@ -78,7 +78,35 @@ async function seed() {
     active: true,
   }).returning();
 
-  console.log("✓ Additional users created (including DEMO)");
+  // Create users for all remaining roles
+  const rolesData = [
+    { username: "gerente_general1", email: "gerente@sicrep.cl", fullName: "Gerente General", role: "gerente_general", password: "gerente123" },
+    { username: "manager_ops1", email: "manager@sicrep.cl", fullName: "Manager Operaciones", role: "manager_operaciones", password: "manager123" },
+    { username: "comite1", email: "comite@sicrep.cl", fullName: "Miembro Comité", role: "comite", password: "comite123" },
+    { username: "cliente_mineria1", email: "cliente@sicrep.cl", fullName: "Cliente Minería", role: "cliente_mineria", password: "cliente123" },
+    { username: "viewer1", email: "viewer@sicrep.cl", fullName: "Visualizador", role: "viewer", password: "viewer123" },
+    { username: "analista1", email: "analista@sicrep.cl", fullName: "Analista", role: "analista", password: "analista123" },
+    { username: "coordinador1", email: "coordinador@sicrep.cl", fullName: "Coordinador", role: "coordinador", password: "coordinador123" },
+    { username: "tecnico1", email: "tecnico@sicrep.cl", fullName: "Técnico", role: "tecnico", password: "tecnico123" },
+    { username: "inspector1", email: "inspector@sicrep.cl", fullName: "Inspector", role: "inspector", password: "inspector123" },
+    { username: "supervisor1", email: "supervisor@sicrep.cl", fullName: "Supervisor", role: "supervisor", password: "supervisor123" },
+    { username: "programador_nfc1", email: "programador@sicrep.cl", fullName: "Programador NFC", role: "programador_nfc", password: "programador123" },
+    { username: "tecnico_rfid1", email: "tecnico_rfid@sicrep.cl", fullName: "Técnico RFID", role: "tecnico_rfid", password: "tecnico_rfid123" },
+  ];
+
+  for (const roleData of rolesData) {
+    const hashedPassword = await bcrypt.hash(roleData.password, 10);
+    await db.insert(users).values({
+      username: roleData.username,
+      password: hashedPassword,
+      email: roleData.email,
+      fullName: roleData.fullName,
+      role: roleData.role as any,
+      active: true,
+    });
+  }
+
+  console.log("✓ All role users created (17 total)");
 
   // Create providers
   const providersData = [
@@ -518,13 +546,29 @@ async function seed() {
   console.log("\n📋 Certificaciones Demo creadas:");
   console.log("  • 11 certificaciones cubriendo todas las 10 fases del workflow");
   console.log("  • Desde Solicitud Inicial hasta Monitoreo Continuo");
-  console.log("\n🔑 Credenciales de acceso:");
-  console.log("  👤 DEMO:      username=sicrep@sicrep.cl, password=demo123      (Proveedor)");
-  console.log("  👤 Admin:     username=admin,            password=admin123     (Administrador)");
-  console.log("  👤 Evaluador: username=evaluador1,       password=evaluador123 (Evaluador)");
-  console.log("  👤 Auditor:   username=auditor1,         password=auditor123   (Auditor)");
-  console.log("  👤 CPS:       username=cps1,             password=cps123       (Especialista CPS)");
-  console.log("\n💡 Usa el usuario DEMO (sicrep@sicrep.cl) para explorar el sistema completo");
+  console.log("\n🔑 Test Users (17 roles) - Credenciales de acceso:");
+  console.log("\n  📊 ADMINISTRACIÓN:");
+  console.log("    👤 Admin:              username=admin,              password=admin123");
+  console.log("    👤 Gerente General:    username=gerente_general1,   password=gerente123");
+  console.log("    👤 Manager Operaciones username=manager_ops1,       password=manager123");
+  console.log("    👤 Coordinador:        username=coordinador1,       password=coordinador123");
+  console.log("\n  ✅ EVALUACIÓN Y AUDITORÍA:");
+  console.log("    👤 Evaluador:          username=evaluador1,         password=evaluador123");
+  console.log("    👤 Auditor:            username=auditor1,           password=auditor123");
+  console.log("    👤 Comité:             username=comite1,            password=comite123");
+  console.log("    👤 Inspector:          username=inspector1,         password=inspector123");
+  console.log("    👤 Supervisor:         username=supervisor1,        password=supervisor123");
+  console.log("\n  🎯 ESPECIALISTAS TÉCNICOS:");
+  console.log("    👤 CPS:                username=cps1,               password=cps123");
+  console.log("    👤 Técnico:            username=tecnico1,           password=tecnico123");
+  console.log("    👤 Técnico RFID:       username=tecnico_rfid1,      password=tecnico_rfid123");
+  console.log("    👤 Programador NFC:    username=programador_nfc1,   password=programador123");
+  console.log("    👤 Analista:           username=analista1,          password=analista123");
+  console.log("\n  🏢 USUARIOS EXTERNOS:");
+  console.log("    👤 Proveedor (DEMO):   username=sicrep@sicrep.cl,   password=demo123");
+  console.log("    👤 Cliente Minería:    username=cliente_mineria1,   password=cliente123");
+  console.log("    👤 Viewer:             username=viewer1,            password=viewer123");
+  console.log("\n💡 Todos los usuarios están activos y listos para usar");
   
   process.exit(0);
 }
