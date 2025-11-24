@@ -29,6 +29,7 @@ import ShipmentsList from "@/pages/ShipmentsList";
 import ValidateQR from "@/pages/ValidateQR";
 import ValidateNFC from "@/pages/ValidateNFC";
 import NFCTrack from "@/pages/NFCTrack";
+import NFCScanning from "@/pages/NFCScanning";
 import DigitalPassport from "@/pages/DigitalPassport";
 import LoginSettings from "@/pages/LoginSettings";
 import Reports from "@/pages/Reports";
@@ -231,6 +232,11 @@ function Router() {
       
       <Route path="/validate/:qrCode" component={ValidateQR} />
       <Route path="/validate-nfc" component={ValidateNFC} />
+      <Route path="/nfc-scanning">
+        <ProtectedRoute allowedRoles={['viewer', 'inspector', 'cliente_mineria', 'auditor', 'admin', 'tecnico']}>
+          <NFCScanning />
+        </ProtectedRoute>
+      </Route>
       <Route path="/pasaporte-digital/:qrCode" component={DigitalPassport} />
       <Route component={NotFound} />
     </Switch>
