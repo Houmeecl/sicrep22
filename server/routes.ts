@@ -358,6 +358,66 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // NFC Tracking - Register scan
+  app.post("/api/nfc/register-scan", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { nfcTag, location, scannedBy, scannerName, metadata } = req.body;
+      
+      if (!nfcTag || !scannedBy || !scannerName) {
+        return res.status(400).json({ message: "Parámetros requeridos: nfcTag, scannedBy, scannerName" });
+      }
+
+      // Validate NFC tag exists
+      const tag = await storage.getNFCTagByTagId(nfcTag);
+      if (!tag) {
+        return res.status(404).json({ message: "Tag NFC no encontrado o inválido" });
+      }
+
+      // Register validation scan
+      const validation = await storage.createValidation({
+        tagId: nfcTag,
+        validationType: "scan" as any,
+        location: location || "No especificada",
+        scannedBy,
+        scannerName,
+        isValid: tag.active,
+        validationResult: tag.active ? "Válido" : "Inválido",
+        metadata: JSON.stringify(metadata || {}),
+      });
+
+      // Update tag status (active)
+      if (!tag.active) {
+        await storage.updateNFCTag(tag.id, {
+          active: true,
+        });
+      }
+
+      // Log activity
+      await storage.createActivity({
+        type: "NFC",
+        title: `Tag NFC escaneado: ${nfcTag}`,
+        description: `Ubicación: ${location || 'No especificada'} - Usuario: ${scannerName}`,
+        userId: scannedBy,
+        relatedId: validation.id,
+        status: tag.active ? "info" : "warning",
+      });
+
+      res.status(201).json({
+        id: validation.id,
+        nfcTag,
+        location,
+        scannedBy,
+        scannerName,
+        isValid: tag.active,
+        createdAt: new Date().toISOString(),
+        metadata,
+      });
+    } catch (error: any) {
+      console.error("Error registering NFC scan:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Providers routes
   app.get("/api/providers", requireAuth, async (_req: Request, res: Response) => {
     try {

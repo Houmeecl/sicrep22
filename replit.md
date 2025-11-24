@@ -102,6 +102,35 @@ Email service is ready with **Nodemailer**. To enable automated notifications:
 - `POST /api/email/certificate-rejected` - Certificate rejection notification
 - Templates available for: workflow phase updates, audit reminders, NFC tag generation, new requests
 
+## NFC Tracking System (November 2025)
+
+Simple, user-friendly app for scanning and tracking NFC tags without modification. Features:
+
+**Components:**
+- **Page:** `/nfc-track` - Protected route for authenticated users (viewer, inspector, cliente_mineria, auditor roles)
+- **Features:**
+  - Escanear códigos NFC/QR directamente
+  - Capturar geolocalización automática (GPS)
+  - Registrar timestamp y usuario del escaneo
+  - Historial de escaneos con auditoría completa
+  - Validación automática contra base de datos
+  - Interfaz simple y intuitiva
+
+**Backend Endpoints:**
+- `POST /api/nfc/register-scan` - Registrar nuevo escaneo NFC
+  - Parameters: `nfcTag`, `location`, `scannedBy`, `scannerName`, `metadata` (optional)
+  - Respuesta: Scan data con validación, timestamp, usuario
+  - Automáticamente: incrementa scan count, registra en activity log, valida tag
+
+**Database:**
+- Usa tabla `nfcValidations` existente para auditoría
+- Registra: tagId, validationType, location, scannedBy, scannerName, isValid, metadata
+- Soporta geolocation (latitude/longitude decimals)
+
+**Roles Permitidos:**
+- viewer, inspector, cliente_mineria, auditor, admin, tecnico
+- Cada escaneo registra el usuario que lo hizo para auditoría
+
 ## System Architecture
 
 ### Frontend Architecture
