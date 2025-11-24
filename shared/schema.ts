@@ -461,6 +461,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   email: z.string().email("Email inválido"),
   rut: z.string().optional(),
   companyId: z.string().optional(),
+  customPanels: z.array(z.string()).optional().nullable(),
 });
 
 export const insertNFCTagSchema = createInsertSchema(nfcTags).omit({
