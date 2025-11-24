@@ -21,7 +21,8 @@ export type PanelId =
   | 'packaging'
   | 'shipments'
   | 'validate-qr'
-  | 'validate-nfc';
+  | 'validate-nfc'
+  | 'nfc-programming';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -119,6 +120,14 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     icon: 'Wifi',
     description: 'Validación de tags NFC',
     category: 'cumplimiento',
+  },
+  {
+    id: 'nfc-programming',
+    name: 'Programación NFC',
+    path: '/nfc-programming',
+    icon: 'Cpu',
+    description: 'Gestión y programación de tags NFC',
+    category: 'certificacion',
   },
   {
     id: 'manual',
@@ -248,6 +257,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   tecnico: ['dashboard', 'certifications', 'procedimientos', 'validate-qr', 'validate-nfc'],
   inspector: ['dashboard', 'certifications', 'traceability', 'procedimientos', 'validate-nfc'],
   supervisor: ['dashboard', 'certifications', 'providers', 'shipments', 'reports', 'procedimientos', 'traceability'],
+  programador_nfc: ['dashboard', 'nfc-programming', 'traceability', 'procedimientos', 'validate-nfc', 'packaging', 'shipments'],
 };
 
 /**
