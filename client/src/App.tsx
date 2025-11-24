@@ -242,11 +242,6 @@ function Router() {
       
       <Route path="/validate/:qrCode" component={ValidateQR} />
       <Route path="/validate-nfc" component={ValidateNFC} />
-      <Route path="/nfc-track">
-        <ProtectedRoute>
-          <NFCTrack />
-        </ProtectedRoute>
-      </Route>
       <Route path="/pasaporte-digital/:qrCode" component={DigitalPassport} />
       <Route component={NotFound} />
     </Switch>
