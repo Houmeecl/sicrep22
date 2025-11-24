@@ -42,6 +42,8 @@ import {
   validateEnvironment
 } from "./middleware/production";
 import { sendEmail, emailTemplates } from "./services/email";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { ObjectPermission } from "./objectAcl";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -113,6 +115,117 @@ export function registerRoutes(app: Express): Server {
       res.status(503).json({ status: "unhealthy", message: error.message });
     }
   });
+
+  // ========== OBJECT STORAGE ROUTES ==========
+  
+  // Serve public assets (PDFs, images, etc.)
+  app.get("/public-objects/:filePath(*)", async (req: Request, res: Response) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Serve private objects with ACL enforcement
+  // Also handle HEAD requests with same logic
+  const handlePrivateObject = async (req: Request, res: Response) => {
+    const userId = req.session.user?.id;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      
+      // Check ACL
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId,
+        requestedPermission: ObjectPermission.READ,
+      });
+      
+      if (!canAccess) {
+        // Use same delay for both 403 and 404 to prevent timing attacks
+        await new Promise(resolve => setTimeout(resolve, 100));
+        return res.status(404).json({ error: "Not found" });
+      }
+      
+      if (req.method === 'HEAD') {
+        // For HEAD, just return headers without body
+        const [metadata] = await objectFile.getMetadata();
+        res.set({
+          "Content-Type": metadata.contentType || "application/octet-stream",
+          "Content-Length": metadata.size,
+        });
+        return res.status(200).end();
+      }
+      
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error accessing object:", error);
+      // Use same response for both errors to prevent timing attacks
+      await new Promise(resolve => setTimeout(resolve, 100));
+      return res.status(404).json({ error: "Not found" });
+    }
+  };
+  
+  app.get("/objects/:objectPath(*)", handlePrivateObject);
+  app.head("/objects/:objectPath(*)", handlePrivateObject);
+
+  // Get presigned upload URL
+  app.post("/api/objects/upload", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error: any) {
+      console.error("Error generating upload URL:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Set ACL policy after upload
+  // IMPORTANT: This should be called immediately after presigned URL upload
+  app.put("/api/objects/acl", requireAuth, async (req: Request, res: Response) => {
+    const { objectURL, visibility, aclRules } = req.body;
+    const userId = req.session.user!.id;
+    
+    if (!objectURL) {
+      return res.status(400).json({ error: "objectURL is required" });
+    }
+
+    // Validate visibility
+    if (visibility && !['public', 'private'].includes(visibility)) {
+      return res.status(400).json({ error: "visibility must be 'public' or 'private'" });
+    }
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        objectURL,
+        {
+          owner: userId,
+          visibility: visibility || "private",
+          aclRules: aclRules || [],
+        }
+      );
+
+      res.json({ objectPath });
+    } catch (error: any) {
+      console.error("Error setting object ACL:", error);
+      if (error.message?.includes("not found")) {
+        return res.status(404).json({ error: "Object not found" });
+      }
+      res.status(500).json({ error: "Failed to set ACL policy" });
+    }
+  });
+
+  // ========== AUTH ROUTES ==========
 
   // Auth routes
   app.post("/api/auth/register", async (req: Request, res: Response) => {
