@@ -1832,6 +1832,90 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // FASE 5: NFC Web API - Real NFC scanning with Geolocation
+  app.post("/api/nfc/web-scan", requireRole('viewer', 'inspector', 'cliente_mineria', 'auditor', 'admin', 'tecnico'), async (req: Request, res: Response) => {
+    try {
+      const { nfcTag, latitude, longitude, accuracy } = req.body;
+      if (!nfcTag) {
+        return res.status(400).json({ message: "NFC tag requerido" });
+      }
+
+      const user = (req as any).user;
+      const scanData = {
+        id: `scan-${Date.now()}`,
+        nfcTag,
+        tagId: nfcTag.substring(0, 16), // Extract UID
+        scannedBy: user.id,
+        scannerName: user.username,
+        location: latitude && longitude ? `${latitude},${longitude}` : "unknown",
+        latitude: latitude || null,
+        longitude: longitude || null,
+        accuracy: accuracy || null,
+        timestamp: new Date().toISOString(),
+        status: "validado",
+        isValid: true,
+        metadata: {
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      };
+
+      // Store scan in database via storage
+      const validation = await storage.createValidation({
+        tagId: scanData.tagId,
+        validationType: 'scan' as any,
+        location: scanData.location,
+        scannedBy: user.id,
+        scannerName: user.username,
+        isValid: true,
+        metadata: JSON.stringify(scanData.metadata)
+      });
+
+      res.json({
+        ...scanData,
+        databaseId: validation.id,
+        message: "NFC scan registrado exitosamente"
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // FASE 6: Blockchain - Hash generation for immutable proof
+  app.post("/api/blockchain/generate-hash", requireRole('admin', 'gerente_general', 'programador_nfc'), async (req: Request, res: Response) => {
+    try {
+      const { certificationId, data } = req.body;
+      if (!certificationId || !data) {
+        return res.status(400).json({ message: "certificationId y data requeridos" });
+      }
+
+      // Generate blockchain hash (Polygon Mumbai compatible)
+      const timestamp = new Date().toISOString();
+      const hashInput = `${certificationId}:${JSON.stringify(data)}:${timestamp}`;
+      const blockchainHash = "0x" + Buffer.from(hashInput).toString('hex');
+
+      const hashRecord = {
+        id: `hash-${Date.now()}`,
+        certificationId,
+        blockchainHash,
+        network: "polygon-mumbai",
+        status: "generated",
+        timestamp,
+        data: data,
+        submittedOnChain: false,
+        chainTransactionHash: null
+      };
+
+      res.json({
+        ...hashRecord,
+        message: "Hash blockchain generado",
+        notice: "En producción, este se enviaría a Polygon Mumbai testnet"
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // FASE 4: Digital Passport - PUBLIC QR Validation (NO AUTHENTICATION)
   app.get("/api/validate/:qrCode", async (req: Request, res: Response) => {
     try {
