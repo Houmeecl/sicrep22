@@ -3,6 +3,16 @@
 ## Overview
 SICREP is a comprehensive SaaS platform designed for Extended Producer Responsibility (REP) compliance certification in Chile, specifically targeting the mining industry and its suppliers. The platform's core purpose is to streamline the certification process for packaging materials under Law 20.920, ensuring accurate data reporting to RETC, mitigating compliance-related fines, and transforming regulatory adherence into a competitive advantage. Key capabilities include individual packaging certification, NFC+QR validation for traceability, ESG analytics, automated RETC reporting, and professional PDF report generation. The project aims to expand into the energy sector and incorporate advanced NFC tag programming.
 
+## Architecture Documentation
+
+Comprehensive architectural diagrams are available in `docs/architecture/`:
+
+1. **[Platform Architecture (C4 Container View)](docs/architecture/01-platform-architecture.md)**: Complete system overview showing all components (Web App, API Server, databases, external services) and data flows.
+
+2. **[Certification Workflow (State Machine)](docs/architecture/02-certification-workflow.md)**: 10-phase certification process from initial request to final approval, including all transitions, requirements, and role permissions.
+
+3. **[PWA Offline Sync Architecture](docs/architecture/03-pwa-offline-sync.md)**: Offline-first data flow for field evaluations, NFC scans, and PDF generation with Background Sync, IndexedDB schema v2, and browser compatibility.
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
