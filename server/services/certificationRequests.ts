@@ -254,8 +254,3 @@ export class CertificationRequestService {
     }
   }
 }
-
-// Export singleton instance
-export const certificationRequestService = new CertificationRequestService(
-  await import("../storage").then(m => m.storage)
-);

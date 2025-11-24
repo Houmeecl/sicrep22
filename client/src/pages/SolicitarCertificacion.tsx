@@ -82,6 +82,10 @@ export default function SolicitarCertificacion() {
     : certificationType === "con_embalajes"
     ? { uf: "20 UF", clp: "~$952,000 CLP", desc: "Sello SICREP + 30 NFC tags + IVA" }
     : { uf: "5 UF", clp: "~$238,000 CLP", desc: "Solo embalajes (30 NFC) + IVA" };
+  const paymentAmount = `${paymentDetails.uf} (${paymentDetails.clp})`;
+  const documents = form.watch("documents");
+  const uploadedDocuments = documents ? Array.from(documents) : [];
+  const hasDocuments = uploadedDocuments.length > 0;
   const monthlyFee = "5 UF/mes (~$200,000 CLP/mes)";
 
   const submitMutation = useMutation({
@@ -750,9 +754,9 @@ export default function SolicitarCertificacion() {
 
                   <div>
                     <h3 className="font-semibold mb-3">Documentos Adjuntos</h3>
-                    {form.watch("documents") && form.watch("documents")?.length > 0 ? (
+                    {hasDocuments ? (
                       <ul className="space-y-1">
-                        {Array.from(form.watch("documents") || []).map((file, index) => (
+                        {uploadedDocuments.map((file, index) => (
                           <li key={index} className="text-sm flex items-center gap-2" data-testid={`review-file-${index}`}>
                             <FileText className="w-4 h-4" />
                             {file.name} ({(file.size / 1024).toFixed(1)} KB)

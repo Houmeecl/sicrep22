@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["graphicsmagick-imagemagick-compat", "run", "mailutils"]
+packages = ["graphicsmagick-imagemagick-compat", "mailutils", "openssh", "ppp", "rsync", "run", "sem"]
 
 [deployment]
 deploymentTarget = "autoscale"
