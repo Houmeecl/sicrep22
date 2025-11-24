@@ -697,6 +697,46 @@ export const nfcProgrammingLogs = pgTable("nfc_programming_logs", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// ESG Material Factors table - Factores de emisión movible a base de datos
+export const esgMaterialFactors = pgTable("esg_material_factors", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  material: materialREPEnum("material").notNull(),
+  virginCO2: decimal("virgin_co2", { precision: 10, scale: 4 }).notNull(), // kg CO2e per kg
+  recycledCO2: decimal("recycled_co2", { precision: 10, scale: 4 }).notNull(),
+  virginWater: decimal("virgin_water", { precision: 10, scale: 2 }).notNull(), // liters per kg
+  recycledWater: decimal("recycled_water", { precision: 10, scale: 2 }).notNull(),
+  virginEnergy: decimal("virgin_energy", { precision: 10, scale: 4 }).notNull(), // kWh per kg
+  recycledEnergy: decimal("recycled_energy", { precision: 10, scale: 4 }).notNull(),
+  source: text("source").default("IPCC/EPA"), // Fuente de datos
+  year: integer("year").notNull().default(2025),
+  active: boolean("active").notNull().default(true),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// RETC Reports table - Reportes para exportación a RETC (Ley 20.920)
+export const retcReports = pgTable("retc_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: text("code").notNull().unique(), // RETC-2025-NNNNNN
+  providerId: varchar("provider_id").notNull().references(() => providers.id),
+  year: integer("year").notNull(),
+  period: text("period").notNull(), // "annual", "quarterly", "monthly"
+  status: text("status").notNull().default("draft"), // draft, generated, submitted, validated, archived
+  totalWeightKg: decimal("total_weight_kg", { precision: 15, scale: 2 }),
+  weightByMaterial: text("weight_by_material"), // JSON: {papel_carton: 100, plasticos: 50, ...}
+  co2Offset: decimal("co2_offset", { precision: 15, scale: 2 }).default("0"),
+  xmlContent: text("xml_content"), // XML generado para RETC
+  xmlSignature: text("xml_signature"), // Firma digital
+  submittedToMMA: boolean("submitted_to_mma").notNull().default(false),
+  submittedAt: timestamp("submitted_at"),
+  submissionResponse: text("submission_response"), // Response de MMA
+  generatedBy: varchar("generated_by").references(() => users.id),
+  generatedAt: timestamp("generated_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const insertCertificationDocumentSchema = createInsertSchema(certificationDocuments).omit({
   id: true,
   createdAt: true,
@@ -783,6 +823,20 @@ export const insertNFCProgrammingLogSchema = createInsertSchema(nfcProgrammingLo
   createdAt: true,
 });
 
+export const insertESGMaterialFactorsSchema = createInsertSchema(esgMaterialFactors).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRETCReportSchema = createInsertSchema(retcReports).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  generatedAt: true,
+  submittedAt: true,
+});
+
 // Types
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type Company = typeof companies.$inferSelect;
@@ -864,3 +918,9 @@ export type NFCProgrammingWorkflow = typeof nfcProgrammingWorkflow.$inferSelect;
 
 export type InsertNFCProgrammingLog = z.infer<typeof insertNFCProgrammingLogSchema>;
 export type NFCProgrammingLog = typeof nfcProgrammingLogs.$inferSelect;
+
+export type InsertESGMaterialFactors = z.infer<typeof insertESGMaterialFactorsSchema>;
+export type ESGMaterialFactors = typeof esgMaterialFactors.$inferSelect;
+
+export type InsertRETCReport = z.infer<typeof insertRETCReportSchema>;
+export type RETCReport = typeof retcReports.$inferSelect;
