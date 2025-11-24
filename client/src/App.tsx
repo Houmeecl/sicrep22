@@ -54,6 +54,7 @@ import CoordinadorDashboard from "@/pages/dashboards/CoordinadorDashboard";
 import TecnicoDashboard from "@/pages/dashboards/TecnicoDashboard";
 import InspectorDashboard from "@/pages/dashboards/InspectorDashboard";
 import SupervisorDashboard from "@/pages/dashboards/SupervisorDashboard";
+import ProgramadorNFCDashboard from "@/pages/dashboards/ProgramadorNFCDashboard";
 
 function Router() {
   return (
@@ -219,6 +220,11 @@ function Router() {
       <Route path="/dashboard/supervisor">
         <ProtectedRoute allowedRoles={['supervisor']}>
           <SupervisorDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboard/programador-nfc">
+        <ProtectedRoute allowedRoles={['programador_nfc', 'admin']}>
+          <ProgramadorNFCDashboard />
         </ProtectedRoute>
       </Route>
       

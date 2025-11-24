@@ -20,10 +20,13 @@ import {
   type LoginConfig, type InsertLoginConfig,
   type CertificationRequest, type InsertCertificationRequest,
   type RequestDocument, type InsertRequestDocument,
+  type NFCProgrammingWorkflow, type InsertNFCProgrammingWorkflow,
+  type NFCProgrammingLog, type InsertNFCProgrammingLog,
   users, companies, nfcTags, providers, cpsCatalog, certifications,
   workflowHistory, nfcEvents, esgMetrics, activityLog,
   shipments, packagingComponents, productCatalog, productionBatches, nfcValidations,
-  certificationDocuments, loginConfig, certificationRequests, requestDocuments
+  certificationDocuments, loginConfig, certificationRequests, requestDocuments,
+  nfcProgrammingWorkflow, nfcProgrammingLogs
 } from "@shared/schema";
 
 export interface IStorage {
@@ -144,6 +147,23 @@ export interface IStorage {
   getRequestDocuments(requestId: string): Promise<RequestDocument[]>;
   createRequestDocument(doc: InsertRequestDocument): Promise<RequestDocument>;
   createMultipleRequestDocuments(docs: InsertRequestDocument[]): Promise<RequestDocument[]>;
+
+  // NFC Programming Workflow
+  getNFCProgrammingWorkflow(id: string): Promise<NFCProgrammingWorkflow | undefined>;
+  getNFCProgrammingWorkflowByCode(workflowCode: string): Promise<NFCProgrammingWorkflow | undefined>;
+  getAllNFCProgrammingWorkflows(): Promise<NFCProgrammingWorkflow[]>;
+  getNFCProgrammingWorkflowsByProvider(providerId: string): Promise<NFCProgrammingWorkflow[]>;
+  getNFCProgrammingWorkflowsByStatus(status: string): Promise<NFCProgrammingWorkflow[]>;
+  getNFCProgrammingWorkflowsByProgrammer(programmerId: string): Promise<NFCProgrammingWorkflow[]>;
+  createNFCProgrammingWorkflow(workflow: InsertNFCProgrammingWorkflow): Promise<NFCProgrammingWorkflow>;
+  updateNFCProgrammingWorkflow(id: string, workflow: Partial<InsertNFCProgrammingWorkflow>): Promise<NFCProgrammingWorkflow | undefined>;
+
+  // NFC Programming Logs
+  getNFCProgrammingLog(id: string): Promise<NFCProgrammingLog | undefined>;
+  getNFCProgrammingLogsByWorkflow(workflowId: string): Promise<NFCProgrammingLog[]>;
+  getNFCProgrammingLogsByTag(tagUid: string): Promise<NFCProgrammingLog[]>;
+  createNFCProgrammingLog(log: InsertNFCProgrammingLog): Promise<NFCProgrammingLog>;
+  createMultipleNFCProgrammingLogs(logs: InsertNFCProgrammingLog[]): Promise<NFCProgrammingLog[]>;
 
   // Dashboard Statistics
   getDashboardStats(): Promise<{
@@ -561,6 +581,68 @@ export class DatabaseStorage implements IStorage {
   async createMultipleRequestDocuments(docs: InsertRequestDocument[]): Promise<RequestDocument[]> {
     if (docs.length === 0) return [];
     const created = await db.insert(requestDocuments).values(docs).returning();
+    return created;
+  }
+
+  // NFC Programming Workflow
+  async getNFCProgrammingWorkflow(id: string): Promise<NFCProgrammingWorkflow | undefined> {
+    const [workflow] = await db.select().from(nfcProgrammingWorkflow).where(eq(nfcProgrammingWorkflow.id, id));
+    return workflow;
+  }
+
+  async getNFCProgrammingWorkflowByCode(workflowCode: string): Promise<NFCProgrammingWorkflow | undefined> {
+    const [workflow] = await db.select().from(nfcProgrammingWorkflow).where(eq(nfcProgrammingWorkflow.workflowCode, workflowCode));
+    return workflow;
+  }
+
+  async getAllNFCProgrammingWorkflows(): Promise<NFCProgrammingWorkflow[]> {
+    return await db.select().from(nfcProgrammingWorkflow);
+  }
+
+  async getNFCProgrammingWorkflowsByProvider(providerId: string): Promise<NFCProgrammingWorkflow[]> {
+    return await db.select().from(nfcProgrammingWorkflow).where(eq(nfcProgrammingWorkflow.providerId, providerId));
+  }
+
+  async getNFCProgrammingWorkflowsByStatus(status: string): Promise<NFCProgrammingWorkflow[]> {
+    return await db.select().from(nfcProgrammingWorkflow).where(eq(nfcProgrammingWorkflow.status, status as any));
+  }
+
+  async getNFCProgrammingWorkflowsByProgrammer(programmerId: string): Promise<NFCProgrammingWorkflow[]> {
+    return await db.select().from(nfcProgrammingWorkflow).where(eq(nfcProgrammingWorkflow.programmerId, programmerId));
+  }
+
+  async createNFCProgrammingWorkflow(insertWorkflow: InsertNFCProgrammingWorkflow): Promise<NFCProgrammingWorkflow> {
+    const [workflow] = await db.insert(nfcProgrammingWorkflow).values(insertWorkflow).returning();
+    return workflow;
+  }
+
+  async updateNFCProgrammingWorkflow(id: string, workflowData: Partial<InsertNFCProgrammingWorkflow>): Promise<NFCProgrammingWorkflow | undefined> {
+    const [workflow] = await db.update(nfcProgrammingWorkflow).set(workflowData).where(eq(nfcProgrammingWorkflow.id, id)).returning();
+    return workflow;
+  }
+
+  // NFC Programming Logs
+  async getNFCProgrammingLog(id: string): Promise<NFCProgrammingLog | undefined> {
+    const [log] = await db.select().from(nfcProgrammingLogs).where(eq(nfcProgrammingLogs.id, id));
+    return log;
+  }
+
+  async getNFCProgrammingLogsByWorkflow(workflowId: string): Promise<NFCProgrammingLog[]> {
+    return await db.select().from(nfcProgrammingLogs).where(eq(nfcProgrammingLogs.workflowId, workflowId));
+  }
+
+  async getNFCProgrammingLogsByTag(tagUid: string): Promise<NFCProgrammingLog[]> {
+    return await db.select().from(nfcProgrammingLogs).where(eq(nfcProgrammingLogs.tagUid, tagUid));
+  }
+
+  async createNFCProgrammingLog(insertLog: InsertNFCProgrammingLog): Promise<NFCProgrammingLog> {
+    const [log] = await db.insert(nfcProgrammingLogs).values(insertLog).returning();
+    return log;
+  }
+
+  async createMultipleNFCProgrammingLogs(logs: InsertNFCProgrammingLog[]): Promise<NFCProgrammingLog[]> {
+    if (logs.length === 0) return [];
+    const created = await db.insert(nfcProgrammingLogs).values(logs).returning();
     return created;
   }
 
