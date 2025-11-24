@@ -36,7 +36,9 @@ import { nfcProgrammingService } from "./services/nfcProgrammingService";
 import { registerDashboardRoutes } from "./routes/dashboards";
 import { 
   loginLimiter, 
-  apiLimiter, 
+  apiLimiter,
+  strictLimiter,
+  uploadLimiter,
   registerSecurityMiddleware, 
   getHealthStatus,
   validateEnvironment
@@ -80,9 +82,8 @@ export function registerRoutes(app: Express): Server {
     process.exit(1);
   }
 
-  // Register security middleware globally
-  registerSecurityMiddleware(app);
-
+  // Security middleware is registered globally in server/index.ts (before CSRF)
+  
   // Apply API rate limiting to all routes
   app.use(apiLimiter);
 
@@ -178,7 +179,7 @@ export function registerRoutes(app: Express): Server {
   app.head("/objects/:objectPath(*)", handlePrivateObject);
 
   // Get presigned upload URL
-  app.post("/api/objects/upload", requireAuth, async (req: Request, res: Response) => {
+  app.post("/api/objects/upload", uploadLimiter, requireAuth, async (req: Request, res: Response) => {
     try {
       const objectStorageService = new ObjectStorageService();
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
@@ -299,7 +300,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post("/api/users", requireRole('admin'), async (req: Request, res: Response) => {
+  app.post("/api/users", strictLimiter, requireRole('admin'), async (req: Request, res: Response) => {
     try {
       const validatedData = insertUserSchema.parse(req.body);
       const hashedPassword = await bcrypt.hash(validatedData.password, 10);
@@ -558,8 +559,32 @@ export function registerRoutes(app: Express): Server {
   // Certifications routes
   app.get("/api/certifications", requireAuth, async (_req: Request, res: Response) => {
     try {
-      const certs = await storage.getAllCertifications();
+      const certs = await storage.getAllCertificationsWithProviders();
       res.json(certs);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get single certification with all related data (JOIN query - no N+1)
+  app.get("/api/certifications/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const certData = await storage.getCertificationWithRelations(id);
+      
+      if (!certData || !certData.certification) {
+        return res.status(404).json({ message: "Certificación no encontrada" });
+      }
+      
+      // Flatten response for frontend compatibility
+      const response = {
+        ...certData.certification,
+        provider: certData.provider,
+        cps: certData.cps,
+        assignedUser: certData.assignedUser,
+      };
+      
+      res.json(response);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -622,10 +647,12 @@ export function registerRoutes(app: Express): Server {
       const { id } = req.params;
       const { userId } = req.body;
       
-      const cert = await storage.getCertification(id);
-      if (!cert) {
+      const certData = await storage.getCertificationWithRelations(id);
+      if (!certData || !certData.certification) {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
+      
+      const cert = certData.certification; // Extract certification object from JOIN result
       
       // Official 10-phase workflow according to SICREP_Workflow_Completo
       const phaseOrder = [
@@ -712,33 +739,30 @@ export function registerRoutes(app: Express): Server {
   app.get("/api/certifications/:id/pdf", requireAuth, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const cert = await storage.getCertification(id);
+      const certData = await storage.getCertificationWithRelations(id);
       
-      if (!cert) {
+      if (!certData || !certData.certification) {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
+      
+      const cert = certData.certification; // Extract certification from JOIN result
+      const provider = certData.provider;
+      const cps = certData.cps;
       
       if (!cert.issuedAt) {
         return res.status(400).json({ message: "El certificado aún no ha sido emitido" });
       }
       
-      // Get provider and CPS data
-      const provider = await storage.getProvider(cert.providerId);
-      const cps = await storage.getCPS(cert.cpsId);
-      
       if (!provider || !cps) {
         return res.status(404).json({ message: "Datos de proveedor o CPS no encontrados" });
       }
       
-      // Get evaluator and auditor info if available
+      // Get evaluator info from JOIN result
       let evaluatorName = "EVALUADOR AUTORIZADO";
       let auditorName = undefined;
       
-      if (cert.assignedTo) {
-        const evaluator = await storage.getUser(cert.assignedTo);
-        if (evaluator) {
-          evaluatorName = evaluator.fullName;
-        }
+      if (certData.assignedUser) {
+        evaluatorName = certData.assignedUser.fullName;
       }
       
       const pdfData = {
@@ -779,10 +803,12 @@ export function registerRoutes(app: Express): Server {
       const { id } = req.params;
       const { scoreDocumentales, scoreOperativos, scoreValorAgregado } = req.body;
       
-      const cert = await storage.getCertification(id);
-      if (!cert) {
+      const certData = await storage.getCertificationWithRelations(id);
+      if (!certData || !certData.certification) {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
+      
+      const cert = certData.certification; // Extract certification object from JOIN result
       
       const scoreTotal = (scoreDocumentales || 0) + (scoreOperativos || 0) + (scoreValorAgregado || 0);
       
@@ -845,7 +871,7 @@ export function registerRoutes(app: Express): Server {
   app.get("/api/certifications/:id/history", requireAuth, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const history = await storage.getWorkflowHistory(id);
+      const history = await storage.getWorkflowHistoryWithUsers(id);
       res.json(history);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -1643,7 +1669,7 @@ export function registerRoutes(app: Express): Server {
 
   // ========== CERTIFICATION REQUESTS ROUTES ==========
   // Public route - no authentication required
-  app.post("/api/public/certification-requests", upload.array('documents', 5), async (req: Request, res: Response) => {
+  app.post("/api/public/certification-requests", uploadLimiter, upload.array('documents', 5), async (req: Request, res: Response) => {
     try {
       const validatedData = insertCertificationRequestSchema.parse(req.body);
       
