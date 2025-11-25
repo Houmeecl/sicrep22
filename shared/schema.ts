@@ -181,6 +181,23 @@ export const nfcProgrammingMethodEnum = pgEnum("nfc_programming_method", [
   "api_integracion"
 ]);
 
+export const queueJobStatusEnum = pgEnum("queue_job_status", [
+  "pending",
+  "processing",
+  "completed",
+  "failed",
+  "retrying",
+  "cancelled"
+]);
+
+export const queueJobTypeEnum = pgEnum("queue_job_type", [
+  "document_validation",
+  "field_evaluation_sync",
+  "nfc_programming",
+  "batch_export",
+  "email_notification"
+]);
+
 // Companies table
 export const companies = pgTable("companies", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
