@@ -70,7 +70,7 @@ function Router() {
     <Suspense fallback={<PageLoader />}>
       <Switch>
       <Route path="/">
-        <Redirect to="/login" />
+        <Redirect to="/home" />
       </Route>
       <Route path="/home" component={Home} />
       <Route path="/login" component={Login} />
