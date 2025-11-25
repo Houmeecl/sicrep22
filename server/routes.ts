@@ -776,6 +776,117 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Validation Queue Routes - Procesamiento async de validaciones
+  app.post("/api/validation-queue/enqueue", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      const { z } = await import("zod");
+      const enqueueSchema = z.object({
+        jobType: z.enum(['certification_document_validation', 'request_document_validation', 'batch_document_validation']),
+        payload: z.record(z.any()),
+        priority: z.number().optional(),
+        maxAttempts: z.number().optional(),
+      });
+
+      const { jobType, payload, priority, maxAttempts } = enqueueSchema.parse(req.body);
+
+      const { ValidationQueueService } = await import("./services/validation-queue");
+      const queueService = new ValidationQueueService();
+
+      const jobId = await queueService.enqueue(jobType, payload as any, {
+        priority,
+        maxAttempts,
+      });
+
+      res.status(201).json({ jobId, message: "Trabajo encolado exitosamente" });
+    } catch (error: any) {
+      console.error("Enqueue error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/validation-queue/process", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { z } = await import("zod");
+      const processSchema = z.object({
+        limit: z.number().min(1).max(100).optional(),
+      });
+
+      const { limit = 10 } = processSchema.parse(req.body);
+
+      const { ValidationQueueService } = await import("./services/validation-queue");
+      const queueService = new ValidationQueueService();
+
+      const processedJobIds = await queueService.processJobs(limit);
+
+      res.json({ 
+        processedCount: processedJobIds.length,
+        jobIds: processedJobIds,
+        message: `Procesados ${processedJobIds.length} trabajos`
+      });
+    } catch (error: any) {
+      console.error("Process jobs error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/validation-queue/stats", requireAuth, async (_req: Request, res: Response) => {
+    try {
+      const { ValidationQueueService } = await import("./services/validation-queue");
+      const queueService = new ValidationQueueService();
+
+      const stats = await queueService.getQueueStats();
+
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/validation-queue/jobs/:jobId", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { jobId } = req.params;
+
+      const { ValidationQueueService } = await import("./services/validation-queue");
+      const queueService = new ValidationQueueService();
+
+      const jobStatus = await queueService.getJobStatus(jobId);
+
+      res.json(jobStatus);
+    } catch (error: any) {
+      if (error.message === "Job not found") {
+        return res.status(404).json({ message: "Trabajo no encontrado" });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/validation-queue/jobs/:jobId", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { jobId } = req.params;
+
+      const { ValidationQueueService } = await import("./services/validation-queue");
+      const queueService = new ValidationQueueService();
+
+      await queueService.cancelJob(jobId);
+
+      res.json({ message: "Trabajo cancelado exitosamente" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // CPS Catalog routes
   app.get("/api/cps", requireAuth, async (_req: Request, res: Response) => {
     try {
