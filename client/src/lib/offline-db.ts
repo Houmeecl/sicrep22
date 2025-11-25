@@ -4,7 +4,7 @@
  */
 
 const DB_NAME = 'sicrep-offline';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 // Store names
 export const STORES = {
@@ -15,6 +15,7 @@ export const STORES = {
   CACHED_PROVIDERS: 'cached-providers',
   PENDING_OPERATIONS: 'pending-operations',
   SYNC_QUEUE: 'sync-queue',
+  FIELD_EVALUATIONS: 'field-evaluations',
 } as const;
 
 export interface OfflineScan {
@@ -57,6 +58,60 @@ export interface SyncQueueItem {
   timestamp: string;
   priority: number;
   retries: number;
+}
+
+export interface ChecklistItem {
+  id: string;
+  category: string;
+  question: string;
+  response: 'compliant' | 'non_compliant' | 'not_applicable' | 'pending';
+  notes?: string;
+  photoIds?: string[];
+}
+
+export interface FieldPhoto {
+  id: string;
+  dataUrl: string;
+  mimeType: string;
+  sizeBytes: number;
+  latitude?: number;
+  longitude?: number;
+  capturedAt: string;
+  compressed: boolean;
+}
+
+export interface NFCScanRecord {
+  tagId: string;
+  tagUrl?: string;
+  scannedAt: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface FieldEvaluation {
+  id: string;
+  certificationId: string;
+  evaluatorId: string;
+  visitDate: string;
+  location: {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+    address?: string;
+  };
+  checklist: ChecklistItem[];
+  photos: FieldPhoto[];
+  nfcScans: NFCScanRecord[];
+  signature: {
+    evaluatorSignature: string;
+    providerSignature?: string;
+    signedAt: string;
+  } | null;
+  status: 'draft' | 'in_progress' | 'completed' | 'synced';
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  syncedAt?: string;
 }
 
 /**
@@ -131,7 +186,19 @@ export function initDB(): Promise<IDBDatabase> {
         syncStore.createIndex('timestamp', 'timestamp', { unique: false });
       }
 
-      console.log('[IndexedDB] Database initialized with all stores');
+      // Field Evaluations store (v2) - for offline field audits
+      if (!db.objectStoreNames.contains(STORES.FIELD_EVALUATIONS)) {
+        const evalStore = db.createObjectStore(STORES.FIELD_EVALUATIONS, {
+          keyPath: 'id',
+        });
+        evalStore.createIndex('certificationId', 'certificationId', { unique: false });
+        evalStore.createIndex('evaluatorId', 'evaluatorId', { unique: false });
+        evalStore.createIndex('status', 'status', { unique: false });
+        evalStore.createIndex('visitDate', 'visitDate', { unique: false });
+        evalStore.createIndex('syncedAt', 'syncedAt', { unique: false });
+      }
+
+      console.log('[IndexedDB] Database initialized with all stores (v2)');
     };
   });
 }
@@ -385,5 +452,182 @@ export const esgMetricsCache = {
 
   async getAll(): Promise<any[]> {
     return offlineDB.getAll(STORES.CACHED_ESG_METRICS);
+  },
+};
+
+/**
+ * Specialized operations for field evaluations (offline audits)
+ */
+export const fieldEvaluations = {
+  generateId(): string {
+    return `eval-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  },
+
+  async create(
+    evaluation: Omit<FieldEvaluation, 'id' | 'createdAt' | 'updatedAt' | 'status'>
+  ): Promise<FieldEvaluation> {
+    const now = new Date().toISOString();
+    const newEval: FieldEvaluation = {
+      id: this.generateId(),
+      ...evaluation,
+      status: 'draft',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await offlineDB.add(STORES.FIELD_EVALUATIONS, newEval);
+    return newEval;
+  },
+
+  async get(id: string): Promise<FieldEvaluation | undefined> {
+    return offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+  },
+
+  async getAll(): Promise<FieldEvaluation[]> {
+    return offlineDB.getAll<FieldEvaluation>(STORES.FIELD_EVALUATIONS);
+  },
+
+  async getByCertification(certificationId: string): Promise<FieldEvaluation[]> {
+    return offlineDB.getAllByIndex<FieldEvaluation>(
+      STORES.FIELD_EVALUATIONS,
+      'certificationId',
+      certificationId
+    );
+  },
+
+  async getByEvaluator(evaluatorId: string): Promise<FieldEvaluation[]> {
+    return offlineDB.getAllByIndex<FieldEvaluation>(
+      STORES.FIELD_EVALUATIONS,
+      'evaluatorId',
+      evaluatorId
+    );
+  },
+
+  async getUnsynced(): Promise<FieldEvaluation[]> {
+    const all = await offlineDB.getAll<FieldEvaluation>(STORES.FIELD_EVALUATIONS);
+    return all.filter(e => e.status !== 'synced' && e.status === 'completed');
+  },
+
+  async getDrafts(): Promise<FieldEvaluation[]> {
+    return offlineDB.getAllByIndex<FieldEvaluation>(
+      STORES.FIELD_EVALUATIONS,
+      'status',
+      'draft'
+    );
+  },
+
+  async update(
+    id: string, 
+    updates: Partial<Omit<FieldEvaluation, 'id' | 'createdAt'>>
+  ): Promise<FieldEvaluation | null> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return null;
+
+    const updated: FieldEvaluation = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, updated);
+    return updated;
+  },
+
+  async addPhoto(id: string, photo: FieldPhoto): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.photos.push(photo);
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async removePhoto(id: string, photoId: string): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.photos = existing.photos.filter(p => p.id !== photoId);
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async addNFCScan(id: string, scan: NFCScanRecord): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.nfcScans.push(scan);
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async updateChecklist(id: string, checklist: ChecklistItem[]): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.checklist = checklist;
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async setSignature(
+    id: string, 
+    signature: FieldEvaluation['signature']
+  ): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.signature = signature;
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async markCompleted(id: string): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.status = 'completed';
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async markSynced(id: string): Promise<boolean> {
+    const existing = await offlineDB.get<FieldEvaluation>(STORES.FIELD_EVALUATIONS, id);
+    if (!existing) return false;
+
+    existing.status = 'synced';
+    existing.syncedAt = new Date().toISOString();
+    existing.updatedAt = new Date().toISOString();
+    await offlineDB.put(STORES.FIELD_EVALUATIONS, existing);
+    return true;
+  },
+
+  async delete(id: string): Promise<void> {
+    await offlineDB.delete(STORES.FIELD_EVALUATIONS, id);
+  },
+
+  async clearSynced(): Promise<void> {
+    const all = await offlineDB.getAll<FieldEvaluation>(STORES.FIELD_EVALUATIONS);
+    for (const evalItem of all) {
+      if (evalItem.status === 'synced') {
+        await offlineDB.delete(STORES.FIELD_EVALUATIONS, evalItem.id);
+      }
+    }
+  },
+
+  async count(): Promise<number> {
+    return offlineDB.count(STORES.FIELD_EVALUATIONS);
+  },
+
+  async countByStatus(status: FieldEvaluation['status']): Promise<number> {
+    const all = await offlineDB.getAllByIndex<FieldEvaluation>(
+      STORES.FIELD_EVALUATIONS,
+      'status',
+      status
+    );
+    return all.length;
   },
 };

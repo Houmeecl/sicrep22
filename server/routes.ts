@@ -17,7 +17,15 @@ import {
   insertPackagingComponentSchema,
   insertLoginConfigSchema,
   insertCertificationRequestSchema,
+  fieldEvaluations,
+  fieldEvaluationPhotos,
+  fieldEvaluationNFCScans,
+  certifications,
+  users,
 } from "@shared/schema";
+import { eq, desc, and } from "drizzle-orm";
+import { randomUUID } from "crypto";
+import { z } from "zod";
 import { AVAILABLE_PANELS } from "@shared/panel-permissions";
 import bcrypt from "bcrypt";
 import multer from "multer";
@@ -61,6 +69,19 @@ import { logger } from "./logger";
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
   return `${prefix}-CL-${year}-${String(sequence).padStart(6, '0')}`;
+}
+
+// Haversine formula to calculate distance between two geo points
+function calculateDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371; // Earth's radius in km
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
 }
 
 // Authentication middleware
@@ -883,6 +904,346 @@ export function registerRoutes(app: Express): Server {
 
       res.json({ message: "Trabajo cancelado exitosamente" });
     } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Field Evaluation Routes - Evaluaciones de terreno offline-first
+  app.post("/api/field-evaluations", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      const fieldEvaluationSchema = z.object({
+        certificationId: z.string(),
+        visitDate: z.string().transform(s => new Date(s)),
+        locationLat: z.number().optional(),
+        locationLng: z.number().optional(),
+        locationAccuracy: z.number().optional(),
+        locationAddress: z.string().optional(),
+        checklistData: z.array(z.object({
+          id: z.string(),
+          question: z.string(),
+          answer: z.enum(['si', 'no', 'na', 'pending']),
+          notes: z.string().optional(),
+          photoRequired: z.boolean().optional(),
+        })),
+        signatureRepName: z.string().optional(),
+        signatureRepRut: z.string().optional(),
+        signatureVectorPath: z.string().optional(),
+        signedAt: z.string().transform(s => new Date(s)).optional(),
+        photos: z.array(z.object({
+          base64Data: z.string(),
+          capturedAt: z.string().transform(s => new Date(s)),
+          locationLat: z.number().optional(),
+          locationLng: z.number().optional(),
+          description: z.string().optional(),
+          questionId: z.string().optional(),
+        })).optional(),
+        nfcScans: z.array(z.object({
+          tagId: z.string(),
+          scannedAt: z.string().transform(s => new Date(s)),
+          locationLat: z.number().optional(),
+          locationLng: z.number().optional(),
+          validationResult: z.enum(['valid', 'invalid', 'unknown']).optional(),
+        })).optional(),
+        notes: z.string().optional(),
+        status: z.enum(['draft', 'submitted', 'approved', 'rejected']).optional(),
+        offlineId: z.string().optional(),
+      });
+
+      const data = fieldEvaluationSchema.parse(req.body);
+
+      const [certification] = await db
+        .select()
+        .from(certifications)
+        .where(eq(certifications.id, data.certificationId))
+        .limit(1);
+
+      if (!certification) {
+        return res.status(404).json({ message: "Certificación no encontrada" });
+      }
+
+      if (data.locationLat && data.locationLng && certification.providerLat && certification.providerLng) {
+        const providerLat = parseFloat(certification.providerLat);
+        const providerLng = parseFloat(certification.providerLng);
+        const distance = calculateDistanceKm(
+          data.locationLat,
+          data.locationLng,
+          providerLat,
+          providerLng
+        );
+        const GEO_FENCE_RADIUS_KM = 5;
+        if (distance > GEO_FENCE_RADIUS_KM) {
+          return res.status(422).json({ 
+            message: `La ubicación está fuera del rango permitido (${distance.toFixed(2)} km de la ubicación registrada del proveedor)`,
+            geoFenceError: true,
+            distance,
+          });
+        }
+      }
+
+      const evaluationId = randomUUID();
+      const now = new Date();
+
+      const [evaluation] = await db
+        .insert(fieldEvaluations)
+        .values({
+          id: evaluationId,
+          certificationId: data.certificationId,
+          evaluatorId: userId,
+          visitDate: data.visitDate,
+          locationLat: data.locationLat?.toString(),
+          locationLng: data.locationLng?.toString(),
+          locationAccuracy: data.locationAccuracy?.toString(),
+          locationAddress: data.locationAddress,
+          checklistData: JSON.stringify(data.checklistData),
+          signatureRepName: data.signatureRepName,
+          signatureRepRut: data.signatureRepRut,
+          signatureVectorPath: data.signatureVectorPath,
+          signedAt: data.signedAt,
+          status: data.status || 'submitted',
+          syncedAt: now,
+          notes: data.notes,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning();
+
+      const uploadedPhotos = [];
+      if (data.photos && data.photos.length > 0) {
+        const { ObjectStorageService } = await import("./objectStorage");
+        const objectStorage = new ObjectStorageService();
+
+        for (const photo of data.photos) {
+          try {
+            const base64Match = photo.base64Data.match(/^data:image\/(jpeg|png|jpg);base64,(.+)$/);
+            if (!base64Match) {
+              console.warn('Invalid base64 image format, skipping photo');
+              continue;
+            }
+
+            const imageBuffer = Buffer.from(base64Match[2], 'base64');
+            const extension = base64Match[1] === 'jpeg' ? 'jpg' : base64Match[1];
+            const filename = `field_eval_${evaluationId}_${Date.now()}.${extension}`;
+
+            const photoUrl = await objectStorage.uploadFieldEvaluationPhoto(
+              imageBuffer,
+              filename,
+              {
+                owner: userId,
+                visibility: 'private',
+                aclRules: [],
+              }
+            );
+
+            const photoId = randomUUID();
+            await db
+              .insert(fieldEvaluationPhotos)
+              .values({
+                id: photoId,
+                fieldEvaluationId: evaluationId,
+                photoUrl,
+                capturedAt: photo.capturedAt,
+                locationLat: photo.locationLat?.toString(),
+                locationLng: photo.locationLng?.toString(),
+                description: photo.description,
+                questionId: photo.questionId,
+                createdAt: now,
+              });
+
+            uploadedPhotos.push({ id: photoId, photoUrl });
+          } catch (photoError) {
+            console.error('Error uploading field evaluation photo:', photoError);
+          }
+        }
+      }
+
+      if (data.nfcScans && data.nfcScans.length > 0) {
+        for (const scan of data.nfcScans) {
+          const scanId = randomUUID();
+          await db
+            .insert(fieldEvaluationNFCScans)
+            .values({
+              id: scanId,
+              fieldEvaluationId: evaluationId,
+              tagId: scan.tagId,
+              scannedAt: scan.scannedAt,
+              locationLat: scan.locationLat?.toString(),
+              locationLng: scan.locationLng?.toString(),
+              validationResult: scan.validationResult || 'unknown',
+              createdAt: now,
+            });
+        }
+      }
+
+      await storage.createActivity({
+        type: "EVALUACION",
+        title: `Evaluación de terreno sincronizada`,
+        description: `Certificación ${data.certificationId} - ${data.checklistData.length} ítems verificados`,
+        status: "info",
+      });
+
+      res.status(201).json({
+        ...evaluation,
+        photos: uploadedPhotos,
+        offlineId: data.offlineId,
+        message: "Evaluación sincronizada exitosamente",
+      });
+    } catch (error: any) {
+      console.error("Field evaluation sync error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos de evaluación inválidos", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/field-evaluations", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { certificationId, evaluatorId, status } = req.query;
+
+      let conditions = [];
+      if (certificationId && typeof certificationId === 'string') {
+        conditions.push(eq(fieldEvaluations.certificationId, certificationId));
+      }
+      if (evaluatorId && typeof evaluatorId === 'string') {
+        conditions.push(eq(fieldEvaluations.evaluatorId, evaluatorId));
+      }
+      if (status && typeof status === 'string') {
+        conditions.push(eq(fieldEvaluations.status, status as any));
+      }
+
+      const evaluations = await db
+        .select({
+          evaluation: fieldEvaluations,
+          evaluator: {
+            id: users.id,
+            fullName: users.fullName,
+            email: users.email,
+          },
+          certification: {
+            id: certifications.id,
+            code: certifications.code,
+            status: certifications.status,
+          },
+        })
+        .from(fieldEvaluations)
+        .leftJoin(users, eq(fieldEvaluations.evaluatorId, users.id))
+        .leftJoin(certifications, eq(fieldEvaluations.certificationId, certifications.id))
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(desc(fieldEvaluations.visitDate));
+
+      const result = await Promise.all(
+        evaluations.map(async (item) => {
+          const photos = await db
+            .select()
+            .from(fieldEvaluationPhotos)
+            .where(eq(fieldEvaluationPhotos.fieldEvaluationId, item.evaluation.id));
+
+          const nfcScans = await db
+            .select()
+            .from(fieldEvaluationNFCScans)
+            .where(eq(fieldEvaluationNFCScans.fieldEvaluationId, item.evaluation.id));
+
+          return {
+            ...item.evaluation,
+            evaluator: item.evaluator,
+            certification: item.certification,
+            photos,
+            nfcScans,
+          };
+        })
+      );
+
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/field-evaluations/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+
+      const [result] = await db
+        .select({
+          evaluation: fieldEvaluations,
+          evaluator: {
+            id: users.id,
+            fullName: users.fullName,
+            email: users.email,
+          },
+          certification: {
+            id: certifications.id,
+            code: certifications.code,
+            status: certifications.status,
+            providerId: certifications.providerId,
+          },
+        })
+        .from(fieldEvaluations)
+        .leftJoin(users, eq(fieldEvaluations.evaluatorId, users.id))
+        .leftJoin(certifications, eq(fieldEvaluations.certificationId, certifications.id))
+        .where(eq(fieldEvaluations.id, id))
+        .limit(1);
+
+      if (!result) {
+        return res.status(404).json({ message: "Evaluación no encontrada" });
+      }
+
+      const photos = await db
+        .select()
+        .from(fieldEvaluationPhotos)
+        .where(eq(fieldEvaluationPhotos.fieldEvaluationId, id));
+
+      const nfcScans = await db
+        .select()
+        .from(fieldEvaluationNFCScans)
+        .where(eq(fieldEvaluationNFCScans.fieldEvaluationId, id));
+
+      res.json({
+        ...result.evaluation,
+        evaluator: result.evaluator,
+        certification: result.certification,
+        photos,
+        nfcScans,
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/field-evaluations/:id", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      
+      const updateSchema = z.object({
+        status: z.enum(['draft', 'submitted', 'approved', 'rejected']).optional(),
+        notes: z.string().optional(),
+      });
+
+      const data = updateSchema.parse(req.body);
+
+      const [evaluation] = await db
+        .update(fieldEvaluations)
+        .set({
+          ...data,
+          updatedAt: new Date(),
+        })
+        .where(eq(fieldEvaluations.id, id))
+        .returning();
+
+      if (!evaluation) {
+        return res.status(404).json({ message: "Evaluación no encontrada" });
+      }
+
+      res.json(evaluation);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      }
       res.status(500).json({ message: error.message });
     }
   });

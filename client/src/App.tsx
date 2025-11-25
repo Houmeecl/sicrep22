@@ -45,6 +45,7 @@ const SolicitarCertificacion = lazy(() => import("@/pages/SolicitarCertificacion
 const AutoEvaluacion = lazy(() => import("@/pages/AutoEvaluacion"));
 const Solicitudes = lazy(() => import("@/pages/admin/Solicitudes"));
 const PublicInscripcion = lazy(() => import("@/pages/PublicInscripcion"));
+const FieldEvaluation = lazy(() => import("@/pages/FieldEvaluation"));
 
 // Role-specific dashboards - lazy loaded
 const AdminDashboard = lazy(() => import("@/pages/dashboards/AdminDashboard"));
@@ -90,6 +91,11 @@ function Router() {
       <Route path="/certifications/:id">
         <ProtectedRoute>
           <CertificationDetail />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/evaluacion-terreno/:certId">
+        <ProtectedRoute>
+          <FieldEvaluation />
         </ProtectedRoute>
       </Route>
       <Route path="/certifications">

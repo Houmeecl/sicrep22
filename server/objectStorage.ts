@@ -352,6 +352,67 @@ export class ObjectStorageService {
   }
 
   /**
+   * Upload field evaluation photo to object storage with ACL enforcement
+   */
+  async uploadFieldEvaluationPhoto(
+    imageBuffer: Buffer,
+    filename: string,
+    aclPolicy: ObjectAclPolicy
+  ): Promise<string> {
+    const sanitizedFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+    
+    const privateObjectDir = this.getPrivateObjectDir();
+    const objectId = randomUUID();
+    const fullPath = `${privateObjectDir}/field-evaluations/${objectId}/${sanitizedFilename}`;
+    const { bucketName, objectName } = parseObjectPath(fullPath);
+
+    const bucket = objectStorageClient.bucket(bucketName);
+    const file = bucket.file(objectName);
+
+    const extension = sanitizedFilename.split('.').pop()?.toLowerCase();
+    const contentType = extension === 'png' ? 'image/png' : 'image/jpeg';
+
+    await objectStorageCircuitBreaker.execute(async () => {
+      return await retry(
+        async () => {
+          return await withTimeout(
+            file.save(imageBuffer, {
+              contentType,
+              metadata: {
+                contentType,
+                'custom:aclPolicy': JSON.stringify(aclPolicy),
+              },
+            }),
+            60000,
+            "Field evaluation photo upload timed out"
+          );
+        },
+        {
+          maxAttempts: 3,
+          initialDelay: 1000,
+          maxDelay: 10000,
+          backoffFactor: 2,
+          shouldRetry: shouldRetryNetworkError,
+          onRetry: (error, attempt) => {
+            logger.warn(`Retrying field evaluation photo upload`, {
+              filename: sanitizedFilename,
+              attempt,
+              error: error.message,
+            });
+          },
+        }
+      );
+    });
+
+    logger.info("Field evaluation photo uploaded successfully", {
+      filename: sanitizedFilename,
+      objectId,
+    });
+
+    return `/objects/field-evaluations/${objectId}/${sanitizedFilename}`;
+  }
+
+  /**
    * Delete old files (cleanup job)
    */
   async deleteOldFiles(olderThanDays: number = 90): Promise<number> {

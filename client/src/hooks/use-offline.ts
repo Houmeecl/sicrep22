@@ -4,7 +4,17 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { offlineDB, offlineScans, pendingOperations, STORES } from '@/lib/offline-db';
+import { 
+  offlineDB, 
+  offlineScans, 
+  pendingOperations, 
+  fieldEvaluations,
+  STORES,
+  type FieldEvaluation,
+  type FieldPhoto,
+  type NFCScanRecord,
+  type ChecklistItem,
+} from '@/lib/offline-db';
 import { useToast } from '@/hooks/use-toast';
 
 export function useOffline() {
@@ -51,7 +61,8 @@ export function useOffline() {
     try {
       const scans = await offlineScans.getUnsynced();
       const ops = await pendingOperations.getAll();
-      setPendingCount(scans.length + ops.length);
+      const evals = await fieldEvaluations.getUnsynced();
+      setPendingCount(scans.length + ops.length + evals.length);
     } catch (error) {
       console.error('Error counting pending operations:', error);
     }
@@ -113,15 +124,37 @@ export function useOffline() {
         }
       }
 
-      // Clean up synced scans
+      // Sync field evaluations
+      const unsyncedEvals = await fieldEvaluations.getUnsynced();
+      let syncedEvalCount = 0;
+      for (const evalItem of unsyncedEvals) {
+        try {
+          const response = await fetch('/api/field-evaluations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(evalItem),
+          });
+
+          if (response.ok) {
+            await fieldEvaluations.markSynced(evalItem.id);
+            syncedEvalCount++;
+          }
+        } catch (error) {
+          console.error('Failed to sync field evaluation:', evalItem.id, error);
+        }
+      }
+
+      // Clean up synced data
       await offlineScans.clearSynced();
+      await fieldEvaluations.clearSynced();
       
       await updatePendingCount();
       
-      if (unsynced.length > 0 || ops.length > 0) {
+      const totalSynced = unsynced.length + ops.length + syncedEvalCount;
+      if (totalSynced > 0) {
         toast({
           title: 'Sincronización completa',
-          description: `${unsynced.length + ops.length} operaciones sincronizadas`,
+          description: `${totalSynced} operaciones sincronizadas`,
         });
       }
     } catch (error) {
@@ -212,6 +245,159 @@ export function useOffline() {
     }
   }, [toast]);
 
+  // Create a new field evaluation (offline)
+  const createFieldEvaluation = useCallback(async (data: {
+    certificationId: string;
+    evaluatorId: string;
+    visitDate: string;
+    location: { latitude: number; longitude: number; accuracy?: number; address?: string };
+    checklist?: ChecklistItem[];
+    notes?: string;
+  }): Promise<FieldEvaluation | null> => {
+    try {
+      const evaluation = await fieldEvaluations.create({
+        ...data,
+        checklist: data.checklist || [],
+        photos: [],
+        nfcScans: [],
+        signature: null,
+      });
+      
+      await updatePendingCount();
+      
+      toast({
+        title: 'Evaluación creada',
+        description: 'Guardada localmente, lista para completar',
+      });
+
+      return evaluation;
+    } catch (error) {
+      console.error('Error creating field evaluation:', error);
+      toast({
+        title: 'Error',
+        description: 'No se pudo crear la evaluación',
+        variant: 'destructive',
+      });
+      return null;
+    }
+  }, [toast]);
+
+  // Add photo to field evaluation
+  const addEvaluationPhoto = useCallback(async (
+    evaluationId: string,
+    photo: FieldPhoto
+  ): Promise<boolean> => {
+    try {
+      const success = await fieldEvaluations.addPhoto(evaluationId, photo);
+      if (success) {
+        toast({
+          title: 'Foto agregada',
+          description: 'Guardada en la evaluación',
+        });
+      }
+      return success;
+    } catch (error) {
+      console.error('Error adding photo:', error);
+      return false;
+    }
+  }, [toast]);
+
+  // Add NFC scan to field evaluation
+  const addEvaluationNFCScan = useCallback(async (
+    evaluationId: string,
+    scan: NFCScanRecord
+  ): Promise<boolean> => {
+    try {
+      const success = await fieldEvaluations.addNFCScan(evaluationId, scan);
+      if (success) {
+        toast({
+          title: 'Escaneo NFC registrado',
+          description: 'Agregado a la evaluación',
+        });
+      }
+      return success;
+    } catch (error) {
+      console.error('Error adding NFC scan:', error);
+      return false;
+    }
+  }, [toast]);
+
+  // Update evaluation checklist
+  const updateEvaluationChecklist = useCallback(async (
+    evaluationId: string,
+    checklist: ChecklistItem[]
+  ): Promise<boolean> => {
+    try {
+      return await fieldEvaluations.updateChecklist(evaluationId, checklist);
+    } catch (error) {
+      console.error('Error updating checklist:', error);
+      return false;
+    }
+  }, []);
+
+  // Complete field evaluation (ready for sync)
+  const completeFieldEvaluation = useCallback(async (
+    evaluationId: string,
+    signature: { evaluatorSignature: string; providerSignature?: string; signedAt: string }
+  ): Promise<boolean> => {
+    try {
+      await fieldEvaluations.setSignature(evaluationId, signature);
+      const success = await fieldEvaluations.markCompleted(evaluationId);
+      
+      if (success) {
+        await updatePendingCount();
+        toast({
+          title: 'Evaluación completada',
+          description: isOnline ? 'Sincronizando...' : 'Se sincronizará cuando haya conexión',
+        });
+
+        // Try to sync immediately if online
+        if (isOnline) {
+          syncPendingData();
+        } else {
+          // Register background sync if available
+          if ('serviceWorker' in navigator) {
+            const registration = await navigator.serviceWorker.ready;
+            if ('sync' in registration) {
+              try {
+                await registration.sync.register('sync-field-evaluations');
+              } catch (error) {
+                console.warn('Background Sync not supported:', error);
+              }
+            }
+          }
+        }
+      }
+      
+      return success;
+    } catch (error) {
+      console.error('Error completing evaluation:', error);
+      toast({
+        title: 'Error',
+        description: 'No se pudo completar la evaluación',
+        variant: 'destructive',
+      });
+      return false;
+    }
+  }, [isOnline, syncPendingData, toast]);
+
+  // Get field evaluation by ID
+  const getFieldEvaluation = useCallback(async (id: string): Promise<FieldEvaluation | undefined> => {
+    return fieldEvaluations.get(id);
+  }, []);
+
+  // Get all evaluations for a certification
+  const getEvaluationsByCertification = useCallback(async (
+    certificationId: string
+  ): Promise<FieldEvaluation[]> => {
+    return fieldEvaluations.getByCertification(certificationId);
+  }, []);
+
+  // Get draft evaluations
+  const getDraftEvaluations = useCallback(async (): Promise<FieldEvaluation[]> => {
+    return fieldEvaluations.getDrafts();
+  }, []);
+
   return {
     isOnline,
     pendingCount,
@@ -219,6 +405,14 @@ export function useOffline() {
     syncPendingData,
     saveOfflineScan,
     savePendingOperation,
+    createFieldEvaluation,
+    addEvaluationPhoto,
+    addEvaluationNFCScan,
+    updateEvaluationChecklist,
+    completeFieldEvaluation,
+    getFieldEvaluation,
+    getEvaluationsByCertification,
+    getDraftEvaluations,
   };
 }
 
