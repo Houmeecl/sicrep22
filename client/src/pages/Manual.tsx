@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, FileText, Building2, Factory, Users, Shield, Award, BarChart3, FileCheck, Leaf } from "lucide-react";
+import { Download, FileText, Building2, Factory, Users, Shield, Award, BarChart3, FileCheck, Leaf, Info, CheckCircle, Target, Zap, Globe, Lock, Smartphone, Database, Cloud, Layers } from "lucide-react";
 import jsPDF from 'jspdf';
 import { useToast } from "@/hooks/use-toast";
 
@@ -171,15 +171,19 @@ export default function Manual() {
         </div>
       </div>
 
-      <Tabs defaultValue="arquitectura" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+      <Tabs defaultValue="resumen" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="resumen" data-testid="tab-resumen">
+            <Info className="w-4 h-4 mr-2" />
+            Resumen
+          </TabsTrigger>
           <TabsTrigger value="arquitectura" data-testid="tab-arquitectura">
             <BarChart3 className="w-4 h-4 mr-2" />
             Arquitectura
           </TabsTrigger>
           <TabsTrigger value="empresas" data-testid="tab-empresas">
             <Factory className="w-4 h-4 mr-2" />
-            Grandes Empresas
+            Empresas
           </TabsTrigger>
           <TabsTrigger value="asociaciones" data-testid="tab-asociaciones">
             <Users className="w-4 h-4 mr-2" />
@@ -190,6 +194,365 @@ export default function Manual() {
             Borradores
           </TabsTrigger>
         </TabsList>
+
+        {/* Tab de Resumen - Que es SICREP */}
+        <TabsContent value="resumen" className="space-y-6">
+          {/* Definicion Principal */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary text-primary-foreground">
+                  <Shield className="w-7 h-7" />
+                </div>
+                <div>
+                  <CardTitle className="text-2xl">SICREP - Sistema Integral de Certificacion REP</CardTitle>
+                  <CardDescription className="text-base mt-1">
+                    Plataforma SaaS de certificacion de Responsabilidad Extendida del Productor para la industria minera chilena
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                <p className="text-base leading-relaxed">
+                  <strong>SICREP</strong> es una plataforma tecnologica que permite a empresas mineras y sus proveedores cumplir 
+                  con la <strong>Ley 20.920</strong> de Chile (Ley REP - Responsabilidad Extendida del Productor). 
+                  El sistema gestiona la certificacion de embalajes, garantiza trazabilidad mediante NFC y blockchain, 
+                  y automatiza los reportes al RETC (Registro de Emisiones y Transferencias de Contaminantes).
+                </p>
+              </div>
+
+              {/* Problema que Resuelve */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Target className="w-5 h-5 text-primary" />
+                  Problema que Resuelve
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <Card className="border-destructive/30 bg-destructive/5">
+                    <CardContent className="pt-4">
+                      <h4 className="font-semibold text-destructive mb-2">Sin SICREP</h4>
+                      <ul className="space-y-2 text-sm">
+                        <li className="flex items-start gap-2">
+                          <span className="text-destructive mt-1">x</span>
+                          <span>Multas SMA de 1 a 10,000 UTA por incumplimiento</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-destructive mt-1">x</span>
+                          <span>Auditorias manuales lentas y costosas</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-destructive mt-1">x</span>
+                          <span>Sin trazabilidad de embalajes</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-destructive mt-1">x</span>
+                          <span>Reportes RETC manuales propensos a errores</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-destructive mt-1">x</span>
+                          <span>Imposible validar proveedores rapidamente</span>
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary/30 bg-primary/5">
+                    <CardContent className="pt-4">
+                      <h4 className="font-semibold text-primary mb-2">Con SICREP</h4>
+                      <ul className="space-y-2 text-sm">
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                          <span>100% cumplimiento Ley 20.920 garantizado</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                          <span>Auditorias digitales en minutos</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                          <span>Trazabilidad NFC + Blockchain inmutable</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                          <span>Reportes RETC automaticos y precisos</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                          <span>Validacion instantanea con escaneo NFC/QR</span>
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+
+              {/* Tres Productos Modulares */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-primary" />
+                  Tres Productos Modulares
+                </h3>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <Card className="border-primary/30">
+                    <CardHeader className="pb-2">
+                      <Badge className="w-fit mb-2">Producto 1</Badge>
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Award className="w-5 h-5 text-primary" />
+                        Certification Core
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Motor principal de certificacion REP con workflow de 10 fases
+                      </p>
+                      <ul className="text-xs space-y-1.5">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Gestion de solicitudes
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Evaluacion documental
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Evaluacion terreno offline
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Emision de certificados
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-primary/30">
+                    <CardHeader className="pb-2">
+                      <Badge className="w-fit mb-2">Producto 2</Badge>
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Zap className="w-5 h-5 text-primary" />
+                        Traceability API
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        API vendible con autenticacion JWT para terceros
+                      </p>
+                      <ul className="text-xs space-y-1.5">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          NFC tag programming
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Blockchain hash verification
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Pasaporte digital publico
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Eventos de escaneo
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-primary/30">
+                    <CardHeader className="pb-2">
+                      <Badge className="w-fit mb-2">Producto 3</Badge>
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <BarChart3 className="w-5 h-5 text-primary" />
+                        Reporting Engine
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Motor de reportes con calculos ESG avanzados
+                      </p>
+                      <ul className="text-xs space-y-1.5">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Exportacion RETC automatica
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Metricas ESG (CO2, agua, energia)
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          PDFs profesionales
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-3 h-3 text-primary" />
+                          Dashboard ejecutivo
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+
+              {/* Tecnologia */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Database className="w-5 h-5 text-primary" />
+                  Stack Tecnologico
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="flex items-center gap-2 p-3 rounded-lg border bg-muted/30">
+                    <Globe className="w-5 h-5 text-blue-500" />
+                    <div>
+                      <p className="font-medium text-sm">Frontend</p>
+                      <p className="text-xs text-muted-foreground">React + TypeScript</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 p-3 rounded-lg border bg-muted/30">
+                    <Cloud className="w-5 h-5 text-green-500" />
+                    <div>
+                      <p className="font-medium text-sm">Backend</p>
+                      <p className="text-xs text-muted-foreground">Express + Node.js</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 p-3 rounded-lg border bg-muted/30">
+                    <Database className="w-5 h-5 text-purple-500" />
+                    <div>
+                      <p className="font-medium text-sm">Database</p>
+                      <p className="text-xs text-muted-foreground">PostgreSQL + Drizzle</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 p-3 rounded-lg border bg-muted/30">
+                    <Lock className="w-5 h-5 text-orange-500" />
+                    <div>
+                      <p className="font-medium text-sm">Blockchain</p>
+                      <p className="text-xs text-muted-foreground">Polygon Mumbai</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Capacidades PWA y NFC */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Smartphone className="w-5 h-5 text-primary" />
+                  Capacidades PWA y NFC
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <Card className="border-primary/20">
+                    <CardContent className="pt-4">
+                      <h4 className="font-semibold mb-3">Progressive Web App</h4>
+                      <ul className="space-y-2 text-sm">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                          Instalable en cualquier dispositivo
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                          Funciona sin conexion a internet
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                          Sincronizacion automatica con Background Sync
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                          Almacenamiento local con IndexedDB
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary/20">
+                    <CardContent className="pt-4">
+                      <h4 className="font-semibold mb-3">NFC Multi-Plataforma</h4>
+                      <ul className="space-y-2 text-sm">
+                        <li className="flex items-center gap-2">
+                          <Badge variant="outline" className="text-xs">Android</Badge>
+                          <span>Web NFC API completo</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Badge variant="outline" className="text-xs">iOS</Badge>
+                          <span>NDEF URL records</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Badge variant="outline" className="text-xs">Desktop</Badge>
+                          <span>Fallback a codigos QR</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                          Tags NFC anti-falsificacion
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+
+              {/* Ley 20.920 */}
+              <Card className="bg-accent/10 border-accent/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileCheck className="w-5 h-5" />
+                    Ley 20.920 - Responsabilidad Extendida del Productor
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <h4 className="font-semibold mb-2">Que Exige la Ley</h4>
+                      <ul className="text-sm space-y-1.5 text-muted-foreground">
+                        <li>Productores deben gestionar residuos de sus productos</li>
+                        <li>Metas de recoleccion y valorizacion de embalajes</li>
+                        <li>Reporte obligatorio al RETC anual</li>
+                        <li>Exencion para proveedores con menos de 300kg/ano</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-2">Como SICREP Ayuda</h4>
+                      <ul className="text-sm space-y-1.5 text-muted-foreground">
+                        <li>Certificacion individual por tipo de embalaje</li>
+                        <li>Control automatico del limite 300kg</li>
+                        <li>Generacion automatica de reportes RETC</li>
+                        <li>Trazabilidad completa para auditorias</li>
+                      </ul>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Mercado Objetivo */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-primary" />
+                  Mercado Objetivo
+                </h3>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-lg border text-center">
+                    <Building2 className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <h4 className="font-semibold">Grandes Mineras</h4>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Codelco, BHP, Anglo American, Antofagasta Minerals
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-lg border text-center">
+                    <Factory className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <h4 className="font-semibold">Proveedores de Embalajes</h4>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Fabricantes de pallets, contenedores, big bags, plasticos
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-lg border text-center">
+                    <Users className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <h4 className="font-semibold">Asociaciones Gremiales</h4>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Gremios de proveedores que buscan certificacion colectiva
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         {/* Tab para Arquitectura del Sistema */}
         <TabsContent value="arquitectura" className="space-y-6">
