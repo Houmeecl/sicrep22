@@ -279,7 +279,7 @@ function Router() {
 
 export default function App() {
   const [location] = useLocation();
-  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location === "/auto-evaluacion" || location === "/procedimientos" || location.startsWith("/validate/") || location === "/validate-nfc" || location.startsWith("/pasaporte-digital/");
+  const isPublicRoute = location === "/" || location === "/home" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location === "/auto-evaluacion" || location === "/procedimientos" || location === "/inscripcion" || location.startsWith("/validate/") || location === "/validate-nfc" || location.startsWith("/pasaporte-digital/");
   
   const style = {
     "--sidebar-width": "16rem",
