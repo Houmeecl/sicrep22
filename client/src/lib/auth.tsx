@@ -26,16 +26,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user on mount
-    const storedUser = localStorage.getItem('sicrep_user');
-    if (storedUser) {
+    // Always verify session with server on mount
+    const verifySession = async () => {
       try {
-        setUser(JSON.parse(storedUser));
+        const response = await fetch('/api/auth/me', {
+          credentials: 'include',
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+          localStorage.setItem('sicrep_user', JSON.stringify(userData));
+        } else {
+          // Session invalid - clear everything
+          setUser(null);
+          localStorage.removeItem('sicrep_user');
+        }
       } catch (error) {
+        // Network error or server down - clear session
+        setUser(null);
         localStorage.removeItem('sicrep_user');
+      } finally {
+        setIsLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+
+    verifySession();
   }, []);
 
   const login = async (username: string, password: string) => {
