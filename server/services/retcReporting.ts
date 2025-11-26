@@ -132,6 +132,7 @@ ${materialesXML}
     <Fecha>${new Date().toISOString().split("T")[0]}</Fecha>
   </Firmante>
 </RETC>`;
+}
 
 export async function saveRETCReport(
   providerId: string,

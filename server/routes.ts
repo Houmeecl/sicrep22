@@ -43,6 +43,7 @@ import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import { nfcProgrammingService } from "./services/nfcProgrammingService";
 import { registerDashboardRoutes } from "./routes/dashboards";
+import nfcTraceabilityRoutes from "./microservices/nfc-traceability/routes";
 import { 
   loginLimiter, 
   apiLimiter,
@@ -3083,6 +3084,9 @@ export function registerRoutes(app: Express): Server {
 
   // Register Dashboard routes
   registerDashboardRoutes(app);
+
+  // Register NFC Traceability Microservice API (v1)
+  app.use('/api/v1/nfc-traceability', nfcTraceabilityRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
