@@ -157,7 +157,11 @@ export function corsConfig() {
 
 // Environment validation
 export function validateEnvironment() {
-  const required = ["DATABASE_URL", "NODE_ENV"];
+  if (!process.env.NODE_ENV) {
+    process.env.NODE_ENV = "development";
+  }
+  
+  const required = ["DATABASE_URL"];
   const missing = required.filter((env) => !process.env[env]);
   
   if (missing.length > 0) {

@@ -24,6 +24,19 @@ The frontend is built with React 18 (TypeScript), Vite, Wouter, TanStack Query, 
 ### Backend Architecture
 The backend is developed with Node.js, Express.js, TypeScript, Drizzle ORM, and Neon serverless PostgreSQL. It exposes RESTful JSON APIs and implements comprehensive data models for users, providers, certifications (10-phase workflow), NFC events, and ESG metrics. A workflow engine manages the 10-phase certification process with evaluation guides. The system includes code generation for unique identifiers, a clean architecture for NFC programming utilizing a Strategy pattern, and an integrated email service via Nodemailer. The RETC Compliance System automates XML export for Chilean environmental authorities and handles legal document templates. Object storage is managed through Replit Object Storage (Google Cloud Storage backend) for various file types, featuring ACL-based access control and presigned URLs.
 
+### NFC Traceability Microservice
+A standalone microservice at `/api/v1/nfc-traceability` provides vendible NFC traceability capabilities for external web/PWA integration. Features include:
+- **Authentication**: API Key (X-API-Key) and JWT (Bearer token) authentication with permission-based access control
+- **Tag Management**: Create, read, update NFC tags with cryptographic signatures
+- **Scan Recording**: Record scan events with geolocation and device metadata
+- **Blockchain Integration**: Real Polygon blockchain (Amoy testnet/mainnet) registration using ethers.js v6
+- **Webhooks**: Event-driven notifications for tag creation and scan events
+- **JavaScript SDK**: Type-safe SDK (`client/src/lib/nfc-traceability-sdk.ts`) with Web NFC helpers for PWA integration
+- **Security**: CORS whitelist, per-client rate limiting, timing-safe signature verification
+- **Documentation**: Comprehensive API docs at `docs/NFC_TRACEABILITY_API.md`
+
+Required environment variables: `NFC_API_MASTER_KEY`, `NFC_SIGNING_SECRET`, `NFC_API_JWT_SECRET` (or `SESSION_SECRET`), optional `NFC_API_ALLOWED_ORIGINS`, `BLOCKCHAIN_PRIVATE_KEY`, `BLOCKCHAIN_NETWORK`.
+
 ### Database Design
 PostgreSQL is used with Drizzle ORM for type-safe schema definitions, timestamps, and decimal types. Schema changes are managed with `drizzle-kit push`, and initial data is seeded via `server/seed.ts`. A storage interface provides an abstraction layer for type-safe CRUD operations.
 
