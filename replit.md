@@ -30,6 +30,7 @@ SICREP now serves as a core platform exposing domain services through an API Gat
 **Namespaces:**
 - `/api/core/v1/*` - SICREP internal services (certification, ESG, traceability)
 - `/api/regira/v1/*` - ReGira public recycling app (gamification, rewards)
+- `/api/analytics/v1/*` - ESG Analytics engine (trends, predictions, cross-app metrics)
 - `/api/solar/v1/*` - Solar monitoring (planned Q2 2026)
 - `/api/mining/v1/*` - Mining tracking (planned Q2 2026)
 
@@ -50,8 +51,29 @@ SICREP now serves as a core platform exposing domain services through an API Gat
 - `server/gateway/middleware/rateLimiter.ts` - Per-app rate limiting
 - `server/gateway/routes/core.ts` - SICREP internal API
 - `server/gateway/routes/regira.ts` - ReGira public API
+- `server/gateway/routes/analytics.ts` - ESG Analytics API
+- `server/analytics/esg-analytics.ts` - TypeScript analytics engine
 - `server/domain/services/*` - Domain service implementations
 - `server/domain/interfaces/*` - Service contracts
+
+### ESG Analytics Service
+The analytics service (`/api/analytics/v1`) provides advanced ESG data analysis capabilities:
+
+**Endpoints:**
+- `GET /esg/summary` - Cross-app ESG summary with totals and equivalences
+- `GET /esg/trends` - Trend analysis with linear regression (supports `source_app`, `metric`, date range)
+- `GET /esg/materials` - Material-wise analysis with top performer detection
+- `GET /esg/predict` - Future metric predictions using linear regression
+- `GET /esg/copper-mark/:companyId` - CopperMark score calculation for companies
+- `GET /impact/global` - Global environmental impact with equivalences
+- `GET /health` - Service health check
+
+**Features:**
+- Linear regression for trend analysis and forecasting
+- Cross-application data aggregation
+- CopperMark scoring methodology (Platinum/Gold/Silver/Bronze levels)
+- Environmental equivalences (trees planted, cars off road, EV charges)
+- All responses include "Certificado por SICREP" seal
 
 ### NFC Traceability Microservice
 A standalone microservice at `/api/v1/nfc-traceability` provides vendible NFC traceability capabilities for external web/PWA integration. Features include:
