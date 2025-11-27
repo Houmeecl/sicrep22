@@ -44,6 +44,7 @@ import { CertificationRequestService } from "./services/certificationRequests";
 import { nfcProgrammingService } from "./services/nfcProgrammingService";
 import { registerDashboardRoutes } from "./routes/dashboards";
 import nfcTraceabilityRoutes from "./microservices/nfc-traceability/routes";
+import { apiGateway } from "./gateway";
 import { 
   loginLimiter, 
   apiLimiter,
@@ -119,6 +120,9 @@ export function registerRoutes(app: Express): Server {
   
   // Apply API rate limiting to all routes
   app.use(apiLimiter);
+
+  // Register API Gateway for multi-app architecture
+  app.use(apiGateway);
 
   // Multer configuration for file uploads
   const upload = multer({

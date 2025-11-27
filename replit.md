@@ -24,6 +24,35 @@ The frontend is built with React 18 (TypeScript), Vite, Wouter, TanStack Query, 
 ### Backend Architecture
 The backend is developed with Node.js, Express.js, TypeScript, Drizzle ORM, and Neon serverless PostgreSQL. It exposes RESTful JSON APIs and implements comprehensive data models for users, providers, certifications (10-phase workflow), NFC events, and ESG metrics. A workflow engine manages the 10-phase certification process with evaluation guides. The system includes code generation for unique identifiers, a clean architecture for NFC programming utilizing a Strategy pattern, and an integrated email service via Nodemailer. The RETC Compliance System automates XML export for Chilean environmental authorities and handles legal document templates. Object storage is managed through Replit Object Storage (Google Cloud Storage backend) for various file types, featuring ACL-based access control and presigned URLs.
 
+### Federated API Gateway Architecture
+SICREP now serves as a core platform exposing domain services through an API Gateway for multi-app consumption:
+
+**Namespaces:**
+- `/api/core/v1/*` - SICREP internal services (certification, ESG, traceability)
+- `/api/regira/v1/*` - ReGira public recycling app (gamification, rewards)
+- `/api/solar/v1/*` - Solar monitoring (planned Q2 2026)
+- `/api/mining/v1/*` - Mining tracking (planned Q2 2026)
+
+**Domain Services:**
+- `ESGService` - Environmental calculations, carbon footprint, CopperMark scores
+- `TraceabilityService` - NFC/QR tracking with blockchain registration
+- `CertificationService` - REP/RETC compliance certification
+- `ReportService` - PDF generation with "Certificado por SICREP" seal
+
+**Authentication:**
+- API Keys: Per-app access (X-API-Key header)
+- JWT Tokens: User/session-based access (Bearer token)
+- Session: SICREP internal session-based auth
+
+**Key Files:**
+- `server/gateway/index.ts` - Gateway router and namespace registration
+- `server/gateway/middleware/auth.ts` - Multi-method authentication
+- `server/gateway/middleware/rateLimiter.ts` - Per-app rate limiting
+- `server/gateway/routes/core.ts` - SICREP internal API
+- `server/gateway/routes/regira.ts` - ReGira public API
+- `server/domain/services/*` - Domain service implementations
+- `server/domain/interfaces/*` - Service contracts
+
 ### NFC Traceability Microservice
 A standalone microservice at `/api/v1/nfc-traceability` provides vendible NFC traceability capabilities for external web/PWA integration. Features include:
 - **Authentication**: API Key (X-API-Key) and JWT (Bearer token) authentication with permission-based access control
