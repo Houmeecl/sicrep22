@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["graphicsmagick-imagemagick-compat", "mailutils", "openssh", "ppp", "rsync", "run", "sem"]
+packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "graphicsmagick-imagemagick-compat", "gtk3", "jq", "libxcrypt", "mailutils", "openssh", "pkg-config", "ppp", "qhull", "rsync", "run", "sem", "tcl", "tk", "xsimd"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -13,6 +13,14 @@ run = ["npm", "run", "start"]
 
 [[ports]]
 localPort = 5000
+
+[[ports]]
+localPort = 5001
+externalPort = 5000
+
+[[ports]]
+localPort = 5002
+externalPort = 5173
 
 [[ports]]
 localPort = 34301

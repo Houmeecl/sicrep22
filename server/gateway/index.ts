@@ -1,10 +1,12 @@
 /**
  * API Gateway for SICREP Platform
  * Provides unified access to Domain Services for multiple applications
+ * v2.1.0 - Analytics Service Integration
  * 
  * Namespaces:
  * - /api/core/v1/* - SICREP internal endpoints
  * - /api/regira/v1/* - ReGira public recycling app
+ * - /api/analytics/v1/* - ESG Analytics & Trends
  * - /api/solar/v1/* - Solar monitoring (future)
  * - /api/mining/v1/* - Mining tracking (future)
  */
@@ -15,12 +17,15 @@ import type { GatewayRequest } from './middleware/auth';
 import { rateLimiter } from './middleware/rateLimiter';
 import { coreRoutes } from './routes/core';
 import { regiraRoutes } from './routes/regira';
+import { analyticsRoutes } from './routes/analytics';
 
 export const apiGateway = Router();
 
 apiGateway.use('/api/core/v1', rateLimiter('core'), gatewayAuth('core'), coreRoutes);
 
 apiGateway.use('/api/regira/v1', rateLimiter('regira'), gatewayAuth('regira'), regiraRoutes);
+
+apiGateway.use('/api/analytics/v1', rateLimiter('core'), gatewayAuth('analytics'), analyticsRoutes);
 
 apiGateway.get('/api/gateway/health', (req: Request, res: Response) => {
   res.json({
@@ -29,6 +34,7 @@ apiGateway.get('/api/gateway/health', (req: Request, res: Response) => {
     services: {
       core: { status: 'available', namespace: '/api/core/v1' },
       regira: { status: 'available', namespace: '/api/regira/v1' },
+      analytics: { status: 'available', namespace: '/api/analytics/v1' },
       solar: { status: 'coming_soon', namespace: '/api/solar/v1' },
       mining: { status: 'coming_soon', namespace: '/api/mining/v1' },
     },

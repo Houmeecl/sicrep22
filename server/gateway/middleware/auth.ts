@@ -21,7 +21,7 @@ export interface GatewayRequest extends Request {
   };
 }
 
-type ClientType = 'core' | 'regira' | 'solar' | 'mining';
+type ClientType = 'core' | 'regira' | 'solar' | 'mining' | 'analytics';
 
 const JWT_SECRET = process.env.GATEWAY_JWT_SECRET || process.env.SESSION_SECRET || 'gateway-secret';
 
@@ -45,6 +45,7 @@ const CLIENT_TYPE_MAP: Record<ClientType, GatewayClientType> = {
   regira: 'regira',
   solar: 'solar',
   mining: 'mining',
+  analytics: 'sicrep',
 };
 
 export function gatewayAuth(clientType: ClientType) {
@@ -125,7 +126,7 @@ export function gatewayAuth(clientType: ClientType) {
       return next();
     }
 
-    if (!req.gateway.authenticated && clientType === 'core') {
+    if (!req.gateway.authenticated && (clientType === 'core' || clientType === 'analytics')) {
       return res.status(401).json({
         error: 'Authentication Required',
         message: 'Please provide a valid API key, JWT token, or session',
