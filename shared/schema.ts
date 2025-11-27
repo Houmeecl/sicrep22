@@ -190,6 +190,14 @@ export const queueJobStatusEnum = pgEnum("queue_job_status", [
   "cancelled"
 ]);
 
+// Source app enum for multi-app data tracking
+export const sourceAppEnum = pgEnum("source_app", [
+  "sicrep",
+  "regira", 
+  "solar",
+  "mining"
+]);
+
 export const queueJobTypeEnum = pgEnum("queue_job_type", [
   "document_validation",
   "field_evaluation_sync",
@@ -239,10 +247,12 @@ export const nfcTags = pgTable("nfc_tags", {
   active: boolean("active").notNull().default(true),
   lastScanned: timestamp("last_scanned"),
   scanCount: integer("scan_count").notNull().default(0),
+  sourceApp: sourceAppEnum("source_app").notNull().default("sicrep"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
   entityIdIdx: index("nfc_tags_entity_id_idx").on(table.entityId),
   entityTypeIdx: index("nfc_tags_entity_type_idx").on(table.entityType),
+  sourceAppIdx: index("nfc_tags_source_app_idx").on(table.sourceApp),
 }));
 
 // Providers table
@@ -329,11 +339,13 @@ export const nfcEvents = pgTable("nfc_events", {
   userName: text("user_name").notNull(),
   blockchainHash: text("blockchain_hash").notNull(),
   metadata: text("metadata"),
+  sourceApp: sourceAppEnum("source_app").notNull().default("sicrep"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
   nfcTagIdx: index("nfc_events_nfc_tag_idx").on(table.nfcTag),
   createdAtIdx: index("nfc_events_created_at_idx").on(table.createdAt),
   certificationIdIdx: index("nfc_events_certification_id_idx").on(table.certificationId),
+  sourceAppIdx: index("nfc_events_source_app_idx").on(table.sourceApp),
 }));
 
 // ESG Metrics table - Granular fact table por certificación/material/mes
@@ -361,14 +373,16 @@ export const esgMetrics = pgTable("esg_metrics", {
   // Scores y metadata
   copperMarkScore: decimal("copper_mark_score", { precision: 5, scale: 2 }).notNull().default("0"),
   metadata: text("metadata"), // JSON con detalles adicionales
+  sourceApp: sourceAppEnum("source_app").notNull().default("sicrep"),
   
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
-  // Unique constraint: una fila por certificación/material/mes
-  uniqueCertMaterialMonth: uniqueIndex("esg_metrics_cert_material_month_unique").on(
+  // Unique constraint: una fila por certificación/material/mes/sourceApp
+  uniqueCertMaterialMonthApp: uniqueIndex("esg_metrics_cert_material_month_app_unique").on(
     table.certificationId, 
     table.material, 
-    table.month
+    table.month,
+    table.sourceApp
   ),
   // Covering index para queries por compañía/material/mes
   companyMaterialMonthIdx: index("esg_metrics_company_material_month_idx").on(
@@ -383,6 +397,8 @@ export const esgMetrics = pgTable("esg_metrics", {
   ),
   // Index para lookup por certificación
   certificationIdIdx: index("esg_metrics_certification_id_idx").on(table.certificationId),
+  // Index para filtrar por source_app
+  sourceAppIdx: index("esg_metrics_source_app_idx").on(table.sourceApp),
 }));
 
 // Activity Log table
