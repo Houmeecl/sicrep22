@@ -2,11 +2,6 @@ import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { registerSecurityMiddleware } from "./middleware/production";
-import { attachCSRFToken, validateCSRFToken, getCSRFTokenHandler } from "./middleware/csrf";
-import { requestLoggingMiddleware } from "./middleware/logging";
-import { registerHealthcheckRoutes } from "./healthcheck";
-import { logger } from "./logger";
 
 const app = express();
 
@@ -32,26 +27,19 @@ declare module 'http' {
 }
 
 // Session configuration
-const sessionSecret = process.env.SESSION_SECRET;
-if (!sessionSecret && process.env.NODE_ENV === "production") {
-  throw new Error("SESSION_SECRET must be set in production environment");
-}
-
 app.use(
   session({
-    secret: sessionSecret || "sicrep-secret-key-change-in-production",
+    secret: process.env.SESSION_SECRET || "sicrep-secret-key-change-in-production",
     resave: false,
     saveUninitialized: false,
     cookie: {
       secure: process.env.NODE_ENV === "production",
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      sameSite: "lax",
     },
   })
 );
 
-// Body parsers must come first
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;
@@ -59,25 +47,35 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: false }));
 
-// Healthcheck routes early but after body parsers
-registerHealthcheckRoutes(app);
+app.use((req, res, next) => {
+  const start = Date.now();
+  const path = req.path;
+  let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
-// Structured request logging middleware
-app.use(requestLoggingMiddleware);
+  const originalResJson = res.json;
+  res.json = function (bodyJson, ...args) {
+    capturedJsonResponse = bodyJson;
+    return originalResJson.apply(res, [bodyJson, ...args]);
+  };
 
-// Register security middleware (headers, sanitization)
-registerSecurityMiddleware(app);
+  res.on("finish", () => {
+    const duration = Date.now() - start;
+    if (path.startsWith("/api")) {
+      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+      if (capturedJsonResponse) {
+        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      }
 
-// Attach CSRF token to all requests
-app.use(attachCSRFToken);
+      if (logLine.length > 80) {
+        logLine = logLine.slice(0, 79) + "…";
+      }
 
-// CSRF token endpoint for frontend
-app.get("/api/csrf-token", getCSRFTokenHandler);
+      log(logLine);
+    }
+  });
 
-// Validate CSRF token on state-changing requests (POST/PUT/PATCH/DELETE)
-app.use(validateCSRFToken);
-
-// Legacy logging removed - using structured logger instead
+  next();
+});
 
 (async () => {
   const server = await registerRoutes(app);

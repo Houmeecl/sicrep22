@@ -1,6 +1,3 @@
-import { sendEmail, emailTemplates } from './email';
-import { logger } from '../logger';
-
 export interface EmailPayload {
   to: string;
   subject: string;
@@ -9,58 +6,61 @@ export interface EmailPayload {
 
 export class EmailService {
   async sendEmail(payload: EmailPayload): Promise<void> {
-    // Use the real email service
-    try {
-      const success = await sendEmail({
-        to: payload.to,
-        subject: payload.subject,
-        html: payload.body,
-      });
-      
-      if (!success) {
-        logger.warn('Email service not configured, email not sent', {
-          to: payload.to,
-          subject: payload.subject,
-        });
-      }
-    } catch (error) {
-      logger.error('Failed to send email', {
-        to: payload.to,
-        subject: payload.subject,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      });
-    }
+    // TODO: Integrate with SendGrid/Resend
+    console.log('📧 EMAIL SENT:');
+    console.log(`To: ${payload.to}`);
+    console.log(`Subject: ${payload.subject}`);
+    console.log(`Body:\n${payload.body}`);
+    console.log('─'.repeat(60));
   }
 
-  async sendConfirmationEmail(email: string, companyName: string, contactName: string, requestCode: string): Promise<void> {
-    const subject = 'SICREP - Solicitud de Inscripción Recibida';
-    const body = emailTemplates.inscripcionRecibida(companyName, contactName, requestCode);
-    
+  async sendCredentials(email: string, username: string, password: string, companyName: string): Promise<void> {
+    const subject = 'Bienvenido a SICREP - Credenciales de Acceso';
+    const body = `
+Estimado/a,
+
+Su solicitud de certificación REP para ${companyName} ha sido aprobada.
+
+A continuación encontrará sus credenciales de acceso a la plataforma SICREP:
+
+Usuario: ${username}
+Contraseña temporal: ${password}
+
+Por favor inicie sesión en https://sicrep.cl y cambie su contraseña temporal.
+
+Una vez dentro del sistema, podrá:
+- Ver el estado de su certificación
+- Descargar el manual de evaluación completo
+- Cargar documentos adicionales
+- Consultar el avance en el workflow de certificación
+
+Si tiene alguna pregunta, no dude en contactarnos.
+
+Saludos cordiales,
+Equipo SICREP
+    `.trim();
+
     await this.sendEmail({ to: email, subject, body });
   }
 
-  async sendCredentials(email: string, username: string, password: string, companyName: string, contactName?: string): Promise<void> {
-    const subject = 'SICREP - ¡Solicitud Aprobada! Bienvenido';
-    const loginUrl = process.env.BASE_URL ? `${process.env.BASE_URL}/login` : 'https://sicrep.cl/login';
-    const body = emailTemplates.inscripcionAprobada(
-      companyName,
-      contactName || 'Representante',
-      username,
-      password,
-      loginUrl
-    );
-    
-    await this.sendEmail({ to: email, subject, body });
-  }
+  async sendRejectionNotice(email: string, companyName: string, reason: string): Promise<void> {
+    const subject = 'SICREP - Solicitud de Certificación Rechazada';
+    const body = `
+Estimado/a,
 
-  async sendRejectionNotice(email: string, companyName: string, reason: string, contactName?: string): Promise<void> {
-    const subject = 'SICREP - Solicitud de Inscripción No Aprobada';
-    const body = emailTemplates.inscripcionRechazada(
-      companyName,
-      contactName || 'Representante',
-      reason
-    );
-    
+Lamentamos informarle que su solicitud de certificación REP para ${companyName} no ha sido aprobada.
+
+Motivo del rechazo:
+${reason}
+
+Puede revisar los requisitos de certificación en nuestro manual y presentar una nueva solicitud cuando haya cumplido con todos los criterios necesarios.
+
+Si tiene alguna pregunta sobre el motivo del rechazo o necesita más información, no dude en contactarnos.
+
+Saludos cordiales,
+Equipo SICREP
+    `.trim();
+
     await this.sendEmail({ to: email, subject, body });
   }
 }

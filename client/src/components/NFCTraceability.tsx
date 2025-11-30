@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { QrCode, Wifi, MapPin, Clock, Cpu, CheckCircle2, AlertCircle } from "lucide-react";
+import { QrCode, Wifi, MapPin, Clock } from "lucide-react";
 
 interface NFCEvent {
   id: string;
@@ -10,18 +10,6 @@ interface NFCEvent {
   action: string;
   user: string;
   hash: string;
-  workflowStatus?: string;
-  verificationHash?: string;
-}
-
-interface ProgrammingInfo {
-  workflowId?: string;
-  workflowCode?: string;
-  method?: string;
-  status?: string;
-  tagsProgrammed?: number;
-  totalTags?: number;
-  successRate?: number;
 }
 
 export default function NFCTraceability() {
@@ -30,16 +18,6 @@ export default function NFCTraceability() {
   const certCode = "CERT-CL-2025-000127";
   const blockchainHash = "0x7a9f3e2b1c4d5e6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f";
   
-  const programmingInfo: ProgrammingInfo = {
-    workflowId: "wf-001",
-    workflowCode: "NFC-PROG-2025-0127",
-    method: "masivo_csv",
-    status: "validado",
-    tagsProgrammed: 250,
-    totalTags: 250,
-    successRate: 98
-  };
-  
   const events: NFCEvent[] = [
     { 
       id: "1", 
@@ -47,17 +25,15 @@ export default function NFCTraceability() {
       location: "Planta Antofagasta", 
       action: "Emisión Certificado",
       user: "Sistema SICREP",
-      hash: "0x1a2b3c...",
-      workflowStatus: "validado",
+      hash: "0x1a2b3c..."
     },
     { 
       id: "2", 
       timestamp: "2025-01-15 16:45:12", 
       location: "Bodega Central", 
-      action: "Programación NFC",
+      action: "Registro NFC",
       user: "Operador: J. González",
-      hash: "0x4d5e6f...",
-      verificationHash: "sha256:abc123def456"
+      hash: "0x4d5e6f..."
     },
     { 
       id: "3", 
@@ -118,50 +94,6 @@ export default function NFCTraceability() {
             <Badge variant="default">Activo</Badge>
           </div>
         </div>
-
-        {programmingInfo.workflowCode && (
-          <div className="grid gap-3 p-4 rounded-md bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800">
-            <div className="flex items-center gap-2 mb-2">
-              <Cpu className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <h4 className="font-semibold text-sm text-blue-900 dark:text-blue-100">Información de Programación NFC</h4>
-            </div>
-            <div className="grid gap-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-blue-700 dark:text-blue-300">Workflow Code</span>
-                <code className="text-xs font-mono text-blue-900 dark:text-blue-100 bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">{programmingInfo.workflowCode}</code>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-blue-700 dark:text-blue-300">Método</span>
-                <Badge variant="outline" className="text-xs">{programmingInfo.method}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-blue-700 dark:text-blue-300">Progreso</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-24 h-2 bg-blue-200 dark:bg-blue-800 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-green-500 transition-all"
-                      style={{ width: `${((programmingInfo.tagsProgrammed || 0) / (programmingInfo.totalTags || 1)) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-xs font-mono">{programmingInfo.tagsProgrammed}/{programmingInfo.totalTags}</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-blue-700 dark:text-blue-300">Tasa de Éxito</span>
-                <div className="flex items-center gap-2">
-                  {programmingInfo.successRate! >= 95 ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-500" />
-                  ) : programmingInfo.successRate! >= 80 ? (
-                    <Clock className="w-4 h-4 text-yellow-500" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-red-500" />
-                  )}
-                  <span className="font-mono text-sm">{programmingInfo.successRate}%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
         
         <div>
           <h4 className="font-semibold mb-3 flex items-center gap-2">

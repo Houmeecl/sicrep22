@@ -1,14 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, TrendingUp, FileText, Database } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 
 export default function AnalistaDashboard() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["/api/dashboards/analyst"],
-  });
-
-  if (isLoading) return <div>Cargando...</div>;
-
   return (
     <div className="space-y-6">
       <div>
@@ -23,7 +16,7 @@ export default function AnalistaDashboard() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{data?.reportsGenerated || 0}</div>
+            <div className="text-2xl font-bold">156</div>
             <p className="text-xs text-muted-foreground">Este mes</p>
           </CardContent>
         </Card>
@@ -34,7 +27,7 @@ export default function AnalistaDashboard() {
             <Database className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{Math.round(data?.dataProcessed || 0) / 1000}K</div>
+            <div className="text-2xl font-bold">45K</div>
             <p className="text-xs text-muted-foreground">Registros</p>
           </CardContent>
         </Card>
@@ -45,7 +38,7 @@ export default function AnalistaDashboard() {
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{data?.activesDashboards || 0}</div>
+            <div className="text-2xl font-bold">12</div>
             <p className="text-xs text-muted-foreground">Personalizados</p>
           </CardContent>
         </Card>
@@ -56,7 +49,7 @@ export default function AnalistaDashboard() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{data?.trend || 0}%</div>
+            <div className="text-2xl font-bold">+24%</div>
             <p className="text-xs text-muted-foreground">Certificaciones vs año anterior</p>
           </CardContent>
         </Card>
@@ -68,15 +61,27 @@ export default function AnalistaDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {data?.recentAnalysis?.map((analysis: any) => (
-              <div key={analysis.id} className="flex items-center justify-between p-4 border rounded-lg">
-                <div>
-                  <p className="font-medium">{analysis.title}</p>
-                  <p className="text-sm text-muted-foreground">{analysis.period}</p>
-                </div>
-                <div className="text-sm font-medium">{analysis.status}</div>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div>
+                <p className="font-medium">Análisis de Reciclabilidad por Sector</p>
+                <p className="text-sm text-muted-foreground">Minería - Q3 2025</p>
               </div>
-            ))}
+              <div className="text-sm font-medium">Completado</div>
+            </div>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div>
+                <p className="font-medium">Tendencias ESG Proveedores</p>
+                <p className="text-sm text-muted-foreground">Último semestre</p>
+              </div>
+              <div className="text-sm font-medium">En progreso</div>
+            </div>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div>
+                <p className="font-medium">Comparativa Regional</p>
+                <p className="text-sm text-muted-foreground">Norte vs Sur</p>
+              </div>
+              <div className="text-sm font-medium">Programado</div>
+            </div>
           </div>
         </CardContent>
       </Card>
