@@ -22,6 +22,7 @@ import ProvidersDirectory from "@/pages/ProvidersDirectory";
 import Traceability from "@/pages/Traceability";
 import TraceabilityLanding from "@/pages/TraceabilityLanding";
 import ESG from "@/pages/ESG";
+import ESGDashboard from "@/pages/ESGDashboard";
 import Roles from "@/pages/Roles";
 import UserManagement from "@/pages/UserManagement";
 import PackagingCertification from "@/pages/PackagingCertification";
@@ -99,7 +100,7 @@ function Router() {
       </Route>
       <Route path="/esg">
         <ProtectedRoute>
-          <ESG />
+          <ESGDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/roles">
