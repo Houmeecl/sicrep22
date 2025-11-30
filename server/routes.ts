@@ -873,29 +873,6 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Dashboard stats
-  app.get("/api/dashboard/stats", requireAuth, async (_req: Request, res: Response) => {
-    try {
-      const certifications = await storage.getAllCertifications();
-      const providers = await storage.getAllProviders();
-      
-      const activeCerts = certifications.filter(c => 
-        c.status === 'publicado' || c.status === 'monitoreo_continuo'
-      ).length;
-      
-      const warningProviders = providers.filter(p => p.status === 'warning' || p.status === 'critical').length;
-      
-      res.json({
-        activeCertifications: activeCerts,
-        totalProviders: providers.length,
-        totalCertifiedPackages: certifications.length * 100, // Mock calculation
-        capacityAlerts: warningProviders,
-      });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
   // Shipments routes - Certificación de Embalajes
   app.get("/api/shipments", requireAuth, async (req: Request, res: Response) => {
     try {
@@ -1218,36 +1195,6 @@ export function registerRoutes(app: Express): Server {
       const { id } = req.params;
       await storage.deleteCertificationDocument(id);
       res.json({ success: true });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  // Login Configuration
-  app.get("/api/login-config", async (_req: Request, res: Response) => {
-    try {
-      const config = await storage.getLoginConfig();
-      res.json(config || {
-        imageUrl: null,
-        title: "Sistema de Certificación REP",
-        subtitle: "Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental según Ley 20.920"
-      });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.post("/api/login-config", requireRole('admin'), async (req: Request, res: Response) => {
-    try {
-      const data = req.body;
-      const updatedBy = req.session.user?.username || 'system';
-      
-      const config = await storage.upsertLoginConfig({
-        ...data,
-        updatedBy,
-      });
-      
-      res.json(config);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
