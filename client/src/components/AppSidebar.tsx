@@ -29,7 +29,6 @@ import {
   BarChart,
   type LucideIcon
 } from "lucide-react";
-import { PWAInstallButton } from "@/components/PWAInstallButton";
 import {
   Tooltip,
   TooltipContent,
@@ -152,8 +151,7 @@ export function AppSidebar() {
         </TooltipProvider>
       </SidebarContent>
       
-      <SidebarFooter className="border-t p-4 space-y-3">
-        <PWAInstallButton />
+      <SidebarFooter className="border-t p-4">
         <div className="text-xs text-muted-foreground">
           <div className="font-mono">v3.3.0</div>
           <div>Ley 20.920 - Chile</div>

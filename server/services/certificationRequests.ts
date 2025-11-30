@@ -28,40 +28,8 @@ export class CertificationRequestService {
       throw new Error("RUT inválido");
     }
 
-    // Generate certification code: CERT-CL-YYYY-NNNNNN
-    const year = new Date().getFullYear();
-    const randomNum = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
-    const code = `CERT-CL-${year}-${randomNum}`;
-
-    // Calculate payment amount based on certification type (in CLP, assuming 1 UF = 40000 CLP)
-    // Note: Sello SICREP base = 15 UF + IVA (19%)
-    // Monthly platform usage = 5 UF/month (plataforma, certificado REP, trazabilidad, informes)
-    const UF_VALUE = 40000; // Approximate value, should be updated periodically
-    const IVA = 0.19; // 19% VAT
-    let paymentAmount: string;
-    switch (requestData.certificationType) {
-      case 'basica':
-        // 15 UF base + IVA
-        paymentAmount = (15 * UF_VALUE * (1 + IVA)).toFixed(0); // 15 UF + 19% = ~714,000 CLP
-        break;
-      case 'con_embalajes':
-        // 15 UF base + 5 UF embalajes + IVA
-        paymentAmount = (20 * UF_VALUE * (1 + IVA)).toFixed(0); // 20 UF + 19% = ~952,000 CLP
-        break;
-      case 'solo_embalajes':
-        // 5 UF solo embalajes + IVA
-        paymentAmount = (5 * UF_VALUE * (1 + IVA)).toFixed(0); // 5 UF + 19% = ~238,000 CLP
-        break;
-      default:
-        paymentAmount = (15 * UF_VALUE * (1 + IVA)).toFixed(0);
-    }
-
-    // Create request with generated code and calculated amount
-    const request = await this.storage.createCertificationRequest({
-      ...requestData,
-      code,
-      paymentAmount,
-    });
+    // Create request
+    const request = await this.storage.createCertificationRequest(requestData);
 
     // Create documents
     if (documents.length > 0) {
@@ -70,38 +38,6 @@ export class CertificationRequestService {
         requestId: request.id,
       }));
       await this.storage.createMultipleRequestDocuments(docsToCreate);
-    }
-
-    // Send confirmation email (non-blocking - don't fail request if email fails)
-    try {
-      await emailService.sendConfirmationEmail(
-        requestData.contactEmail,
-        requestData.companyName,
-        requestData.contactName,
-        code
-      );
-    } catch (error) {
-      // Log detailed error for diagnostics
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      const errorStack = error instanceof Error ? error.stack : '';
-      
-      logger.error('Failed to send confirmation email', {
-        to: requestData.contactEmail,
-        companyName: requestData.companyName,
-        requestCode: code,
-        error: errorMessage,
-        stack: errorStack,
-      });
-
-      // Create activity log for admin visibility
-      await this.storage.createActivity({
-        type: "email_failed",
-        title: "Error al enviar email de confirmación",
-        description: `No se pudo enviar email a ${requestData.contactEmail}. Solicitud ${code} creada exitosamente. Error: ${errorMessage}`,
-        userId: null,
-        relatedId: request.id,
-        status: "error",
-      });
     }
 
     return request;
@@ -169,19 +105,7 @@ export class CertificationRequestService {
           assignedTo: reviewerId,
         }).returning();
 
-        // 7. Create NFC package if certification includes packaging
-        if (request.certificationType === "con_embalajes" || request.certificationType === "solo_embalajes") {
-          await tx.insert(await import("@shared/schema").then(m => m.nfcPackages)).values({
-            providerId: provider.id,
-            certificationId: certification.id,
-            totalAssigned: 30,
-            inUse: 0,
-            available: 30,
-            historicalUsage: 0,
-          });
-        }
-
-        // 8. Create workflow history entry
+        // 7. Create workflow history entry
         await tx.insert(await import("@shared/schema").then(m => m.workflowHistory)).values({
           certificationId: certification.id,
           phase: "solicitud_inicial",
@@ -190,7 +114,7 @@ export class CertificationRequestService {
           notes: reviewNotes || "Solicitud aprobada desde panel de administración",
         });
 
-        // 9. Create activity log
+        // 8. Create activity log
         await tx.insert(await import("@shared/schema").then(m => m.activityLog)).values({
           type: "certification_request_approved",
           title: "Solicitud de Certificación Aprobada",
@@ -224,39 +148,13 @@ export class CertificationRequestService {
         };
       });
 
-      // 10. Send email (outside transaction - non-blocking)
-      try {
-        await emailService.sendCredentials(
-          request.contactEmail,
-          result.username,
-          result.tempPassword,
-          request.companyName,
-          request.contactName
-        );
-      } catch (error) {
-        // Log detailed error for diagnostics
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        const errorStack = error instanceof Error ? error.stack : '';
-        
-        logger.error('Failed to send credentials email', {
-          to: request.contactEmail,
-          username: result.username,
-          companyName: request.companyName,
-          certificationId: result.certificationId,
-          error: errorMessage,
-          stack: errorStack,
-        });
-
-        // Create activity log for admin visibility - admin can manually send credentials
-        await this.storage.createActivity({
-          type: "email_failed",
-          title: "Error al enviar credenciales por email",
-          description: `Usuario creado: ${result.username}. Email no enviado a ${request.contactEmail}. Contactar manualmente. Error: ${errorMessage}`,
-          userId: reviewerId,
-          relatedId: result.certificationId,
-          status: "error",
-        });
-      }
+      // 10. Send email (outside transaction)
+      await emailService.sendCredentials(
+        request.contactEmail,
+        result.username,
+        result.tempPassword,
+        request.companyName
+      );
 
       return {
         success: true,
@@ -290,36 +188,11 @@ export class CertificationRequestService {
         reviewNotes,
       });
 
-      try {
-        await emailService.sendRejectionNotice(
-          request.contactEmail,
-          request.companyName,
-          reviewNotes,
-          request.contactName
-        );
-      } catch (error) {
-        // Log detailed error for diagnostics
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        const errorStack = error instanceof Error ? error.stack : '';
-        
-        logger.error('Failed to send rejection email', {
-          to: request.contactEmail,
-          companyName: request.companyName,
-          requestId,
-          error: errorMessage,
-          stack: errorStack,
-        });
-
-        // Create activity log for admin visibility
-        await this.storage.createActivity({
-          type: "email_failed",
-          title: "Error al enviar email de rechazo",
-          description: `Solicitud rechazada pero email no enviado a ${request.contactEmail}. Contactar manualmente. Error: ${errorMessage}`,
-          userId: reviewerId,
-          relatedId: requestId,
-          status: "error",
-        });
-      }
+      await emailService.sendRejectionNotice(
+        request.contactEmail,
+        request.companyName,
+        reviewNotes
+      );
 
       await this.storage.createActivity({
         type: "certification_request_rejected",
@@ -337,3 +210,8 @@ export class CertificationRequestService {
     }
   }
 }
+
+// Export singleton instance
+export const certificationRequestService = new CertificationRequestService(
+  await import("../storage").then(m => m.storage)
+);

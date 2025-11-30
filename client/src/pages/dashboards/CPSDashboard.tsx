@@ -2,17 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Package2, FileText, Users, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
 
 export default function CPSDashboard() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["/api/dashboards/cps"],
-  });
-
-  if (isLoading) return <div>Cargando...</div>;
-
-  const d = data as any;
-
   return (
     <div className="space-y-6">
       <div>
@@ -23,45 +14,45 @@ export default function CPSDashboard() {
       <div className="grid gap-6 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Items en Catálogo</CardTitle>
+            <CardTitle className="text-sm font-medium">Productos en Catálogo</CardTitle>
             <Package2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{d?.catalogItems || 0}</div>
-            <p className="text-xs text-muted-foreground">Totales</p>
+            <div className="text-2xl font-bold">1,248</div>
+            <p className="text-xs text-muted-foreground">Activos</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Activos</CardTitle>
+            <CardTitle className="text-sm font-medium">Nuevos Este Mes</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{d?.activeItems || 0}</div>
-            <p className="text-xs text-muted-foreground">Disponibles</p>
+            <div className="text-2xl font-bold">43</div>
+            <p className="text-xs text-muted-foreground">Pendientes revisión</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Materiales</CardTitle>
+            <CardTitle className="text-sm font-medium">Proveedores</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{d?.materialsSupported || 0}</div>
-            <p className="text-xs text-muted-foreground">Tipos soportados</p>
+            <div className="text-2xl font-bold">87</div>
+            <p className="text-xs text-muted-foreground">Con productos certificados</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Reciclabilidad</CardTitle>
+            <CardTitle className="text-sm font-medium">Crecimiento</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{d?.avgRecyclability || 0}%</div>
-            <p className="text-xs text-muted-foreground">Promedio</p>
+            <div className="text-2xl font-bold">+12%</div>
+            <p className="text-xs text-muted-foreground">Vs trimestre anterior</p>
           </CardContent>
         </Card>
       </div>
@@ -79,7 +70,11 @@ export default function CPSDashboard() {
           </Link>
           <Button className="w-full justify-start" variant="outline" data-testid="button-review-products">
             <FileText className="h-4 w-4 mr-2" />
-            Revisar Productos
+            Revisar Productos Pendientes
+          </Button>
+          <Button className="w-full justify-start" variant="outline" data-testid="button-update-specifications">
+            <Package2 className="h-4 w-4 mr-2" />
+            Actualizar Especificaciones
           </Button>
         </CardContent>
       </Card>

@@ -1,113 +1,169 @@
 # SICREP - Sistema Integral de Certificación REP
 
 ## Overview
-SICREP is a comprehensive SaaS platform designed for Extended Producer Responsibility (REP) compliance certification in Chile, specifically targeting the mining industry and its suppliers. The platform's core purpose is to streamline the certification process for packaging materials under Law 20.920, ensuring accurate data reporting to RETC, mitigating compliance-related fines, and transforming regulatory adherence into a competitive advantage. Key capabilities include individual packaging certification, NFC+QR validation for traceability, ESG analytics, automated RETC reporting, and professional PDF report generation. The project aims to expand into the energy sector and incorporate advanced NFC tag programming.
 
-## Architecture Documentation
+SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibility) compliance certification in Chile, targeting the mining industry and its suppliers. The system facilitates end-to-end certification for packaging materials under Law 20.920, with specialized features for providers handling less than 300kg annually. It addresses the legal requirement for accurate weight/materiality data reporting to RETC, mitigating potential fines.
 
-Comprehensive architectural diagrams are available in `docs/architecture/`:
+**Latest Updates (November 2025):**
+- ✅ **NEW: Auto-Evaluación REP** - Herramienta pública para empresas en `/auto-evaluacion`
+  - Cuestionario interactivo de 8 preguntas sobre cumplimiento REP
+  - Categorías: Información Legal, Cumplimiento REP, Documentación, Sostenibilidad
+  - Sistema de puntuación sobre 100 pts con categorización automática
+  - Resultados: Listo (>=80%), Casi Listo (>=60%), Requiere Preparación (<60%)
+  - Recomendaciones personalizadas según respuestas
+  - Botón directo a solicitud de certificación si cumple requisitos
+  - Accesible sin autenticación
+- ✅ **FIXED: Workflow de Certificación** - Actualizado según documento oficial SICREP_Workflow_Completo
+  - **10 Fases Correctas**: Solicitud Inicial, Revisión Documental, Evaluación Preliminar (40pts),
+    Visita en Terreno (40pts), Análisis de Cumplimiento (100pts), Dictamen Técnico,
+    Aprobación Comité, Emisión Certificado, Publicación, Seguimiento (12 meses)
+  - Sistema de puntuación: Documental 40pts + Operativo 40pts + Valor Agregado 20pts = 100pts
+  - Categorización: Verde (>=85pts), Amarillo (70-84pts), Rojo (<70pts)
+  - SLAs y responsables actualizados según documento oficial
+  - Schema migrado de enum a text para mayor flexibilidad
+- ✅ **NEW: Guía de Evaluación en Detalle de Certificación** - Sistema contextual que muestra qué evaluar
+  - Alert destacado con información específica de la fase actual
+  - **Checklist de Verificación**: Items detallados basados en documento oficial (ej: POE información a clientes 4pts - CRÍTICO)
+  - **Documentos Requeridos**: Lista exacta según fase (e-RUT, Certificado RETC, Certificado SMA, etc.)
+  - **Acciones a Realizar**: Paso a paso con decisiones (APROBAR/RECHAZAR/CON OBSERVACIONES)
+  - Específico para cada fase (10 fases con criterios de evaluación oficiales)
+  - Visible en `/certifications/:id` para roles admin/evaluador/auditor
+- ✅ **NEW: Manual de Procedimientos SICREP** - Hub completo de conocimiento en `/procedimientos`
+  - 6 tabs especializadas: Empresas, Administradores, Workflow, Roles, Trazabilidad, Soporte
+  - **Guía Rápida para Evaluadores** con 6 pasos prácticos (qué hacer, dónde hacer click)
+  - **Paso a Paso detallado**: Cómo evaluar una solicitud (acceder, revisar, descargar, decidir)
+  - Instrucciones específicas: qué revisar, qué documentos descargar, cómo aprobar/rechazar
+  - Procedimientos admin con criterios de evaluación y aprobación completos
+  - Workflow de 10 fases documentado con tiempos, responsables y entregables
+  - Matriz de 15 roles con niveles de acceso
+  - Procedimientos NFC/QR y blockchain
+  - FAQs, troubleshooting y SLAs
+  - Accesible para todos los roles vía sidebar (categoría Cumplimiento)
+- ✅ **FIX: Botones "Iniciar Certificación"** - Corregidos para apuntar a formulario público `/solicitar-certificacion`
+- ✅ **NEW: Sistema de solicitud pública de certificación** - Sistema completo de onboarding para empresas sin cuenta
+  - Formulario multi-paso (4 tabs: Empresa, Contacto, Documentos, Revisión)
+  - Validación de RUT chileno con algoritmo estándar
+  - Carga opcional de documentos (PDF/JPG/PNG, máx 5 archivos, 5MB c/u)
+  - Storage de documentos en base64 en tabla `requestDocuments`
+  - Página pública sin autenticación en `/solicitar-certificacion`
+- ✅ **NEW: Panel admin de solicitudes** - Dashboard completo en `/admin/solicitudes`
+  - Listado de solicitudes con filtros por estado (pending, approved, rejected)
+  - Vista de detalles con toda la información de la empresa
+  - Botones de aprobación/rechazo con confirmación
+  - Aprobación automática crea: provider + user + certification (transaccional)
+  - Generación de credenciales temporales con bcrypt
+  - Email stub service (console.log, TODO: SendGrid/Resend integration)
+- ✅ **NEW: Tablas de DB** - `certificationRequests` y `requestDocuments` con field `documentsProvided`
+- ✅ Fully functional document upload system with base64 storage in PostgreSQL
+- ✅ CSV export functionality for reports and certifications
+- ✅ Complete provider-based data filtering (demo user: sicrep@sicrep.cl with RUT 76.543.210-K)
+- ✅ Professional PDF report generation with SICREP branding
+- ✅ Manual profesional con borradores descargables para empresas, asociaciones y auditorías
+- ✅ Landing de trazabilidad mejorada con timeline visual de eventos NFC y workflow
+- ✅ Sistema de trazabilidad NFC completo con 3 nuevas tablas (productCatalog, productionBatches, nfcValidations)
+- ✅ Manual con arquitectura visual - Diagrama SVG de 5 capas, 9 módulos, 3 flujos de trabajo, 15 roles
+- ✅ Login con imagen de minería y energía renovable - Split screen profesional
+- ✅ Calculadora de Cumplimiento REP interactiva - Slider dinámico con cálculo de obligaciones y multas
+- ✅ Demo Trazabilidad NFC/QR - Simulador completo de generación y validación de códigos QR
+- ✅ Página de detalle de certificaciones con timeline de workflow y avance de fase
 
-1. **[Platform Architecture (C4 Container View)](docs/architecture/01-platform-architecture.md)**: Complete system overview showing all components (Web App, API Server, databases, external services) and data flows.
-
-2. **[Certification Workflow (State Machine)](docs/architecture/02-certification-workflow.md)**: 10-phase certification process from initial request to final approval, including all transitions, requirements, and role permissions.
-
-3. **[PWA Offline Sync Architecture](docs/architecture/03-pwa-offline-sync.md)**: Offline-first data flow for field evaluations, NFC scans, and PDF generation with Background Sync, IndexedDB schema v2, and browser compatibility.
+SICREP transforms compliance into a competitive advantage by offering:
+- Individual packaging certification by type and weight.
+- NFC + QR technology for instant validation by industrial consumers.
+- Immutable blockchain traceability (Polygon Mumbai testnet).
+- ESG analytics and benchmarking.
+- Automated RETC reporting and compliance management.
+- Professional PDF report generation and a comprehensive manual.
+- An interactive REP Compliance Calculator and a full NFC/QR traceability demo.
+- Expansion to include the energy sector alongside mining.
 
 ## User Preferences
+
 Preferred communication style: Simple, everyday language.
 
 ## System Architecture
 
 ### Frontend Architecture
-The frontend is built with React 18 (TypeScript), Vite, Wouter, TanStack Query, shadcn/ui, and Tailwind CSS. It features a hybrid Material Design 3 and modern SaaS aesthetic, responsive design, and uses HSL color variables and custom fonts. State management utilizes `AuthProvider` for authentication and React Query for server-side data. The UI includes role-based navigation, hierarchical breadcrumbs, various dashboards (workflow, CPS catalog, NFC traceability, ESG), and a 10-phase certification workflow. It's a production-ready Progressive Web App (PWA) with an offline-first architecture, leveraging a Service Worker for caching and an IndexedDB queue system for offline data synchronization via Background Sync. NFC capabilities are multi-platform, detecting Android (Web NFC API), iOS (NDEF URL records), and desktop (QR fallback).
+
+**Technology Stack:** React 18 (TypeScript), Vite, Wouter, TanStack Query, shadcn/ui, Tailwind CSS.
+
+**Design System:** Hybrid Material Design 3 and modern SaaS aesthetic. Custom Tailwind configuration with HSL color variables, Inter and JetBrains Mono fonts. Responsive design for mobile, tablet, and desktop.
+
+**State Management:** Authentication managed via `AuthProvider` (localStorage persistence). Server state handled by React Query for data fetching, caching, and synchronization.
+
+**Key UI Components:**
+- `AppSidebar`: Role-based navigation (280px fixed) with 4 categories: Inicio & Seguimiento, Certificación REP, Cumplimiento & Validación, Administración.
+- `AppBreadcrumbs`: Hierarchical navigation with dynamic route support (e.g., `/certifications/:id`). Uses regex matching for dynamic segments.
+- `ProtectedRoute`: Role-based access control for routes.
+- Dashboards: Statistics, Workflow, CPS Catalog, NFC Traceability, ESG Metrics.
+- Role-specific views for 15 user roles.
+- Manual page with downloadable professional materials.
+- Traceability Landing with NFC/workflow timeline.
+- **CertificationDetail page** (`/certifications/:id`): Comprehensive certification view featuring:
+  - Full certification information (code, provider, status, current phase, ESG points, dates)
+  - 10-phase workflow timeline showing completed/in-progress/pending states with visual indicators
+  - Document attachments list with download buttons
+  - "Avanzar Fase" button visible only to admin/evaluador/auditor roles
+  - Confirmation dialog before advancing phases
+  - Real-time updates via React Query invalidation after mutations
+  - Navigation via "Ver Detalles" button from Certifications list page
 
 ### Backend Architecture
-The backend is developed with Node.js, Express.js, TypeScript, Drizzle ORM, and Neon serverless PostgreSQL. It exposes RESTful JSON APIs and implements comprehensive data models for users, providers, certifications (10-phase workflow), NFC events, and ESG metrics. A workflow engine manages the 10-phase certification process with evaluation guides. The system includes code generation for unique identifiers, a clean architecture for NFC programming utilizing a Strategy pattern, and an integrated email service via Nodemailer. The RETC Compliance System automates XML export for Chilean environmental authorities and handles legal document templates. Object storage is managed through Replit Object Storage (Google Cloud Storage backend) for various file types, featuring ACL-based access control and presigned URLs.
 
-### Federated API Gateway Architecture
-SICREP now serves as a core platform exposing domain services through an API Gateway for multi-app consumption:
+**Technology Stack:** Node.js, Express.js, TypeScript, Drizzle ORM, Neon serverless PostgreSQL, Bcrypt.
 
-**Namespaces:**
-- `/api/core/v1/*` - SICREP internal services (certification, ESG, traceability)
-- `/api/regira/v1/*` - ReGira public recycling app (gamification, rewards)
-- `/api/analytics/v1/*` - ESG Analytics engine (trends, predictions, cross-app metrics)
-- `/api/solar/v1/*` - Solar monitoring (planned Q2 2026)
-- `/api/mining/v1/*` - Mining tracking (planned Q2 2026)
+**API Design:** RESTful endpoints, JSON format. Stateless authentication returning user object upon login.
 
-**Domain Services:**
-- `ESGService` - Environmental calculations, carbon footprint, CopperMark scores
-- `TraceabilityService` - NFC/QR tracking with blockchain registration
-- `CertificationService` - REP/RETC compliance certification
-- `ReportService` - PDF generation with "Certificado por SICREP" seal
+**Data Models (Drizzle Schema):** `users`, `providers`, `cpsCatalog`, `certifications` (10-phase workflow), `workflowHistory`, `nfcEvents`, `esgMetrics`, `activityLog`, `certificationDocuments` (base64 storage), `shipments`, `packagingComponents`, `productCatalog`, `productionBatches`, `nfcValidations`.
 
-**Authentication:**
-- API Keys: Per-app access (X-API-Key header)
-- JWT Tokens: User/session-based access (Bearer token)
-- Session: SICREP internal session-based auth
+**Workflow Engine:** A 10-phase certification process from "Solicitud Inicial" to "Monitoreo Continuo".
 
-**Key Files:**
-- `server/gateway/index.ts` - Gateway router and namespace registration
-- `server/gateway/middleware/auth.ts` - Multi-method authentication
-- `server/gateway/middleware/rateLimiter.ts` - Per-app rate limiting
-- `server/gateway/routes/core.ts` - SICREP internal API
-- `server/gateway/routes/regira.ts` - ReGira public API
-- `server/gateway/routes/analytics.ts` - ESG Analytics API
-- `server/analytics/esg-analytics.ts` - TypeScript analytics engine
-- `server/domain/services/*` - Domain service implementations
-- `server/domain/interfaces/*` - Service contracts
+**Code Generation:** Automatic generation of unique codes for CPS, NFC tags, and blockchain hashes.
 
-### ESG Analytics Service
-The analytics service (`/api/analytics/v1`) provides advanced ESG data analysis capabilities:
-
-**Endpoints:**
-- `GET /esg/summary` - Cross-app ESG summary with totals and equivalences
-- `GET /esg/trends` - Trend analysis with linear regression (supports `source_app`, `metric`, date range)
-- `GET /esg/materials` - Material-wise analysis with top performer detection
-- `GET /esg/predict` - Future metric predictions using linear regression
-- `GET /esg/copper-mark/:companyId` - CopperMark score calculation for companies
-- `GET /impact/global` - Global environmental impact with equivalences
-- `GET /health` - Service health check
-
-**Features:**
-- Linear regression for trend analysis and forecasting
-- Cross-application data aggregation
-- CopperMark scoring methodology (Platinum/Gold/Silver/Bronze levels)
-- Environmental equivalences (trees planted, cars off road, EV charges)
-- All responses include "Certificado por SICREP" seal
-
-### NFC Traceability Microservice
-A standalone microservice at `/api/v1/nfc-traceability` provides vendible NFC traceability capabilities for external web/PWA integration. Features include:
-- **Authentication**: API Key (X-API-Key) and JWT (Bearer token) authentication with permission-based access control
-- **Tag Management**: Create, read, update NFC tags with cryptographic signatures
-- **Scan Recording**: Record scan events with geolocation and device metadata
-- **Blockchain Integration**: Real Polygon blockchain (Amoy testnet/mainnet) registration using ethers.js v6
-- **Webhooks**: Event-driven notifications for tag creation and scan events
-- **JavaScript SDK**: Type-safe SDK (`client/src/lib/nfc-traceability-sdk.ts`) with Web NFC helpers for PWA integration
-- **Security**: CORS whitelist, per-client rate limiting, timing-safe signature verification
-- **Documentation**: Comprehensive API docs at `docs/NFC_TRACEABILITY_API.md`
-
-Required environment variables: `NFC_API_MASTER_KEY`, `NFC_SIGNING_SECRET`, `NFC_API_JWT_SECRET` (or `SESSION_SECRET`), optional `NFC_API_ALLOWED_ORIGINS`, `BLOCKCHAIN_PRIVATE_KEY`, `BLOCKCHAIN_NETWORK`.
+**Authentication & Authorization:** Client-side authentication with localStorage. **Critical Security Gap:** Backend lacks session management and authorization middleware; all API endpoints are currently unprotected. Future implementation requires Express session management (`connect-pg-simple`) and RBAC middleware.
 
 ### Database Design
-PostgreSQL is used with Drizzle ORM for type-safe schema definitions, timestamps, and decimal types. Schema changes are managed with `drizzle-kit push`, and initial data is seeded via `server/seed.ts`. A storage interface provides an abstraction layer for type-safe CRUD operations.
+
+**Technology:** PostgreSQL with Drizzle ORM.
+**Schema:** Defined in TypeScript, utilizing enums for type safety (`userRoleEnum`, `certificationStatusEnum`, `workflowPhaseEnum`). Includes `createdAt`/`updatedAt` timestamps and decimal types for precision.
+**Migration Strategy:** `drizzle-kit push` for schema changes, `server/seed.ts` for initial data.
+**Storage Interface:** Abstraction layer (`server/storage.ts`) for type-safe CRUD operations.
+
+### Build & Deployment
+
+**Development:** `npm run dev` (Express server with Vite HMR).
+**Production:** `npm run build` (Vite for React, esbuild for server), `npm start` to run compiled server.
+**Environment Configuration:** `DATABASE_URL` for Neon PostgreSQL.
 
 ### Key Architectural Decisions
-The project adopts a monorepo structure (`/client`, `/server`, `/shared`) with full TypeScript coverage and Zod schemas generated from Drizzle models. shadcn/ui is used for unstyled, accessible, and customizable UI components. Drizzle ORM was chosen for its TypeScript inference and native PostgreSQL support. Security and performance are addressed through rate limiting, security headers, request logging, health checks, environment validation, and CORS protection. The system incorporates resilience patterns such as retries with exponential backoff, timeouts, and a Circuit Breaker pattern for external service integrations (e.g., email, object storage). Observability is enhanced with structured JSON logging, request logging middleware, and multi-tier health checks including Prometheus-compatible metrics. Frontend performance is optimized through lazy loading, code splitting, and intelligent React Query caching.
+
+**Monorepo Structure:** `/client` (React), `/server` (Express), `/shared` (shared types/schemas) for code sharing and separation.
+**Type Safety:** Full TypeScript coverage with Zod schemas generated from Drizzle models.
+**Component Library:** shadcn/ui for unstyled, accessible, customizable components via Tailwind.
+**Database ORM:** Drizzle chosen for TypeScript inference, SQL-like syntax, and native PostgreSQL support.
+**Authentication:** Simple for rapid prototyping, but requires significant upgrades for production-level security (session persistence, CSRF, rate limiting, backend RBAC).
 
 ## External Dependencies
 
 ### Third-Party Services
+
 -   **Neon Database:** Serverless PostgreSQL hosting.
--   **Polygon Mumbai:** Blockchain testnet for immutable traceability.
--   **NFC Technology:** Physical NFC tags and Web NFC API (Android), NDEF URL records (iOS).
--   **Nodemailer:** For email services (integrates with various SMTP providers).
--   **Replit Object Storage:** Google Cloud Storage-backed object storage.
+-   **Blockchain (Planned):** Polygon Mumbai testnet for immutable traceability (hashing implemented, anchoring pending).
+-   **NFC Technology:** Physical NFC tags and Web NFC API (tag ID generation only, no actual reading).
 
 ### NPM Packages
+
 -   **UI & Styling:** `@radix-ui/*`, `tailwindcss`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
 -   **Data Management:** `@tanstack/react-query`, `drizzle-orm`, `zod`.
--   **Authentication:** `bcrypt`.
+-   **Authentication:** `bcrypt`, `connect-pg-simple` (installed but unused).
 -   **Charts:** `recharts`.
+-   **Development Tools:** `vite`, `tsx`, `esbuild`, `@replit/vite-plugin-*`.
 -   **Routing:** `wouter`.
--   **Object Storage:** `@google-cloud/storage`, `google-auth-library`.
--   **Offline Support:** IndexedDB (native), Background Sync API (native, Chromium-only).
+
+### Missing Critical Dependencies (for production)
+
+-   **Security:** `express-session`, `express-rate-limit`, `helmet`, `cors`.
+-   **Blockchain Integration:** Web3 library for Polygon Mumbai.
+-   **NFC Hardware:** NFC reader/writer.
+-   **File Storage:** S3-compatible storage.
+-   **PDF Generation:** Puppeteer (planned).

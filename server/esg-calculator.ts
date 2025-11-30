@@ -40,19 +40,9 @@ export interface CalculationDetails {
 }
 
 /**
- * FASE 7: ESG Advanced Factors
  * Carbon emission factors (kg CO2e per kg of material)
- * Water usage factors (liters per kg of material)
- * Energy factors (kWh per kg of material)
- * Source: IPCC, EPA, mining industry studies, and Copper Mark standards
+ * Source: IPCC, EPA, and mining industry studies
  */
-
-export interface ESGFactors {
-  carbon: { virgin: number; recycled: number };
-  water: { virgin: number; recycled: number };
-  energy: { virgin: number; recycled: number };
-}
-
 const CARBON_EMISSION_FACTORS: Record<string, { virgin: number; recycled: number }> = {
   papel_carton: {
     virgin: 1.32, // kg CO2e per kg (pulp & paper production)
@@ -86,7 +76,6 @@ const CARBON_EMISSION_FACTORS: Record<string, { virgin: number; recycled: number
 
 /**
  * Water consumption factors (liters per kg of material)
- * FASE 7: Mining industry context with advanced ESG calculations
  * Source: Water Footprint Network, mining industry data
  */
 const WATER_CONSUMPTION_FACTORS: Record<string, { virgin: number; recycled: number }> = {

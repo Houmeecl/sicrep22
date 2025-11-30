@@ -1,23 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { Shield, CheckCircle, Leaf, LogIn, Search } from "lucide-react";
 import heroImage from "@assets/generated_images/Mining_trucks_with_wind_turbines_2fe45c1a.png";
-import heroVideo from "@assets/generated_videos/sicrep_sustainability_certification_promo.mp4";
 import { Link } from "wouter";
 
 export default function LandingHero() {
   
   return (
     <div className="relative min-h-[600px] flex items-center justify-center overflow-hidden">
-      <video 
-        className="absolute inset-0 w-full h-full object-cover"
-        autoPlay 
-        muted 
-        loop 
-        playsInline
-        poster={heroImage}
-      >
-        <source src={heroVideo} type="video/mp4" />
-      </video>
+      <div 
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${heroImage})` }}
+      />
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/80" />
       
       <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 text-center">

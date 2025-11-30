@@ -26,56 +26,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Always verify session with server on mount
-    const verifySession = async () => {
+    // Check for stored user on mount
+    const storedUser = localStorage.getItem('sicrep_user');
+    if (storedUser) {
       try {
-        const response = await fetch('/api/auth/me', {
-          credentials: 'include',
-        });
-        
-        if (response.ok) {
-          const userData = await response.json();
-          setUser(userData);
-          localStorage.setItem('sicrep_user', JSON.stringify(userData));
-        } else {
-          // Session invalid - clear everything
-          setUser(null);
-          localStorage.removeItem('sicrep_user');
-        }
+        setUser(JSON.parse(storedUser));
       } catch (error) {
-        // Network error or server down - clear session
-        setUser(null);
         localStorage.removeItem('sicrep_user');
-      } finally {
-        setIsLoading(false);
       }
-    };
-
-    verifySession();
+    }
+    setIsLoading(false);
   }, []);
 
   const login = async (username: string, password: string) => {
     try {
       const response = await apiRequest('POST', '/api/auth/login', { username, password });
 
-      if (!response.ok) {
-        throw new Error('Credenciales inválidas');
-      }
-
       const userData = await response.json();
-      
-      if (!userData || !userData.id) {
-        throw new Error('Error: datos de usuario inválidos');
-      }
-      
       setUser(userData);
       localStorage.setItem('sicrep_user', JSON.stringify(userData));
       
       // Invalidate all queries to refresh data with new user context
       queryClient.invalidateQueries();
     } catch (error) {
-      localStorage.removeItem('sicrep_user');
-      setUser(null);
       throw error;
     }
   };

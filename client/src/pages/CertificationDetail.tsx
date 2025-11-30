@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth";
-import DocumentValidationPanel from "@/components/DocumentValidationPanel";
 
 const WORKFLOW_PHASES = [
   { key: "solicitud_inicial", name: "Solicitud Inicial", sla: "1 día", responsible: "Sistema/Comercial" },
@@ -634,22 +633,6 @@ export default function CertificationDetail() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Document Validation Panel */}
-      {certification.currentPhase && (
-        <DocumentValidationPanel
-          certificationId={certification.id}
-          documents={documents.map((doc: any) => ({
-            id: doc.id,
-            documentType: doc.category || doc.documentType || 'other',
-            fileName: doc.fileName,
-            category: doc.category,
-          }))}
-          requiredDocumentTypes={[]}
-          currentPhase={certification.currentPhase}
-          userRole={user?.role}
-        />
-      )}
 
       {/* Documents */}
       <Card>

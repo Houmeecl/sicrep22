@@ -45,29 +45,13 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
-      // Optimized caching strategy
-      staleTime: 5 * 60 * 1000, // 5 minutes - data is fresh for 5 min
-      gcTime: 10 * 60 * 1000, // 10 minutes - keep unused data in cache
-      refetchOnWindowFocus: false, // Avoid unnecessary refetches
-      refetchOnReconnect: true, // Refetch when connection restored
       refetchInterval: false,
-      // Smart retry strategy
-      retry: (failureCount, error: any) => {
-        // Don't retry on 4xx errors (client errors)
-        if (error?.message?.match(/^(4\d\d):/)) return false;
-        // Retry up to 2 times for 5xx errors
-        return failureCount < 2;
-      },
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      refetchOnWindowFocus: false,
+      staleTime: Infinity,
+      retry: false,
     },
     mutations: {
-      // Retry mutations once on network errors
-      retry: (failureCount, error: any) => {
-        if (error?.message?.includes("NetworkError") || error?.message?.includes("Failed to fetch")) {
-          return failureCount < 1;
-        }
-        return false;
-      },
+      retry: false,
     },
   },
 });
