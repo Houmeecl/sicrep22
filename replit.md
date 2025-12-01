@@ -4,7 +4,17 @@
 
 SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibility) compliance certification in Chile, targeting the mining industry and its suppliers. The system facilitates end-to-end certification for packaging materials under Law 20.920, with specialized features for providers handling less than 300kg annually. It addresses the legal requirement for accurate weight/materiality data reporting to RETC, mitigating potential fines.
 
-**Latest Updates (November 2025):**
+**Latest Updates (December 2025):**
+- ✅ **NEW: Sistema de Notificaciones In-App** - Campana de notificaciones en el header
+  - NotificationBell component con badge de contador de no leídas
+  - Popover con lista de notificaciones, marcar como leídas, eliminar
+  - Polling automático cada 30 segundos para actualizaciones
+  - Tipos de notificación: solicitudes, cambios de estado, documentos pendientes, vencimientos
+  - Notificaciones automáticas al crear solicitudes, aprobar/rechazar, y cambiar fases
+  - API endpoints: GET /api/notifications, PATCH /api/notifications/:id/read, etc.
+  - Tabla `notifications` en base de datos con userId, type, title, message, link, isRead
+
+**Previous Updates (November 2025):**
 - ✅ **NEW: Auto-Evaluación REP** - Herramienta pública para empresas en `/auto-evaluacion`
   - Cuestionario interactivo de 8 preguntas sobre cumplimiento REP
   - Categorías: Información Legal, Cumplimiento REP, Documentación, Sostenibilidad
