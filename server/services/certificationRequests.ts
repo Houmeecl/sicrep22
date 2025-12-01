@@ -1,9 +1,11 @@
 import { db } from "../db";
 import { type IStorage } from "../storage";
-import { type InsertCertificationRequest, type CertificationRequest } from "@shared/schema";
+import { type InsertCertificationRequest, type CertificationRequest, users } from "@shared/schema";
 import { validateChileanRUT, generateUsername } from "../utils/rut";
 import { generateSecurePassword } from "../utils/password";
 import { emailService } from "./emailService";
+import { notificationService } from "./notificationService";
+import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
 export interface ApprovalResult {
@@ -38,6 +40,21 @@ export class CertificationRequestService {
         requestId: request.id,
       }));
       await this.storage.createMultipleRequestDocuments(docsToCreate);
+    }
+
+    // Notify admin users about new certification request
+    try {
+      const adminUsers = await db.select().from(users).where(eq(users.role, "admin"));
+      const adminIds = adminUsers.map(u => u.id);
+      if (adminIds.length > 0) {
+        await notificationService.notifyNewCertificationRequest(
+          adminIds,
+          requestData.companyName,
+          request.id
+        );
+      }
+    } catch (notifError) {
+      console.error("Failed to send notifications for new request:", notifError);
     }
 
     return request;
@@ -155,6 +172,17 @@ export class CertificationRequestService {
         result.tempPassword,
         request.companyName
       );
+
+      // 11. Send in-app notification to the new user
+      try {
+        await notificationService.notifyCertificationApproved(
+          result.userId,
+          request.companyName,
+          result.certificationId
+        );
+      } catch (notifError) {
+        console.error("Failed to send approval notification:", notifError);
+      }
 
       return {
         success: true,
