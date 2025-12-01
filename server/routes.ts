@@ -38,6 +38,7 @@ import { generateSicrepSeal, type SealSize } from "./sicrep-seal-generator";
 import { generatePackagingCertificate } from "./packaging-certificate-generator";
 import { generateGreenBondCertificate } from "./green-bond-certificate-generator";
 import { blockchainService } from "./services/blockchainService";
+import { notificationService } from "./services/notificationService";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -666,6 +667,20 @@ export function registerRoutes(app: Express): Server {
         relatedId: id,
         status: "success",
       });
+
+      // Send notification to certification creator about phase change
+      try {
+        if (cert.createdBy) {
+          await notificationService.notifyCertificationStatusChange(
+            cert.createdBy,
+            cert.code,
+            nextPhase,
+            id
+          );
+        }
+      } catch (notifError) {
+        console.error("Failed to send phase change notification:", notifError);
+      }
       
       res.json(updatedCert);
     } catch (error: any) {
