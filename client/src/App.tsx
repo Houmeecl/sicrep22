@@ -30,6 +30,9 @@ import ShipmentsList from "@/pages/ShipmentsList";
 import ValidateQR from "@/pages/ValidateQR";
 import ValidateNFC from "@/pages/ValidateNFC";
 import LoginSettings from "@/pages/LoginSettings";
+import NFCScanner from "@/pages/NFCScanner";
+import GenerateSeal from "@/pages/GenerateSeal";
+import NFCTraceability from "@/pages/NFCTraceability";
 import Reports from "@/pages/Reports";
 import Manual from "@/pages/Manual";
 import Procedimientos from "@/pages/Procedimientos";
@@ -224,6 +227,16 @@ function Router() {
       
       <Route path="/validate/:qrCode" component={ValidateQR} />
       <Route path="/validate-nfc" component={ValidateNFC} />
+
+      {/* PWA Routes */}
+      <Route path="/nfc-scanner" component={NFCScanner} />
+      <Route path="/generate-seal">
+        <ProtectedRoute>
+          <GenerateSeal />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/nfc-traceability" component={NFCTraceability} />
+
       <Route component={NotFound} />
     </Switch>
   );
@@ -231,7 +244,7 @@ function Router() {
 
 export default function App() {
   const [location] = useLocation();
-  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location.startsWith("/validate/") || location === "/validate-nfc";
+  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location.startsWith("/validate/") || location === "/validate-nfc" || location === "/nfc-scanner" || location === "/nfc-traceability";
   
   const style = {
     "--sidebar-width": "16rem",

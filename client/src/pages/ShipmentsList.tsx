@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Package, Search, Download, Eye, QrCode } from "lucide-react";
+import { Package, Search, Download, Eye, QrCode, CheckCircle, MapPin } from "lucide-react";
 import { Link } from "wouter";
 import {
   Table,
@@ -14,13 +14,60 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 import { generateCertificatePDF } from "@/lib/pdf-generator";
 
 export default function ShipmentsList() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [showDeliverDialog, setShowDeliverDialog] = useState(false);
+  const [selectedShipment, setSelectedShipment] = useState<any>(null);
+  const [deliveryNotes, setDeliveryNotes] = useState("");
+  const [receivedBy, setReceivedBy] = useState("");
+  const { toast } = useToast();
 
   const { data: shipments, isLoading } = useQuery({
     queryKey: ["/api/shipments"],
+  });
+
+  const deliverShipment = useMutation({
+    mutationFn: async ({ id, receivedBy, notes }: any) => {
+      const response = await fetch(`/api/shipments/${id}/deliver`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receivedBy, notes }),
+      });
+      if (!response.ok) throw new Error("Error al marcar como entregado");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Despacho entregado",
+        description: "El despacho ha sido marcado como entregado. Certificado disponible para descarga.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/shipments"] });
+      setShowDeliverDialog(false);
+      setSelectedShipment(null);
+      setDeliveryNotes("");
+      setReceivedBy("");
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    },
   });
 
   const filteredShipments = (shipments as any[])?.filter((shipment: any) =>
@@ -48,6 +95,49 @@ export default function ShipmentsList() {
       );
     } catch (error) {
       console.error("Error generating PDF:", error);
+    }
+  };
+
+  const handleDownloadCertificate = async (shipmentId: string, shipmentCode: string) => {
+    try {
+      const response = await fetch(`/api/shipments/${shipmentId}/certificate`);
+      if (!response.ok) throw new Error("Error al descargar certificado");
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Certificado-Embalaje-${shipmentCode}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "Certificado descargado",
+        description: "El certificado ambiental ha sido descargado exitosamente",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    }
+  };
+
+  const handleMarkAsDelivered = (shipment: any) => {
+    setSelectedShipment(shipment);
+    setShowDeliverDialog(true);
+  };
+
+  const handleConfirmDeliver = () => {
+    if (selectedShipment) {
+      deliverShipment.mutate({
+        id: selectedShipment.id,
+        receivedBy,
+        notes: deliveryNotes,
+      });
     }
   };
 
@@ -160,19 +250,30 @@ export default function ShipmentsList() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            title="Ver Certificado"
+                            title="Ver Trazabilidad"
                             data-testid={`button-view-${shipment.id}`}
                           >
-                            <Eye className="h-4 w-4" />
+                            <MapPin className="h-4 w-4" />
                           </Button>
                         </Link>
-                        {shipment.status === "certified" && (
+                        {(shipment.status === "certified" || shipment.status === "in_transit") && (
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleDownloadPDF(shipment)}
-                            title="Descargar PDF"
-                            data-testid={`button-pdf-${shipment.id}`}
+                            onClick={() => handleMarkAsDelivered(shipment)}
+                            title="Marcar como Entregado"
+                            data-testid={`button-deliver-${shipment.id}`}
+                          >
+                            <CheckCircle className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {shipment.status === "delivered" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDownloadCertificate(shipment.id, shipment.code)}
+                            title="Descargar Certificado Ambiental"
+                            data-testid={`button-certificate-${shipment.id}`}
                           >
                             <Download className="h-4 w-4" />
                           </Button>
@@ -186,6 +287,55 @@ export default function ShipmentsList() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={showDeliverDialog} onOpenChange={setShowDeliverDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Marcar Despacho como Entregado</DialogTitle>
+            <DialogDescription>
+              Confirme la recepción del despacho {selectedShipment?.code}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="received-by">Recibido por</Label>
+              <Input
+                id="received-by"
+                value={receivedBy}
+                onChange={(e) => setReceivedBy(e.target.value)}
+                placeholder="Nombre de quien recibe"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="delivery-notes">Notas de entrega (opcional)</Label>
+              <Textarea
+                id="delivery-notes"
+                value={deliveryNotes}
+                onChange={(e) => setDeliveryNotes(e.target.value)}
+                placeholder="Observaciones sobre la entrega..."
+                rows={3}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowDeliverDialog(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleConfirmDeliver}
+              disabled={deliverShipment.isPending}
+            >
+              {deliverShipment.isPending ? "Procesando..." : "Confirmar Entrega"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

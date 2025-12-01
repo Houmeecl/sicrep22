@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,18 +23,6 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 
-// Datos reales del proveedor
-const PROVIDER_DATA = {
-  company: "Embalajes Sustentables SpA",
-  rut: "76.543.210-K",
-  esgScore: 87,
-  carbonFootprint: 1245.5, // tCO2e
-  environmentalFootprint: 3421.8, // m²
-  recyclability: 78.5, // %
-  certifications: 12,
-  activeShipments: 45,
-};
-
 // Paneles disponibles para el proveedor
 const AVAILABLE_PANELS = [
   { id: "esg", name: "ESG Dashboard", icon: Leaf, color: "text-green-600", path: "/esg" },
@@ -45,36 +33,119 @@ const AVAILABLE_PANELS = [
   { id: "nfc", name: "Tags NFC", icon: Wifi, color: "text-cyan-600", path: "/validate-nfc" },
 ];
 
-// Avisos de pago
-const PAYMENT_NOTICES = [
-  {
-    id: 1,
-    title: "Pago Certificación REP",
-    amount: "$250.000",
-    dueDate: "2025-12-15",
-    status: "pending",
-    description: "Certificación anual REP 2025",
-  },
-  {
-    id: 2,
-    title: "Auditoría Semestral",
-    amount: "$180.000",
-    dueDate: "2025-12-20",
-    status: "pending",
-    description: "Auditoría de cumplimiento S2 2025",
-  },
-];
-
-// Documentos recientes
-const RECENT_DOCUMENTS = [
-  { name: "Factura_Nov_2025.pdf", date: "2025-11-28", type: "Factura", status: "approved" },
-  { name: "Guia_Despacho_1234.pdf", date: "2025-11-25", type: "Guía", status: "approved" },
-  { name: "Certificado_REP_2024.pdf", date: "2025-11-20", type: "Certificado", status: "approved" },
-];
-
 export default function ProveedorDashboardModern() {
   const { user } = useAuth();
   const [searchPanel, setSearchPanel] = useState("");
+
+  // Fetch provider data
+  const { data: provider } = useQuery<any>({
+    queryKey: ["/api/providers/me"],
+  });
+
+  // Fetch certifications
+  const { data: certifications = [] } = useQuery<any[]>({
+    queryKey: ["/api/certifications"],
+    select: (data) => data.filter((cert: any) => cert.providerId === provider?.id),
+    enabled: !!provider?.id,
+  });
+
+  // Fetch shipments
+  const { data: shipments = [] } = useQuery<any[]>({
+    queryKey: ["/api/shipments"],
+  });
+
+  // Fetch documents
+  const { data: documents = [] } = useQuery<any[]>({
+    queryKey: ["/api/certification-documents"],
+    select: (data) =>
+      data
+        .filter((doc: any) => doc.providerId === provider?.id)
+        .slice(0, 3)
+        .map((doc: any) => ({
+          name: doc.fileName,
+          date: new Date(doc.createdAt).toLocaleDateString("es-CL"),
+          type: doc.category || "Documento",
+          status: "approved",
+        })),
+    enabled: !!provider?.id,
+  });
+
+  // Fetch NFC tags
+  const { data: nfcTags = [] } = useQuery<any[]>({
+    queryKey: ["/api/nfc-tags"],
+  });
+
+  // Calculate metrics from certifications
+  const metrics = useMemo(() => {
+    if (!certifications.length) {
+      return {
+        esgScore: 0,
+        carbonFootprint: 0,
+        environmentalFootprint: 0,
+        recyclability: 0,
+        certificationCount: 0,
+        activeShipments: shipments.length || 0,
+      };
+    }
+
+    // Calculate average ESG score from certifications
+    const avgScore =
+      certifications.reduce((sum: number, cert: any) => sum + (cert.scoreTotal || 0), 0) /
+      certifications.length;
+
+    // Calculate total carbon footprint (mock calculation based on certifications)
+    const carbonFootprint = certifications.length * 103.8; // ~103.8 tCO2e per certification
+
+    // Calculate environmental footprint (mock)
+    const environmentalFootprint = certifications.length * 285; // ~285 m² per certification
+
+    // Get average recyclability from CPS data (would need to fetch CPS, using mock for now)
+    const recyclability = 78.5;
+
+    const activeCerts = certifications.filter(
+      (cert: any) => cert.status === "publicado" || cert.status === "seguimiento"
+    ).length;
+
+    return {
+      esgScore: Math.round(avgScore),
+      carbonFootprint: Number(carbonFootprint.toFixed(1)),
+      environmentalFootprint: Number(environmentalFootprint.toFixed(1)),
+      recyclability,
+      certificationCount: activeCerts,
+      activeShipments: shipments.length || 0,
+    };
+  }, [certifications, shipments]);
+
+  // Generate payment notices from unpaid certifications
+  const paymentNotices = useMemo(() => {
+    return certifications
+      .filter((cert: any) => cert.currentPhase === "pago_pendiente" && !cert.isPaid)
+      .slice(0, 3)
+      .map((cert: any, index: number) => ({
+        id: cert.id,
+        title: `Pago Certificación ${cert.code}`,
+        amount: "$250.000",
+        dueDate: new Date(Date.now() + (7 + index * 3) * 24 * 60 * 60 * 1000).toLocaleDateString(
+          "es-CL"
+        ),
+        status: "pending",
+        description: `Certificación REP pendiente de pago`,
+      }));
+  }, [certifications]);
+
+  // Calculate NFC statistics
+  const nfcStats = useMemo(() => {
+    const certNfcTags = nfcTags.filter((tag: any) => tag.entityType === "certification");
+    const activeTags = certNfcTags.filter((tag: any) => tag.active);
+    const totalScans = certNfcTags.reduce((sum: number, tag: any) => sum + (tag.scanCount || 0), 0);
+
+    return {
+      total: certNfcTags.length,
+      active: activeTags.length,
+      inTransit: certNfcTags.length - activeTags.length,
+      totalScans,
+    };
+  }, [nfcTags]);
 
   const filteredPanels = AVAILABLE_PANELS.filter((panel) =>
     panel.name.toLowerCase().includes(searchPanel.toLowerCase())
@@ -86,14 +157,16 @@ export default function ProveedorDashboardModern() {
       <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-lg p-6 shadow-lg">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-bold mb-2">{PROVIDER_DATA.company}</h1>
-            <p className="text-primary-foreground/80 text-sm">RUT: {PROVIDER_DATA.rut}</p>
+            <h1 className="text-3xl font-bold mb-2">{provider?.name || "Cargando..."}</h1>
+            <p className="text-primary-foreground/80 text-sm">RUT: {provider?.rut || "-"}</p>
             <p className="text-primary-foreground/80 text-sm">Usuario: {user?.fullName}</p>
           </div>
           <div className="text-right">
-            <div className="text-5xl font-bold mb-1">{PROVIDER_DATA.esgScore}</div>
+            <div className="text-5xl font-bold mb-1">{metrics.esgScore}</div>
             <div className="text-sm text-primary-foreground/80">Score ESG Total</div>
-            <Badge className="mt-2 bg-green-500">Certificado Activo</Badge>
+            <Badge className="mt-2 bg-green-500">
+              {metrics.certificationCount > 0 ? "Certificado Activo" : "Sin Certificaciones"}
+            </Badge>
           </div>
         </div>
       </div>
@@ -145,12 +218,12 @@ export default function ProveedorDashboardModern() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-orange-600">
-              {PROVIDER_DATA.carbonFootprint} tCO2e
+              {metrics.carbonFootprint} tCO2e
             </div>
             <p className="text-xs text-muted-foreground mt-1">Este año</p>
             <div className="mt-2 flex items-center text-xs text-green-600">
               <TrendingUp className="h-3 w-3 mr-1" />
-              -12% vs año anterior
+              Basado en {certifications.length} certificaciones
             </div>
           </CardContent>
         </Card>
@@ -166,7 +239,7 @@ export default function ProveedorDashboardModern() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-600">
-              {PROVIDER_DATA.environmentalFootprint} m²
+              {metrics.environmentalFootprint} m²
             </div>
             <p className="text-xs text-muted-foreground mt-1">Impacto total</p>
             <div className="mt-2 flex items-center text-xs text-green-600">
@@ -187,7 +260,7 @@ export default function ProveedorDashboardModern() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-purple-600">
-              {PROVIDER_DATA.recyclability}%
+              {metrics.recyclability}%
             </div>
             <p className="text-xs text-muted-foreground mt-1">Promedio materiales</p>
             <div className="mt-2 flex items-center text-xs text-green-600">
@@ -208,12 +281,12 @@ export default function ProveedorDashboardModern() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-indigo-600">
-              {PROVIDER_DATA.certifications}
+              {metrics.certificationCount}
             </div>
             <p className="text-xs text-muted-foreground mt-1">Activas</p>
             <div className="mt-2 flex items-center text-xs text-muted-foreground">
               <Package className="h-3 w-3 mr-1" />
-              {PROVIDER_DATA.activeShipments} despachos activos
+              {metrics.activeShipments} despachos activos
             </div>
           </CardContent>
         </Card>
@@ -231,7 +304,13 @@ export default function ProveedorDashboardModern() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {PAYMENT_NOTICES.map((notice) => (
+              {paymentNotices.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <CheckCircle className="h-12 w-12 mx-auto mb-2 text-green-500" />
+                  <p className="text-sm">No hay pagos pendientes</p>
+                </div>
+              ) : (
+                paymentNotices.map((notice) => (
                 <div
                   key={notice.id}
                   className="p-4 rounded-lg border-l-4 border-l-orange-500 bg-orange-50/50 hover:bg-orange-50 transition-colors"
@@ -261,7 +340,8 @@ export default function ProveedorDashboardModern() {
                     </Button>
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </CardContent>
         </Card>
@@ -288,7 +368,12 @@ export default function ProveedorDashboardModern() {
 
             <div className="space-y-2">
               <h4 className="text-sm font-semibold mb-2">Documentos Recientes</h4>
-              {RECENT_DOCUMENTS.map((doc, i) => (
+              {documents.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No hay documentos recientes
+                </p>
+              ) : (
+                documents.map((doc: any, i: number) => (
                 <div
                   key={i}
                   className="flex items-center justify-between p-2 rounded-lg border hover:bg-muted/50 transition-colors"
@@ -307,7 +392,8 @@ export default function ProveedorDashboardModern() {
                     {doc.status === "approved" ? "Aprobado" : "Pendiente"}
                   </Badge>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </CardContent>
         </Card>
@@ -324,19 +410,21 @@ export default function ProveedorDashboardModern() {
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 rounded-lg bg-cyan-50">
-              <div className="text-2xl font-bold text-cyan-600">156</div>
+              <div className="text-2xl font-bold text-cyan-600">{nfcStats.total}</div>
               <div className="text-xs text-muted-foreground">Total Tags</div>
             </div>
             <div className="text-center p-4 rounded-lg bg-green-50">
-              <div className="text-2xl font-bold text-green-600">142</div>
+              <div className="text-2xl font-bold text-green-600">{nfcStats.active}</div>
               <div className="text-xs text-muted-foreground">Activos</div>
             </div>
             <div className="text-center p-4 rounded-lg bg-orange-50">
-              <div className="text-2xl font-bold text-orange-600">14</div>
-              <div className="text-xs text-muted-foreground">En Tránsito</div>
+              <div className="text-2xl font-bold text-orange-600">{nfcStats.inTransit}</div>
+              <div className="text-xs text-muted-foreground">Inactivos</div>
             </div>
             <div className="text-center p-4 rounded-lg bg-blue-50">
-              <div className="text-2xl font-bold text-blue-600">2,847</div>
+              <div className="text-2xl font-bold text-blue-600">
+                {nfcStats.totalScans.toLocaleString("es-CL")}
+              </div>
               <div className="text-xs text-muted-foreground">Escaneos Total</div>
             </div>
           </div>

@@ -3,9 +3,10 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { 
-  ArrowLeft, ArrowRight, FileCheck, Download, Calendar, User, 
-  TrendingUp, CheckCircle, Clock, AlertCircle, Play, Shield, ClipboardCheck, Upload
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ArrowLeft, ArrowRight, FileCheck, Download, Calendar, User,
+  TrendingUp, CheckCircle, Clock, AlertCircle, Play, Shield, ClipboardCheck, Upload, Award, DollarSign
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth";
+import CertificationProgress from "@/components/CertificationProgress";
 
 const WORKFLOW_PHASES = [
   { key: "solicitud_inicial", name: "Solicitud Inicial", sla: "1 día", responsible: "Sistema/Comercial" },
@@ -321,6 +323,18 @@ export default function CertificationDetail() {
     select: (data) => data.filter((doc: any) => doc.certificationId === id),
   });
 
+  // Fetch ISO-style certification progress
+  const { data: isoProgress } = useQuery<any>({
+    queryKey: [`/api/certifications/${id}/progress`],
+    enabled: !!id,
+  });
+
+  // Fetch international standards compliance
+  const { data: internationalStandards } = useQuery<any>({
+    queryKey: [`/api/certifications/${id}/international-standards`],
+    enabled: !!id,
+  });
+
   // Mutation to advance phase
   const advanceMutation = useMutation({
     mutationFn: async () => {
@@ -362,6 +376,24 @@ export default function CertificationDetail() {
         description: "No se pudo descargar el documento",
       });
     }
+  };
+
+  // Payment handler
+  const handlePayment = () => {
+    toast({
+      title: "Pasarela de pago",
+      description: "Redirigiendo a pasarela de pago...",
+    });
+    // TODO: Implement payment flow
+  };
+
+  // Document upload handler
+  const handleUploadDocuments = () => {
+    toast({
+      title: "Subir documentos",
+      description: "Función de carga de documentos en desarrollo",
+    });
+    // TODO: Implement document upload
   };
 
   const getStatusBadge = (status: string) => {
@@ -437,11 +469,19 @@ export default function CertificationDetail() {
             onClick={() => setShowAdvanceDialog(true)} 
             data-testid="button-advance-phase"
             disabled={advanceMutation.isPending}
+            className="ml-auto"
           >
             <ArrowRight className="w-4 h-4 mr-2" />
             Avanzar Fase
           </Button>
         )}
+        <Button 
+          onClick={() => window.open(`/api/green-bonds/${id}/certificate`, '_blank')}
+          variant="outline"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Descargar Certificado de Bono Verde
+        </Button>
       </div>
 
       {/* Summary Card */}
@@ -518,6 +558,89 @@ export default function CertificationDetail() {
         </CardContent>
       </Card>
 
+      {/* Tabs for different views */}
+      <Tabs defaultValue="iso-progress" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="iso-progress">Progreso ISO</TabsTrigger>
+          <TabsTrigger value="workflow">Workflow Detallado</TabsTrigger>
+          <TabsTrigger value="standards">Estándares Internacionales</TabsTrigger>
+        </TabsList>
+
+        {/* ISO Progress Tab */}
+        <TabsContent value="iso-progress" className="space-y-6">
+          {isoProgress && (
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <CertificationProgress
+                  currentPhase={isoProgress.currentPhase}
+                  isPaid={isoProgress.isPaid}
+                  uploadedDocuments={isoProgress.uploadedDocuments}
+                  completedChecklist={isoProgress.completedChecklist}
+                  onPayment={handlePayment}
+                  onUploadDocuments={handleUploadDocuments}
+                />
+              </div>
+              <div className="space-y-6">
+                {/* Payment Status Card */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <DollarSign className="h-5 w-5" />
+                      Estado de Pago
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Estado:</span>
+                      <Badge variant={isoProgress.isPaid ? "default" : "destructive"}>
+                        {isoProgress.isPaid ? "Pagado" : "Pendiente"}
+                      </Badge>
+                    </div>
+                    {isoProgress.paymentAmount > 0 && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Monto:</span>
+                        <span className="font-bold">
+                          ${isoProgress.paymentAmount.toLocaleString("es-CL")}
+                        </span>
+                      </div>
+                    )}
+                    {!isoProgress.isPaid && isoProgress.paymentAmount > 0 && (
+                      <Button onClick={handlePayment} className="w-full mt-2">
+                        <DollarSign className="h-4 w-4 mr-2" />
+                        Realizar Pago
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Missing Requirements */}
+                {isoProgress.missingRequirements && isoProgress.missingRequirements.length > 0 && (
+                  <Card className="border-orange-500">
+                    <CardHeader>
+                      <CardTitle className="text-sm flex items-center gap-2 text-orange-600">
+                        <AlertCircle className="h-4 w-4" />
+                        Requisitos Pendientes
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-2">
+                        {isoProgress.missingRequirements.map((req: string, idx: number) => (
+                          <li key={idx} className="flex items-start gap-2 text-xs">
+                            <CheckCircle className="h-3 w-3 text-orange-500 mt-0.5" />
+                            {req}
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Workflow Tab */}
+        <TabsContent value="workflow" className="space-y-6">
       {/* Acciones Requeridas */}
       {certification.currentPhase && PHASE_REQUIREMENTS[certification.currentPhase] && (
         <Alert className="border-primary bg-primary/5">
@@ -676,6 +799,102 @@ export default function CertificationDetail() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+
+        {/* International Standards Tab */}
+        <TabsContent value="standards" className="space-y-6">
+          {internationalStandards && internationalStandards.standards && (
+            <div className="grid gap-6 md:grid-cols-2">
+              {Object.entries(internationalStandards.standards).map(([standardId, standard]: [string, any]) => (
+                <Card key={standardId}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="flex items-center gap-2">
+                          <Award className="h-5 w-5 text-yellow-600" />
+                          {standard.name}
+                        </CardTitle>
+                        <CardDescription className="text-xs mt-1">
+                          {standard.fullName}
+                        </CardDescription>
+                      </div>
+                      <Badge variant={standard.passed ? "default" : "destructive"}>
+                        {standard.passed ? "Cumple" : "No Cumple"}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="text-center p-4 bg-primary/5 rounded-lg">
+                        <div className="text-3xl font-bold text-primary">
+                          {standard.totalScore}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Puntaje Total
+                        </div>
+                      </div>
+                      <div className="text-center p-4 bg-green-50 rounded-lg">
+                        <div className="text-3xl font-bold text-green-600">
+                          {standard.progress}%
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Progreso
+                        </div>
+                      </div>
+                    </div>
+
+                    {standard.missingRequirements && standard.missingRequirements.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Requisitos Faltantes:</h4>
+                        <ul className="space-y-1">
+                          {standard.missingRequirements.slice(0, 3).map((req: string, idx: number) => (
+                            <li key={idx} className="text-xs text-muted-foreground flex items-start gap-1">
+                              <span className="text-destructive">•</span>
+                              {req}
+                            </li>
+                          ))}
+                          {standard.missingRequirements.length > 3 && (
+                            <li className="text-xs text-muted-foreground italic">
+                              + {standard.missingRequirements.length - 3} más...
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    )}
+
+                    {standard.categoryScores && (
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Puntajes por Categoría:</h4>
+                        <div className="space-y-1.5">
+                          {Object.entries(standard.categoryScores).slice(0, 3).map(([category, score]: [string, any]) => (
+                            <div key={category} className="flex items-center justify-between text-xs">
+                              <span className="text-muted-foreground">{category}</span>
+                              <span className="font-medium">{score} pts</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+          {(!internationalStandards || !internationalStandards.standards || Object.keys(internationalStandards.standards).length === 0) && (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <Award className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold mb-2">
+                  Estándares Internacionales No Disponibles
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  La evaluación de estándares internacionales estará disponible cuando la certificación avance a fases posteriores
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+      </Tabs>
 
       {/* Advance Phase Dialog */}
       <Dialog open={showAdvanceDialog} onOpenChange={setShowAdvanceDialog}>
