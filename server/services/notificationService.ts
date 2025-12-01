@@ -80,14 +80,14 @@ export class NotificationService {
     const phaseLabels: Record<string, string> = {
       solicitud_inicial: "Solicitud Inicial",
       revision_documental: "Revisión Documental",
-      evaluacion_tecnica: "Evaluación Técnica",
-      auditoria_campo: "Auditoría en Campo",
-      informe_evaluacion: "Informe de Evaluación",
-      dictamen_comite: "Dictamen de Comité",
+      evaluacion_preliminar: "Evaluación Preliminar",
+      visita_terreno: "Visita en Terreno",
+      analisis_cumplimiento: "Análisis de Cumplimiento",
+      dictamen_tecnico: "Dictamen Técnico",
+      aprobacion_comite: "Aprobación de Comité",
       emision_certificado: "Emisión de Certificado",
-      activacion_nfc: "Activación NFC",
-      capacitacion: "Capacitación",
-      publicado: "Publicado",
+      publicacion: "Publicación",
+      seguimiento: "Seguimiento",
     };
     const phaseLabel = phaseLabels[newPhase] || newPhase;
 
