@@ -16,9 +16,12 @@ import {
   Shield,
   Hash,
   Download,
+  CloudOff,
+  RefreshCw,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import QRCode from "qrcode";
+import { offlineCache, type SyncStats } from "@/lib/offline-cache";
 
 interface NFCScanResult {
   tagId: string;
@@ -36,6 +39,9 @@ export default function NFCScanner() {
   const [nfcSupported, setNfcSupported] = useState<boolean | null>(null);
   const [scanResult, setScanResult] = useState<NFCScanResult | null>(null);
   const [scanHistory, setScanHistory] = useState<NFCScanResult[]>([]);
+  const [syncStats, setSyncStats] = useState<SyncStats | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   useEffect(() => {
     // Check if Web NFC API is supported
@@ -45,16 +51,89 @@ export default function NFCScanner() {
       setNfcSupported(false);
     }
 
-    // Load scan history from localStorage
-    const savedHistory = localStorage.getItem("nfc_scan_history");
-    if (savedHistory) {
-      try {
-        setScanHistory(JSON.parse(savedHistory));
-      } catch (e) {
-        console.error("Error loading scan history:", e);
-      }
-    }
+    // Initialize offline cache and load stats
+    offlineCache.init().then(async () => {
+      const stats = await offlineCache.getSyncStats();
+      setSyncStats(stats);
+
+      // Load recent scans from cache
+      const cachedScans = await offlineCache.getAllScans();
+      const recentScans = cachedScans.slice(0, 10).map(scan => ({
+        tagId: scan.tagId,
+        serialNumber: scan.serialNumber,
+        data: scan.data,
+        timestamp: new Date(scan.timestamp),
+        certification: scan.data?.certification,
+        provider: scan.data?.provider,
+        material: scan.data?.material,
+      }));
+      setScanHistory(recentScans);
+    }).catch(console.error);
+
+    // Monitor online/offline status
+    const handleOnline = () => {
+      setIsOnline(true);
+      // Auto-sync when coming online
+      syncPendingScans();
+    };
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
+
+  const syncPendingScans = async () => {
+    if (!navigator.onLine) {
+      toast({
+        title: "Sin conexión",
+        description: "Conéctate a internet para sincronizar",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSyncing(true);
+
+    try {
+      const result = await offlineCache.syncPendingScans();
+
+      // Update stats
+      const stats = await offlineCache.getSyncStats();
+      setSyncStats(stats);
+
+      if (result.synced > 0) {
+        toast({
+          title: "✅ Sincronización completada",
+          description: `${result.synced} escaneos sincronizados${result.failed > 0 ? `, ${result.failed} fallidos` : ''}`,
+        });
+      } else if (result.failed > 0) {
+        toast({
+          title: "⚠️ Sincronización parcial",
+          description: `${result.failed} escaneos no pudieron sincronizarse`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Todo sincronizado",
+          description: "No hay escaneos pendientes",
+        });
+      }
+    } catch (error) {
+      console.error('Error syncing scans:', error);
+      toast({
+        title: "Error de sincronización",
+        description: "No se pudieron sincronizar los escaneos",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   const startNFCScan = async () => {
     if (!nfcSupported) {
@@ -126,29 +205,48 @@ export default function NFCScanner() {
 
         setScanResult(result);
 
-        // Save to history
-        const newHistory = [result, ...scanHistory].slice(0, 10);
-        setScanHistory(newHistory);
-        localStorage.setItem("nfc_scan_history", JSON.stringify(newHistory));
+        // Save to offline cache
+        try {
+          await offlineCache.saveScan({
+            tagId: result.tagId,
+            serialNumber: result.serialNumber,
+            certificationCode: tagId,
+            data: {
+              ...tagData,
+              certification: certificationData?.certification,
+              provider: certificationData?.provider,
+              material: certificationData?.material,
+            },
+            timestamp: Date.now(),
+            location: "Móvil",
+            action: "Escaneo PWA",
+          });
 
-        // Log scan event to backend
-        if (tagId) {
-          try {
-            await fetch("/api/nfc-events", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                certificationId: certificationData?.certification?.id,
-                nfcTag: tagId,
-                action: "Escaneo PWA",
-                location: "Móvil",
-                userName: "Usuario Público",
-                metadata: JSON.stringify({ serialNumber, userAgent: navigator.userAgent }),
-              }),
+          // Update history UI
+          const newHistory = [result, ...scanHistory].slice(0, 10);
+          setScanHistory(newHistory);
+
+          // Update sync stats
+          const stats = await offlineCache.getSyncStats();
+          setSyncStats(stats);
+
+          // Try to sync if online
+          if (navigator.onLine) {
+            await syncPendingScans();
+          } else {
+            toast({
+              title: "Guardado offline",
+              description: "El escaneo se sincronizará cuando haya conexión",
+              variant: "default",
             });
-          } catch (error) {
-            console.error("Error logging scan event:", error);
           }
+        } catch (error) {
+          console.error("Error saving scan to offline cache:", error);
+          toast({
+            title: "Error al guardar",
+            description: "No se pudo guardar el escaneo en caché offline",
+            variant: "destructive",
+          });
         }
 
         toast({
@@ -234,6 +332,54 @@ export default function NFCScanner() {
           Escanea tags NFC de certificados SICREP
         </p>
       </div>
+
+      {/* Offline Sync Status */}
+      {syncStats && (
+        <Card className={isOnline ? "border-green-200 bg-green-50/30" : "border-orange-200 bg-orange-50/30"}>
+          <CardContent className="pt-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {isOnline ? (
+                  <Wifi className="h-5 w-5 text-green-600" />
+                ) : (
+                  <CloudOff className="h-5 w-5 text-orange-600" />
+                )}
+                <div>
+                  <p className="text-sm font-semibold">
+                    {isOnline ? "En línea" : "Modo offline"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {syncStats.totalPending > 0
+                      ? `${syncStats.totalPending} escaneo${syncStats.totalPending > 1 ? 's' : ''} pendiente${syncStats.totalPending > 1 ? 's' : ''}`
+                      : "Todo sincronizado"}
+                  </p>
+                </div>
+              </div>
+
+              {syncStats.totalPending > 0 && (
+                <Button
+                  onClick={syncPendingScans}
+                  disabled={!isOnline || isSyncing}
+                  variant="outline"
+                  size="sm"
+                >
+                  {isSyncing ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Sincronizando...
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Sincronizar
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* NFC Support Check */}
       {nfcSupported === false && (

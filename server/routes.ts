@@ -39,10 +39,25 @@ import { generatePackagingCertificate } from "./packaging-certificate-generator"
 import { generateGreenBondCertificate } from "./green-bond-certificate-generator";
 import { blockchainService } from "./services/blockchainService";
 import { notificationService } from "./services/notificationService";
+import { firmaGobService } from "./services/firmaGobService";
+import { savePDF } from "./utils/pdfStorage";
+// import { registerBlockchainRoutes } from "./blockchain-routes";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
   return `${prefix}-CL-${year}-${String(sequence).padStart(6, '0')}`;
+}
+
+async function createDigitalSignature(payload: any, signerRut?: string | null) {
+  try {
+    const normalizedPayload = typeof payload === "string" ? payload : JSON.stringify(payload);
+    const rut = signerRut || process.env.DEFAULT_SIGNER_RUT || "76123456-0";
+    const signature = await firmaGobService.signDocument(normalizedPayload, rut);
+    return signature;
+  } catch (error) {
+    console.error("Error generating digital signature:", error);
+    return null;
+  }
 }
 
 // Authentication middleware
@@ -54,12 +69,17 @@ function requireAuth(req: Request, res: Response, next: any) {
 }
 
 // Role-based authorization middleware
+function isAdminRole(role?: string) {
+  return role === "admin" || role === "super_admin";
+}
+
 function requireRole(...allowedRoles: string[]) {
   return (req: Request, res: Response, next: any) => {
     if (!req.session.user) {
       return res.status(401).json({ message: "No autenticado" });
     }
-    if (!allowedRoles.includes(req.session.user.role)) {
+    const userRole = req.session.user.role;
+    if (userRole !== "super_admin" && !allowedRoles.includes(userRole)) {
       return res.status(403).json({ message: "No autorizado para esta acción" });
     }
     next();
@@ -140,6 +160,11 @@ export function registerRoutes(app: Express): Server {
     res.json(req.session.user);
   });
 
+  // Alias para componentes que consumen /api/user
+  app.get("/api/user", requireAuth, (req: Request, res: Response) => {
+    res.json(req.session.user);
+  });
+
   // Users routes
   app.get("/api/users", requireRole('admin'), async (_req: Request, res: Response) => {
     try {
@@ -153,10 +178,17 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/users", requireRole('admin'), async (req: Request, res: Response) => {
     try {
-      const validatedData = insertUserSchema.parse(req.body);
+      const payload = { ...req.body };
+
+      // Sanitizar paneles personalizados para evitar errores de validación
+      if (!Array.isArray(payload.customPanels) || payload.customPanels.length === 0) {
+        delete payload.customPanels;
+      }
+
+      const validatedData = insertUserSchema.parse(payload);
 
       // Prevent non-admins from creating admin users (additional server-side check)
-      if (validatedData.role === 'admin' && req.session.user?.role !== 'admin') {
+      if (validatedData.role === 'admin' && !isAdminRole(req.session.user?.role)) {
         return res.status(403).json({
           message: "Solo administradores pueden crear otros administradores"
         });
@@ -199,7 +231,7 @@ export function registerRoutes(app: Express): Server {
 
       // Prevent changing role to/from admin by non-admins (additional check)
       if (updateData.role && updateData.role !== currentUser.role) {
-        if ((updateData.role === 'admin' || currentUser.role === 'admin') && req.session.user?.role !== 'admin') {
+        if ((updateData.role === 'admin' || currentUser.role === 'admin') && !isAdminRole(req.session.user?.role)) {
           return res.status(403).json({
             message: "Solo administradores pueden cambiar roles de administrador"
           });
@@ -258,6 +290,69 @@ export function registerRoutes(app: Express): Server {
       res.json(userWithoutPassword);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/users/:id", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+
+      // Get the user being deleted
+      const userToDelete = await storage.getUser(id);
+      if (!userToDelete) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Prevent deleting yourself
+      if (req.session.user?.id === id) {
+        return res.status(400).json({
+          message: "No puedes eliminar tu propio usuario",
+          code: "SELF_DELETE_PREVENTED"
+        });
+      }
+
+      // Prevent deleting the last active admin
+      if (userToDelete.role === 'admin' && userToDelete.active) {
+        const allUsers = await storage.getAllUsers();
+        const activeAdmins = allUsers.filter((u: any) =>
+          u.role === 'admin' && u.active && u.id !== id
+        );
+
+        if (activeAdmins.length === 0) {
+          return res.status(400).json({
+            message: "No se puede eliminar el último administrador activo",
+            code: "LAST_ADMIN_PROTECTION"
+          });
+        }
+      }
+
+      // Delete the user
+      const deleted = await storage.deleteUser(id);
+      if (!deleted) {
+        return res.status(500).json({ message: "Error al eliminar el usuario" });
+      }
+
+      // Log user deletion
+      await storage.createActivity({
+        type: "user_management",
+        title: `Usuario ${userToDelete.username} eliminado`,
+        description: `Rol: ${userToDelete.role}`,
+        userId: req.session.user?.id,
+        relatedId: id,
+        status: "warning",
+      });
+
+      res.json({
+        message: "Usuario eliminado exitosamente",
+        deletedUser: {
+          id: userToDelete.id,
+          username: userToDelete.username,
+          role: userToDelete.role
+        }
+      });
+    } catch (error: any) {
+      console.error('Error deleting user:', error);
+      res.status(500).json({ message: error.message });
     }
   });
 
@@ -721,6 +816,41 @@ export function registerRoutes(app: Express): Server {
         }
       }
       
+      const signaturePayload = {
+        certificateId: id,
+        code: cert.code,
+        providerId: cert.providerId,
+        providerRut: provider.rut,
+        cpsCode: cps.code,
+        blockchainHash: cert.blockchainHash,
+        scores: {
+          documentales: cert.scoreDocumentales || 0,
+          operativos: cert.scoreOperativos || 0,
+          valorAgregado: cert.scoreValorAgregado || 0,
+          total: cert.scoreTotal || 0,
+        },
+      };
+
+      const digitalSignature = await createDigitalSignature(signaturePayload, req.session.user?.rut);
+
+      const sdgAlignment = [
+        {
+          goal: "ODS 12 - Producción y Consumo Responsables",
+          description: "Certificación REP con trazabilidad completa de materiales",
+          indicator: `${cps.recyclability}% de reciclabilidad certificada`,
+        },
+        {
+          goal: "ODS 13 - Acción por el Clima",
+          description: "Registro de impactos climáticos y hash en blockchain",
+          indicator: cert.blockchainHash ? `Hash ${cert.blockchainHash.slice(0, 18)}...` : "Pendiente",
+        },
+        {
+          goal: "ODS 9 - Industria, Innovación e Infraestructura",
+          description: "Uso de NFC/QR y firmas digitales en procesos REP",
+          indicator: cert.nfcTag || "NFC pendiente",
+        },
+      ];
+
       const pdfData = {
         code: cert.code,
         providerName: provider.name,
@@ -740,12 +870,23 @@ export function registerRoutes(app: Express): Server {
         expiresAt: cert.expiresAt || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
         evaluatorName,
         auditorName,
+        digitalSignature: digitalSignature ?? undefined,
+        sdgAlignment,
       };
-      
+
       const pdfBuffer = await generateOfficialREPCertificate(pdfData);
-      
+
+      const savedPdf = await savePDF(pdfBuffer, `Certificado-REP-${cert.code}.pdf`, {
+        subdirectory: "certifications",
+      });
+
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="Certificado-REP-${cert.code}.pdf"`);
+      res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
+      if (digitalSignature) {
+        res.setHeader("X-Digital-Signature", digitalSignature.signature);
+      }
+      res.setHeader("X-Document-Hash", digitalSignature?.documentHash || cert.blockchainHash || "");
       res.send(pdfBuffer);
     } catch (error: any) {
       console.error("Error generating PDF:", error);
@@ -773,10 +914,72 @@ export function registerRoutes(app: Express): Server {
         expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000 * 5), // 5 years
       };
 
-      const pdfBuffer = await generateGreenBondCertificate(bondData);
+      const esgImpact = [
+        {
+          metric: "CO₂ Mitigado",
+          value: "1,000",
+          unit: "tCO₂e",
+          description: "Créditos tokenizados con respaldo verificable en Polygon.",
+        },
+        {
+          metric: "Hectáreas Restauradas",
+          value: "250",
+          unit: "ha",
+          description: "Cobertura de bosque nativo monitoreada trimestralmente.",
+        },
+        {
+          metric: "Comunidades",
+          value: "12",
+          unit: "beneficiadas",
+          description: "Programas de empleo verde y vigilancia ambiental.",
+        },
+      ];
+
+      const sdgAlignment = [
+        {
+          goal: "ODS 13 - Acción por el Clima",
+          description: "Financiamiento climático con reducción certificada de emisiones.",
+          impact: "1,000 tCO₂e tokenizados",
+        },
+        {
+          goal: "ODS 15 - Vida de Ecosistemas Terrestres",
+          description: "Protección de biodiversidad mediante reforestación nativa.",
+          impact: "250 ha restauradas",
+        },
+        {
+          goal: "ODS 7 - Energía Asequible y No Contaminante",
+          description: "Uso de infraestructura blockchain energéticamente eficiente.",
+          impact: "Contrato inteligente en Polygon",
+        },
+      ];
+
+      const bondSignaturePayload = {
+        certificateId: id,
+        projectId: bondData.projectId,
+        carbonCredits: bondData.carbonCredits,
+        blockchainHash: bondData.blockchainHash,
+      };
+
+      const digitalSignature = await createDigitalSignature(bondSignaturePayload, req.session.user?.rut);
+
+      const pdfBuffer = await generateGreenBondCertificate({
+        ...bondData,
+        esgImpact,
+        sdgAlignment,
+        digitalSignature: digitalSignature ?? undefined,
+      });
+
+      const savedPdf = await savePDF(pdfBuffer, `Certificado-Bono-Verde-${id}.pdf`, {
+        subdirectory: "green-bonds",
+      });
 
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="Certificado-Bono-Verde-${id}.pdf"`);
+      res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
+      if (digitalSignature) {
+        res.setHeader("X-Digital-Signature", digitalSignature.signature);
+      }
+      res.setHeader("X-Document-Hash", digitalSignature?.documentHash || bondData.blockchainHash);
       res.send(pdfBuffer);
     } catch (error: any) {
       console.error("Error generating Green Bond certificate:", error);
@@ -876,6 +1079,9 @@ export function registerRoutes(app: Express): Server {
   // Register complete certification endpoints with international standards
   registerCertificationEndpoints(app, storage, requireAuth, requireRole);
 
+  // Registrar rutas de blockchain para trazabilidad
+  // registerBlockchainRoutes(app);
+
   // Workflow History routes
   app.get("/api/certifications/:id/history", requireAuth, async (req: Request, res: Response) => {
     try {
@@ -951,6 +1157,8 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ message: "Proveedor no encontrado" });
       }
 
+      const generatedDate = new Date();
+
       // Get all certifications for this provider
       const allCerts = await storage.getAllCertifications();
       const providerCerts = allCerts.filter(c => c.providerId === id && c.status === "publicado");
@@ -993,11 +1201,67 @@ export function registerRoutes(app: Express): Server {
         esgMetrics.copperMarkScore >= 60 ? "Conditional" :
         "Not Approved";
 
+      const reportHashPayload = {
+        providerId: id,
+        generatedAt: generatedDate.toISOString(),
+        metrics: {
+          carbonReductionPercent: esgMetrics.carbonReductionPercent,
+          waterSaved: esgMetrics.waterSaved,
+          energySaved: esgMetrics.energySaved,
+        },
+      };
+
+      const esgReportHash = generateBlockchainHashUtil(reportHashPayload);
+
+      try {
+        await blockchainService.registerHash(id, esgReportHash, JSON.stringify({ type: "esg-report", providerId: id }));
+      } catch (registerError) {
+        console.error("Failed to register ESG report hash:", registerError);
+      }
+
+      const sdgAlignment = [
+        {
+          goal: "ODS 13 - Acción por el Clima",
+          description: "Reducción verificable de emisiones por economía circular.",
+          indicator: `${esgMetrics.carbonReductionPercent.toFixed(1)}% menos CO₂`,
+        },
+        {
+          goal: "ODS 12 - Producción y Consumo Responsables",
+          description: "Manejo eficiente de residuos y trazabilidad REP.",
+          indicator: `${esgMetrics.recyclabilityScore.toFixed(1)} pts de reciclabilidad`,
+        },
+      ];
+
+      if (esgMetrics.waterSaved > 0) {
+        sdgAlignment.push({
+          goal: "ODS 6 - Agua Limpia y Saneamiento",
+          description: "Optimización del uso de agua en embalajes certificados.",
+          indicator: `${esgMetrics.waterSaved.toLocaleString()} L conservados`,
+        });
+      }
+
+      if (esgMetrics.energySaved > 0) {
+        sdgAlignment.push({
+          goal: "ODS 7 - Energía Asequible y No Contaminante",
+          description: "Eficiencia energética en procesos de embalaje.",
+          indicator: `${esgMetrics.energySaved.toFixed(2)} kWh ahorrados`,
+        });
+      }
+
+      const signaturePayload = {
+        providerId: id,
+        reportPeriod: `Enero - Diciembre ${generatedDate.getFullYear()}`,
+        blockchainHash: esgReportHash,
+        summary: reportHashPayload.metrics,
+      };
+
+      const digitalSignature = await createDigitalSignature(signaturePayload, req.session.user?.rut);
+
       const reportData = {
         providerName: provider.name,
         providerRut: provider.rut,
-        reportPeriod: `Enero - Diciembre ${new Date().getFullYear()}`,
-        generatedDate: new Date(),
+        reportPeriod: `Enero - Diciembre ${generatedDate.getFullYear()}`,
+        generatedDate,
         certifications: certificationsData,
         esgMetrics,
         copperMarkCompliance: {
@@ -1005,12 +1269,24 @@ export function registerRoutes(app: Express): Server {
           status: copperMarkStatus as "Approved" | "Conditional" | "Not Approved",
           validUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
         },
+        blockchainHash: esgReportHash,
+        sdgAlignment,
+        digitalSignature: digitalSignature ?? undefined,
       };
 
       const pdfBuffer = await generateESGReport(reportData);
 
+      const savedPdf = await savePDF(pdfBuffer, `Informe-ESG-${provider.name.replace(/\s/g, '-')}.pdf`, {
+        subdirectory: "esg-reports",
+      });
+
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="Informe-ESG-${provider.name.replace(/\s/g, '-')}.pdf"`);
+      res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
+      if (digitalSignature) {
+        res.setHeader("X-Digital-Signature", digitalSignature.signature);
+      }
+      res.setHeader("X-Document-Hash", digitalSignature?.documentHash || esgReportHash);
       res.send(pdfBuffer);
     } catch (error: any) {
       console.error("Error generating ESG report:", error);
@@ -1502,6 +1778,27 @@ export function registerRoutes(app: Express): Server {
       // In production, this would use actual data
       const carbonFootprint = (shipment.totalWeightGr / 1000) * 0.5; // 0.5 kg CO2e per kg as estimate
 
+      const rawRecyclability = typeof shipment.recyclabilityPercent === "string"
+        ? parseFloat(shipment.recyclabilityPercent)
+        : Number(shipment.recyclabilityPercent || 0);
+      const recyclabilityPercentValue = Number.isFinite(rawRecyclability) ? rawRecyclability : 0;
+
+      const shipmentSdgAlignment = [
+        `ODS 12 - Reciclabilidad certificada ${recyclabilityPercentValue.toFixed(1)}%`,
+        `ODS 13 - Huella estimada ${carbonFootprint.toFixed(2)} kg CO₂e`,
+        `ODS 9 - Trazabilidad digital NFC + Blockchain`,
+      ];
+
+      const shipmentSignaturePayload = {
+        shipmentId: id,
+        shipmentCode: shipment.code,
+        providerId: shipment.providerId,
+        blockchainHash: shipment.blockchainHash,
+        carbonFootprint,
+      };
+
+      const digitalSignature = await createDigitalSignature(shipmentSignaturePayload, req.session.user?.rut);
+
       const certificateData = {
         shipmentCode: shipment.code,
         providerName: provider.name,
@@ -1510,7 +1807,7 @@ export function registerRoutes(app: Express): Server {
         clientRut: shipment.clientRut || undefined,
         totalWeightGr: shipment.totalWeightGr,
         recyclableWeightGr: shipment.recyclableWeightGr,
-        recyclabilityPercent: Number(shipment.recyclabilityPercent),
+        recyclabilityPercent: recyclabilityPercentValue,
         recyclabilityLevel: shipment.recyclabilityLevel,
         components: components.map((c: any) => ({
           material: c.material,
@@ -1527,15 +1824,26 @@ export function registerRoutes(app: Express): Server {
         certifiedAt: new Date(shipment.certifiedAt!),
         deliveredAt: shipment.deliveredAt ? new Date(shipment.deliveredAt) : undefined,
         certifiedBy,
+        sdgAlignment: shipmentSdgAlignment,
+        digitalSignature: digitalSignature ?? undefined,
       };
 
       const pdfBuffer = await generatePackagingCertificate(certificateData);
+
+      const savedPdf = await savePDF(pdfBuffer, `Certificado-Embalaje-${shipment.code}.pdf`, {
+        subdirectory: "shipments",
+      });
 
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader(
         "Content-Disposition",
         `attachment; filename="Certificado-Embalaje-${shipment.code}.pdf"`
       );
+      res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
+      if (digitalSignature) {
+        res.setHeader("X-Digital-Signature", digitalSignature.signature);
+      }
+      res.setHeader("X-Document-Hash", digitalSignature?.documentHash || shipment.blockchainHash || "");
       res.send(pdfBuffer);
 
       // Log activity
@@ -2276,8 +2584,13 @@ export function registerRoutes(app: Express): Server {
 
       const pdfBuffer = await generateSicrepSeal(sealData, size);
 
+      const savedPdf = await savePDF(pdfBuffer, `Sello-SICREP-${cert.code}-${size}.pdf`, {
+        subdirectory: "sicrep-seals",
+      });
+
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="Sello-SICREP-${cert.code}-${size}.pdf"`);
+      res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
       res.send(pdfBuffer);
 
       // Log activity

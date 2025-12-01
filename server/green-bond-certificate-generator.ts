@@ -2,6 +2,7 @@ import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import type { DigitalSignature } from "./services/firmaGobService";
 
 export interface GreenBondCertificateData {
   certificateId: string;
@@ -14,6 +15,18 @@ export interface GreenBondCertificateData {
   blockchainHash: string;
   issuedAt: Date;
   expiresAt: Date;
+  esgImpact: Array<{
+    metric: string;
+    value: string;
+    unit: string;
+    description: string;
+  }>;
+  sdgAlignment: Array<{
+    goal: string;
+    description: string;
+    impact: string;
+  }>;
+  digitalSignature?: DigitalSignature | null;
 }
 
 /**
@@ -82,8 +95,31 @@ export async function generateGreenBondCertificate(data: GreenBondCertificateDat
   doc.setFontSize(18);
   doc.text(data.carbonCredits.toFixed(2), margin + 80, yPos);
 
+  // ESG Impact cards
+  yPos += 15;
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "bold");
+  doc.text("Impacto ESG Auditado", margin, yPos);
+  yPos += 5;
+
+  const cardWidth = (pageWidth - 2 * margin - 10) / 3;
+  const cardHeight = 28;
+  data.esgImpact.slice(0, 3).forEach((impact, index) => {
+    const cardX = margin + index * (cardWidth + 5);
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(0, 82, 33);
+    doc.rect(cardX, yPos, cardWidth, cardHeight, "FD");
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text(`${impact.metric}: ${impact.value} ${impact.unit}`, cardX + 3, yPos + 8);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text(impact.description, cardX + 3, yPos + 15, { maxWidth: cardWidth - 6 });
+  });
+
+  yPos += cardHeight + 15;
+
   // =============== Blockchain & Tokenization ===============
-  yPos += 20;
   doc.setFillColor(230, 245, 233); // Light green background for this section
   doc.rect(margin, yPos - 5, pageWidth - 2 * margin, 35, "F");
 
@@ -99,6 +135,23 @@ export async function generateGreenBondCertificate(data: GreenBondCertificateDat
   yPos += 8;
   doc.text(`Hash Blockchain (Polygon): ${data.blockchainHash}`, margin + 5, yPos);
 
+  // ODS Alignment
+  yPos += 18;
+  doc.setFillColor(240, 240, 240);
+  doc.rect(margin, yPos, pageWidth - 2 * margin - 60, 30, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Alineación a los ODS (Agenda 2030)", margin + 5, yPos + 7);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  let odsY = yPos + 14;
+  const odsTextWidth = pageWidth - 2 * margin - 70;
+  data.sdgAlignment.forEach((ods) => {
+    doc.text(`• ${ods.goal}: ${ods.description} (${ods.impact})`, margin + 5, odsY, { maxWidth: odsTextWidth });
+    odsY += 5;
+  });
+  const qrSectionY = odsY + 10;
+
   // =============== QR Code for Verification ===============
   try {
     const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
@@ -110,9 +163,9 @@ export async function generateGreenBondCertificate(data: GreenBondCertificateDat
         width: 250,
       }
     );
-    doc.addImage(qrDataUrl, "PNG", pageWidth - margin - 50, yPos - 30, 45, 45);
+    doc.addImage(qrDataUrl, "PNG", pageWidth - margin - 50, qrSectionY - 45, 45, 45);
     doc.setFontSize(8);
-    doc.text("Escanear para verificar", pageWidth - margin - 48, yPos + 18);
+    doc.text("Escanear para verificar", pageWidth - margin - 48, qrSectionY + 2);
   } catch (error) {
     console.error("Error generating QR code:", error);
   }
@@ -130,6 +183,25 @@ export async function generateGreenBondCertificate(data: GreenBondCertificateDat
   doc.line(signatureX, yPos, signatureX + 60, yPos);
   doc.text("Firma Autorizada", signatureX + 10, yPos + 8);
   doc.text("SICREP Chile", signatureX + 18, yPos + 13);
+  if (data.digitalSignature) {
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "normal");
+    doc.text(
+      `Hash Documento: ${data.digitalSignature.documentHash.substring(0, 46)}...`,
+      margin,
+      yPos - 10
+    );
+    doc.text(
+      `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 46)}...`,
+      margin,
+      yPos - 4
+    );
+    doc.text(
+      `Firmado por ${data.digitalSignature.signedBy} el ${format(data.digitalSignature.signedAt, "dd/MM/yyyy HH:mm", { locale: es })}`,
+      pageWidth / 2 + 50,
+      yPos - 4
+    );
+  }
   
   // Official Seal Placeholder
   doc.setDrawColor(0, 82, 33);

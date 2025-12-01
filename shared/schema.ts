@@ -17,6 +17,7 @@ export const userRoleEnum = pgEnum("user_role", [
   "comite",
   "proveedor",
   "sustentabilidad_empresas",
+  "analista",
   "viewer",
   "monitoreo",
   "coordinador",

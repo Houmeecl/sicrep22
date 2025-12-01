@@ -113,6 +113,7 @@ export const VALID_USER_ROLES = [
   'comite',
   'proveedor',
   'sustentabilidad_empresas',
+  'analista',
   'viewer',
   'monitoreo',
   'coordinador',

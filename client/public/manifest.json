@@ -127,7 +127,31 @@
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url"
+      "url": "url",
+      "files": [
+        {
+          "name": "file",
+          "accept": ["application/pdf", "image/*"]
+        }
+      ]
     }
-  }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+sicrep",
+      "url": "/validate?code=%s"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "lang": "es-CL",
+  "dir": "ltr",
+  "iarc_rating_id": "",
+  "offline_enabled": true,
+  "permissions": [
+    "nfc",
+    "camera",
+    "geolocation",
+    "notifications"
+  ]
 }
