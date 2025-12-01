@@ -597,3 +597,34 @@ export type CertificationRequest = typeof certificationRequests.$inferSelect;
 
 export type InsertRequestDocument = z.infer<typeof insertRequestDocumentSchema>;
 export type RequestDocument = typeof requestDocuments.$inferSelect;
+
+// Notification Types
+export const notificationTypeEnum = pgEnum("notification_type", [
+  "certification_request",
+  "certification_status",
+  "document_pending",
+  "certification_expiring",
+  "system",
+  "approval_required"
+]);
+
+// Notifications table
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  type: notificationTypeEnum("type").notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  link: text("link"),
+  relatedId: varchar("related_id"),
+  isRead: boolean("is_read").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
