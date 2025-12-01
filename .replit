@@ -27,6 +27,10 @@ localPort = 34301
 externalPort = 4200
 
 [[ports]]
+localPort = 35651
+externalPort = 8081
+
+[[ports]]
 localPort = 35783
 externalPort = 8000
 
@@ -95,3 +99,9 @@ integrations = ["javascript_database:1.0.0", "javascript_log_in_with_replit:1.0.
 
 [objectStorage]
 defaultBucketID = "replit-objstore-e1ae7e62-750f-4251-a65a-a0c3269cc45d"
+
+[userenv]
+
+[userenv.production]
+REPLIT_KEEP_DEV_DEPENDENCIES = "1"
+REPLIT_SKIP_PACKAGE_CACHE = "1"
