@@ -33,6 +33,11 @@ import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import * as elasticsearch from "./elasticsearch";
 import { requirePermission } from "./permissions";
+import { registerCertificationEndpoints } from "./certification-endpoints";
+import { generateSicrepSeal, type SealSize } from "./sicrep-seal-generator";
+import { generatePackagingCertificate } from "./packaging-certificate-generator";
+import { generateGreenBondCertificate } from "./green-bond-certificate-generator";
+import { blockchainService } from "./services/blockchainService";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -642,7 +647,6 @@ export function registerRoutes(app: Express): Server {
         const allCerts = await storage.getAllCertifications();
         const sequence = allCerts.length;
         updates.nfcTag = generateNFCTagUtil(sequence);
-        updates.blockchainHash = generateBlockchainHashUtil();
         updates.qrCode = `QR-${updates.nfcTag}`;
       }
       
@@ -734,26 +738,77 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Generate Green Bond Certificate PDF
+  app.get("/api/green-bonds/:id/certificate", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      
+      // In a real application, you would fetch this data from your database
+      // For now, we'll use mock data
+      const bondData = {
+        certificateId: id,
+        projectName: "Proyecto de Reforestación Amazónica",
+        projectId: "PROJ-AMZ-001",
+        issuerName: "Eco-Innovate Solutions",
+        issuerId: "76.123.456-7",
+        carbonCredits: 1000.00,
+        tokenizationId: `TKN-${id}`,
+        blockchainHash: "0x" + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join(""),
+        issuedAt: new Date(),
+        expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000 * 5), // 5 years
+      };
+
+      const pdfBuffer = await generateGreenBondCertificate(bondData);
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Certificado-Bono-Verde-${id}.pdf"`);
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      console.error("Error generating Green Bond certificate:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+
   // Complete certification flow - generates evaluation and certificate
   app.post("/api/certifications/:id/complete", requireRole('admin', 'evaluador', 'auditor'), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { scoreDocumentales, scoreOperativos, scoreValorAgregado } = req.body;
-      
+
       const cert = await storage.getCertification(id);
       if (!cert) {
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
-      
+
       const scoreTotal = (scoreDocumentales || 0) + (scoreOperativos || 0) + (scoreValorAgregado || 0);
-      
+
       // Generate NFC/QR codes
       const allCerts = await storage.getAllCertifications();
       const sequence = allCerts.length;
       const nfcTag = generateNFCTagUtil(sequence);
-      const blockchainHash = generateBlockchainHashUtil();
-      const qrCode = `QR-${nfcTag}`;
       
+      // Generate a hash of the certificate data
+      const certificateDataForHash = {
+        id,
+        scoreDocumentales,
+        scoreOperativos,
+        scoreValorAgregado,
+        scoreTotal,
+        timestamp: Date.now(),
+      };
+      const blockchainHash = generateBlockchainHashUtil(certificateDataForHash);
+      const qrCode = `QR-${nfcTag}`;
+
+      // Register the hash on the blockchain
+      try {
+        await blockchainService.registerHash(id, blockchainHash, JSON.stringify({ type: "certification" }));
+      } catch (e) {
+        // If the blockchain registration fails, we'll log it but not block the main flow.
+        // In a real application, you might want a more robust retry or queuing mechanism.
+        console.error("Blockchain registration failed:", e);
+      }
+
       // Update certification with scores and codes
       const updatedCert = await storage.updateCertification(id, {
         scoreDocumentales: scoreDocumentales || 0,
@@ -768,7 +823,7 @@ export function registerRoutes(app: Express): Server {
         issuedAt: new Date(),
         expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
       });
-      
+
       // Create NFC tag in system
       await storage.createNFCTag({
         tagId: nfcTag,
@@ -784,7 +839,7 @@ export function registerRoutes(app: Express): Server {
         signature: blockchainHash,
         active: true,
       });
-      
+
       // Log activity
       await storage.createActivity({
         type: "Certificación",
@@ -794,13 +849,17 @@ export function registerRoutes(app: Express): Server {
         relatedId: id,
         status: scoreTotal >= 60 ? "success" : "warning",
       });
-      
+
       res.json(updatedCert);
     } catch (error: any) {
       console.error("Error completing certification:", error);
       res.status(500).json({ message: error.message });
     }
   });
+
+  // ========== ISO-STYLE CERTIFICATION WORKFLOW ENDPOINTS ==========
+  // Register complete certification endpoints with international standards
+  registerCertificationEndpoints(app, storage, requireAuth, requireRole);
 
   // Workflow History routes
   app.get("/api/certifications/:id/history", requireAuth, async (req: Request, res: Response) => {
@@ -828,7 +887,6 @@ export function registerRoutes(app: Express): Server {
     try {
       const eventData = {
         ...req.body,
-        blockchainHash: generateBlockchainHashUtil(),
       };
       
       const validatedData = insertNFCEventSchema.parse(eventData);
@@ -1058,7 +1116,7 @@ export function registerRoutes(app: Express): Server {
       const sequence = allShipments.length + 1;
       const code = generateShipmentCode(sequence);
       const qrCode = generateQRCodeUtil();
-      const blockchainHash = generateBlockchainHashUtil();
+      const blockchainHash = generateBlockchainHashUtil({ code, providerId, clientName, clientRut, components });
       
       // Create shipment
       const shipment = await storage.createShipment({
@@ -1147,7 +1205,20 @@ export function registerRoutes(app: Express): Server {
       const nfcTag = generateNFCTagUtil(allShipments.length);
       
       // Generate new blockchain hash for certification
-      const blockchainHash = generateBlockchainHashUtil();
+      const shipmentDataForHash = {
+        id,
+        status: 'certified',
+        certifiedBy: req.session.user?.id,
+        certifiedAt: new Date(),
+      };
+      const blockchainHash = generateBlockchainHashUtil(shipmentDataForHash);
+
+      // Register the hash on the blockchain
+      try {
+        await blockchainService.registerHash(id, blockchainHash, JSON.stringify({ type: "shipment" }));
+      } catch (e) {
+        console.error("Blockchain registration failed:", e);
+      }
       
       // Update shipment to certified
       const updatedShipment = await storage.updateShipment(id, {
@@ -1235,11 +1306,11 @@ export function registerRoutes(app: Express): Server {
     try {
       const { id } = req.params;
       const shipment = await storage.getShipment(id);
-      
+
       if (!shipment) {
         return res.status(404).json({ message: "Despacho no encontrado" });
       }
-      
+
       // Generate QR code as data URL
       const qrDataUrl = await QRCode.toDataURL(
         `${process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl'}/validate/${shipment.qrCode}`,
@@ -1250,8 +1321,218 @@ export function registerRoutes(app: Express): Server {
           margin: 2,
         }
       );
-      
+
       res.json({ qrCodeDataUrl: qrDataUrl });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Mark shipment as delivered and generate certificate
+  app.post("/api/shipments/:id/deliver", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { receivedBy, notes } = req.body;
+
+      const shipment = await storage.getShipment(id);
+      if (!shipment) {
+        return res.status(404).json({ message: "Despacho no encontrado" });
+      }
+
+      if (shipment.status !== "certified" && shipment.status !== "in_transit") {
+        return res.status(400).json({
+          message: "Solo se pueden marcar como entregados los despachos certificados o en tránsito"
+        });
+      }
+
+      // Update shipment status
+      await storage.updateShipment(id, {
+        status: "delivered",
+        deliveredAt: new Date(),
+        notes: notes || shipment.notes,
+      });
+
+      // Log activity
+      await storage.createActivity({
+        type: "Despacho",
+        title: `Despacho entregado: ${shipment.code}`,
+        description: `Recibido por: ${receivedBy || 'Cliente'}`,
+        userId: req.session.user?.id,
+        relatedId: id,
+        status: "success",
+      });
+
+      const updatedShipment = await storage.getShipment(id);
+      res.json({
+        success: true,
+        shipment: updatedShipment,
+        message: "Despacho marcado como entregado. Certificado disponible para descarga.",
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Download packaging certificate PDF
+  app.get("/api/shipments/:id/certificate", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+
+      const shipment = await storage.getShipment(id);
+      if (!shipment) {
+        return res.status(404).json({ message: "Despacho no encontrado" });
+      }
+
+      if (shipment.status !== "delivered" && shipment.status !== "certified") {
+        return res.status(400).json({
+          message: "Solo se pueden generar certificados para despachos certificados o entregados"
+        });
+      }
+
+      // Get provider info
+      const provider = await storage.getProvider(shipment.providerId);
+      if (!provider) {
+        return res.status(404).json({ message: "Proveedor no encontrado" });
+      }
+
+      // Get components
+      const components = await storage.getComponentsByShipment(id);
+
+      // Get certifier user if available
+      let certifiedBy = "Sistema SICREP";
+      if (shipment.certifiedBy) {
+        const certifier = await storage.getUser(shipment.certifiedBy);
+        if (certifier) {
+          certifiedBy = certifier.username;
+        }
+      }
+
+      // Calculate carbon footprint estimate (simplified)
+      // In production, this would use actual data
+      const carbonFootprint = (shipment.totalWeightGr / 1000) * 0.5; // 0.5 kg CO2e per kg as estimate
+
+      const certificateData = {
+        shipmentCode: shipment.code,
+        providerName: provider.name,
+        providerRut: provider.rut,
+        clientName: shipment.clientName,
+        clientRut: shipment.clientRut || undefined,
+        totalWeightGr: shipment.totalWeightGr,
+        recyclableWeightGr: shipment.recyclableWeightGr,
+        recyclabilityPercent: Number(shipment.recyclabilityPercent),
+        recyclabilityLevel: shipment.recyclabilityLevel,
+        components: components.map((c: any) => ({
+          material: c.material,
+          description: c.description,
+          unitWeightGr: c.unitWeightGr,
+          quantity: c.quantity,
+          totalWeightGr: c.totalWeightGr,
+          isRecyclable: c.isRecyclable,
+        })),
+        carbonFootprint,
+        qrCode: shipment.qrCode,
+        nfcTag: shipment.nfcTag || undefined,
+        blockchainHash: shipment.blockchainHash,
+        certifiedAt: new Date(shipment.certifiedAt!),
+        deliveredAt: shipment.deliveredAt ? new Date(shipment.deliveredAt) : undefined,
+        certifiedBy,
+      };
+
+      const pdfBuffer = await generatePackagingCertificate(certificateData);
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="Certificado-Embalaje-${shipment.code}.pdf"`
+      );
+      res.send(pdfBuffer);
+
+      // Log activity
+      await storage.createActivity({
+        type: "Certificado",
+        title: `Certificado descargado: ${shipment.code}`,
+        description: `Certificado de embalaje descargado`,
+        userId: req.session.user?.id,
+        relatedId: id,
+        status: "info",
+      });
+    } catch (error: any) {
+      console.error("Error generating certificate:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Add traceability event for shipment (allows receiving company to continue tracing)
+  app.post("/api/shipments/:id/trace", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { eventType, location, metadata, companyName } = req.body;
+
+      const shipment = await storage.getShipment(id);
+      if (!shipment) {
+        return res.status(404).json({ message: "Despacho no encontrado" });
+      }
+
+      // Validate event type
+      const validEventTypes = ["received", "stored", "processed", "reused", "recycled", "disposed"];
+      if (!validEventTypes.includes(eventType)) {
+        return res.status(400).json({
+          message: "Tipo de evento inválido. Debe ser: received, stored, processed, reused, recycled, disposed"
+        });
+      }
+
+      // Create activity log for traceability event
+      const event = await storage.createActivity({
+        type: "Trazabilidad",
+        title: `Evento: ${eventType}`,
+        description: `Despacho: ${shipment.code}, Ubicación: ${location || companyName || "No especificada"}`,
+        userId: null,
+        relatedId: shipment.id,
+        status: "info",
+      });
+
+      res.json({
+        success: true,
+        event,
+        message: "Evento de trazabilidad registrado exitosamente",
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get traceability history for shipment
+  app.get("/api/shipments/:id/trace", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+
+      const shipment = await storage.getShipment(id);
+      if (!shipment) {
+        return res.status(404).json({ message: "Despacho no encontrado" });
+      }
+
+      // Get all NFC events for this shipment
+      const events = await storage.getNFCEvents(shipment.nfcTag || shipment.qrCode);
+
+      // Get provider info
+      const provider = await storage.getProvider(shipment.providerId);
+
+      res.json({
+        shipment: {
+          code: shipment.code,
+          status: shipment.status,
+          qrCode: shipment.qrCode,
+          nfcTag: shipment.nfcTag,
+          blockchainHash: shipment.blockchainHash,
+          totalWeightGr: shipment.totalWeightGr,
+          recyclabilityPercent: shipment.recyclabilityPercent,
+          providerName: provider?.name,
+          clientName: shipment.clientName,
+          certifiedAt: shipment.certifiedAt,
+          deliveredAt: shipment.deliveredAt,
+        },
+        events,
+      });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -1475,9 +1756,15 @@ export function registerRoutes(app: Express): Server {
 
       const batchCode = `LOTE-${Date.now()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       const qrCode = `QR-${batchCode}`;
-      const blockchainHash = `0x${Array.from({ length: 64 }, () => 
-        Math.floor(Math.random() * 16).toString(16)
-      ).join('')}`;
+      
+      const batchDataForHash = { ...req.body, providerId, batchCode, createdBy: user!.id };
+      const blockchainHash = generateBlockchainHashUtil(batchDataForHash);
+
+      try {
+        await blockchainService.registerHash(batchCode, blockchainHash, JSON.stringify({ type: "batch" }));
+      } catch (e) {
+        console.error("Blockchain registration failed:", e);
+      }
 
       const batchData = {
         ...req.body,
@@ -1839,6 +2126,80 @@ export function registerRoutes(app: Express): Server {
       const suggestions = await elasticsearch.getSuggestions(index, field, query, 5);
       res.json(suggestions);
     } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ========== SICREP SEAL GENERATION ==========
+  // Generate SICREP seal/adhesive PDF
+  app.get("/api/certifications/:id/seal", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const size = (req.query.size as SealSize) || "medium";
+
+      const cert = await storage.getCertification(id);
+      if (!cert) {
+        return res.status(404).json({ message: "Certificación no encontrada" });
+      }
+
+      if (!cert.issuedAt) {
+        return res.status(400).json({
+          message: "El certificado aún no ha sido emitido. Solo se pueden generar sellos para certificados publicados."
+        });
+      }
+
+      // Get provider
+      const provider = await storage.getProvider(cert.providerId);
+      if (!provider) {
+        return res.status(404).json({ message: "Proveedor no encontrado" });
+      }
+
+      // Get CPS (optional, for material type)
+      const cps = cert.cpsId ? await storage.getCPS(cert.cpsId) : null;
+
+      // Determine status text based on score
+      let status = "Certificado";
+      const score = cert.scoreTotal ?? 0;
+      if (score >= 85) {
+        status = "Excelente";
+      } else if (score >= 70) {
+        status = "Certificado";
+      } else if (score >= 60) {
+        status = "Aprobado";
+      }
+
+      const sealData = {
+        certificationCode: cert.code,
+        providerName: provider.name,
+        providerRut: provider.rut,
+        nfcTag: cert.nfcTag || undefined,
+        qrCode: cert.qrCode || undefined,
+        blockchainHash: cert.blockchainHash || undefined,
+        issuedAt: new Date(cert.issuedAt),
+        expiresAt: cert.expiresAt ? new Date(cert.expiresAt) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        scoreTotal: cert.scoreTotal || 0,
+        status,
+        materialType: cps?.material,
+        recyclability: cps?.recyclability,
+      };
+
+      const pdfBuffer = await generateSicrepSeal(sealData, size);
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Sello-SICREP-${cert.code}-${size}.pdf"`);
+      res.send(pdfBuffer);
+
+      // Log activity
+      await storage.createActivity({
+        type: "Certificación",
+        title: `Sello SICREP generado: ${cert.code}`,
+        description: `Tamaño: ${size}`,
+        userId: req.session.user?.id,
+        relatedId: id,
+        status: "info",
+      });
+    } catch (error: any) {
+      console.error("Error generating seal:", error);
       res.status(500).json({ message: error.message });
     }
   });

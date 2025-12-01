@@ -3,7 +3,7 @@
  * Implements the REP calculation algorithm according to technical specifications
  */
 
-import { randomBytes } from 'crypto';
+import { randomBytes, createHash } from 'crypto';
 
 export interface PackagingComponent {
   material: string;
@@ -12,6 +12,7 @@ export interface PackagingComponent {
   quantity: number;
   isRecyclable: boolean;
 }
+
 
 export interface CalculationResult {
   totalWeightGr: number;
@@ -111,10 +112,13 @@ export function generateNFCTag(sequence: number): string {
 
 /**
  * Generate blockchain hash for traceability
- * Uses cryptographically secure random bytes
+ * Creates a SHA-256 hash of the provided data object
+ * @param data The data to hash (e.g., certificate, shipment details)
  */
-export function generateBlockchainHash(): string {
-  return '0x' + randomBytes(32).toString('hex');
+export function generateBlockchainHash(data: object): string {
+  const hash = createHash('sha256');
+  hash.update(JSON.stringify(data));
+  return '0x' + hash.digest('hex');
 }
 
 /**

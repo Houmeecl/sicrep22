@@ -26,7 +26,6 @@ declare module 'http' {
   }
 }
 
-// Session configuration
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "sicrep-secret-key-2024",
@@ -78,7 +77,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Global error handlers - must be before anything else
 process.on('uncaughtException', (error) => {
   log(`FATAL Uncaught Exception: ${error.message}`);
   log(`Stack: ${error.stack}`);
@@ -89,24 +87,11 @@ process.on('unhandledRejection', (reason: any) => {
   if (reason?.stack) log(`Stack: ${reason.stack}`);
 });
 
-process.on('exit', (code) => {
-  log(`Process exiting with code: ${code}`);
-});
-
-process.on('SIGTERM', () => {
-  log('Received SIGTERM signal');
-});
-
-process.on('SIGINT', () => {
-  log('Received SIGINT signal');
-});
-
 async function startServer() {
   try {
-    log("Step 1: Initializing server...");
+    log("Initializing server...");
     
     const server = await registerRoutes(app);
-    log("Step 2: Routes registered");
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
@@ -118,30 +103,18 @@ async function startServer() {
     });
 
     if (app.get("env") === "development") {
-      log("Step 3: Setting up Vite...");
+      log("Setting up Vite...");
       await setupVite(app, server);
-      log("Step 4: Vite ready");
+      log("Vite ready");
     } else {
       serveStatic(app);
     }
 
-    const port = parseInt(process.env.PORT || '5000', 10);
+    const port = 5000;
     
     server.listen(port, "0.0.0.0", () => {
-      log(`Step 5: Server listening on port ${port}`);
+      log(`serving on port ${port}`);
     });
-
-    // Keep process alive with a heartbeat
-    const heartbeat = setInterval(() => {
-      // Silent heartbeat to keep event loop active
-    }, 5000);
-
-    // Cleanup on exit
-    process.on('beforeExit', () => {
-      clearInterval(heartbeat);
-    });
-
-    log("Step 6: Server initialization complete");
 
   } catch (error: any) {
     log(`FATAL: Failed to start server: ${error.message}`);

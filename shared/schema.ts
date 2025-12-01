@@ -176,6 +176,13 @@ export const certifications = pgTable("certifications", {
   facturaFecha: timestamp("factura_fecha"), // Fecha de factura
   guiaDespacho: text("guia_despacho"), // Número de guía de despacho
   empresaOrigen: text("empresa_origen"), // Empresa de origen del despacho
+  // Payment and ISO Compliance
+  isPaid: boolean("is_paid").notNull().default(false), // Si el pago fue realizado
+  paymentAmount: integer("payment_amount").default(0), // Monto pagado en CLP
+  paymentDate: timestamp("payment_date"), // Fecha de pago
+  paymentReference: text("payment_reference"), // Referencia de pago
+  uploadedDocuments: text("uploaded_documents").array().default([]), // Documentos subidos
+  completedChecklist: text("completed_checklist").array().default([]), // Items del checklist completados
   assignedTo: varchar("assigned_to").references(() => users.id),
   createdBy: varchar("created_by").notNull().references(() => users.id),
   issuedAt: timestamp("issued_at"),
