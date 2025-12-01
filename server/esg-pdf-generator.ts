@@ -2,6 +2,7 @@ import jsPDF from "jspdf";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import type { ESGMetrics } from "./esg-calculator";
+import type { DigitalSignature } from "./services/firmaGobService";
 
 export interface ESGReportData {
   providerName: string;
@@ -20,6 +21,13 @@ export interface ESGReportData {
     status: "Approved" | "Conditional" | "Not Approved";
     validUntil: Date;
   };
+  blockchainHash: string;
+  sdgAlignment: Array<{
+    goal: string;
+    description: string;
+    indicator: string;
+  }>;
+  digitalSignature?: DigitalSignature | null;
 }
 
 /**
@@ -304,6 +312,47 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
     yPos = checkPageOverflow(doc, yPos, 4, pageHeight, margin);
     doc.text(`• ${source}`, margin + 8, yPos);
     yPos += 4;
+  });
+
+  // =============== Blockchain & Digital Signature Section ===============
+  yPos = checkPageOverflow(doc, yPos + 10, 20, pageHeight, margin);
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "bold");
+  doc.text("Trazabilidad Blockchain y Firma Digital", margin, yPos);
+  yPos += 6;
+
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Hash Polygon: ${data.blockchainHash.substring(0, 60)}...`, margin + 5, yPos);
+  yPos += 5;
+
+  if (data.digitalSignature) {
+    doc.text(
+      `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 60)}...`,
+      margin + 5,
+      yPos
+    );
+    yPos += 5;
+    doc.text(
+      `Firmado por ${data.digitalSignature.signedBy} el ${format(data.digitalSignature.signedAt, "dd/MM/yyyy HH:mm", { locale: es })}`,
+      margin + 5,
+      yPos
+    );
+    yPos += 5;
+  }
+
+  // =============== ODS Alignment ===============
+  yPos = checkPageOverflow(doc, yPos + 10, 15 + data.sdgAlignment.length * 5, pageHeight, margin);
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "bold");
+  doc.text("Contribución a los Objetivos de Desarrollo Sostenible", margin, yPos);
+  yPos += 6;
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  data.sdgAlignment.forEach((ods) => {
+    yPos = checkPageOverflow(doc, yPos, 5, pageHeight, margin);
+    doc.text(`• ${ods.goal}: ${ods.description} (${ods.indicator})`, margin + 5, yPos);
+    yPos += 5;
   });
 
   // =============== FOOTER ===============

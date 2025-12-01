@@ -95,12 +95,15 @@ export default function UserManagement() {
   // Create user mutation
   const createUserMutation = useMutation({
     mutationFn: async (data: typeof userForm) => {
-      // Solo enviar customPanels si useCustomPanels está activo
-      const payload = {
-        ...data,
-        customPanels: data.useCustomPanels && data.customPanels.length > 0 ? data.customPanels : null,
-      };
-      delete (payload as any).useCustomPanels;
+      const payload: Record<string, any> = { ...data };
+
+      if (data.useCustomPanels && data.customPanels.length > 0) {
+        payload.customPanels = data.customPanels;
+      } else {
+        delete payload.customPanels;
+      }
+
+      delete payload.useCustomPanels;
       return await apiRequest("POST", "/api/users", payload);
     },
     onSuccess: () => {

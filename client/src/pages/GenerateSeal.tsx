@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,16 +11,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Award, Search, FileText, Download } from "lucide-react";
+import { Award, Search, FileText, Download, Radio, Zap, CheckCircle2, XCircle } from "lucide-react";
 import SicrepSeal from "@/components/SicrepSeal";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
+import { nfcManager, type NFCTag } from "@/lib/nfc-rfid-manager";
 
 export default function GenerateSeal() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedCertId, setSelectedCertId] = useState<string>("");
   const [sealSize, setSealSize] = useState<"small" | "medium" | "large">("medium");
+  const [nfcAvailable, setNfcAvailable] = useState(false);
+  const [isWritingNFC, setIsWritingNFC] = useState(false);
+  const [nfcWriteSuccess, setNfcWriteSuccess] = useState(false);
+  const [lastWrittenTag, setLastWrittenTag] = useState<string | null>(null);
+
+  // Check NFC availability on mount
+  useEffect(() => {
+    setNfcAvailable(nfcManager.isAvailable());
+  }, []);
 
   // Fetch provider
   const { data: provider } = useQuery<any>({
@@ -87,6 +97,108 @@ export default function GenerateSeal() {
       toast({
         title: "Error",
         description: error.message || "No se pudo descargar el PDF",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const writeToNFCTag = async () => {
+    if (!selectedCert || !selectedProvider) return;
+
+    setIsWritingNFC(true);
+    setNfcWriteSuccess(false);
+
+    try {
+      // Generate validation URL
+      const validationUrl = `${window.location.origin}/validate/${selectedCert.code}`;
+
+      // Prepare NFC write data
+      const nfcData = {
+        certificationCode: selectedCert.code,
+        providerName: selectedProvider.companyName || selectedProvider.name,
+        providerRut: selectedProvider.rut,
+        nfcTag: selectedCert.nfcTag || `SICREP-NFC-${Date.now()}`,
+        validationUrl,
+        metadata: {
+          scoreTotal: selectedCert.scoreTotal,
+          status: selectedCert.status,
+          issuedAt: selectedCert.issuedAt,
+          expiresAt: selectedCert.expiresAt,
+          blockchainHash: selectedCert.blockchainHash,
+        },
+      };
+
+      // Write to NFC tag
+      const success = await nfcManager.writeTag(nfcData);
+
+      if (success) {
+        setNfcWriteSuccess(true);
+        setLastWrittenTag(nfcData.nfcTag);
+
+        toast({
+          title: "✅ Tag NFC escrito exitosamente",
+          description: `Certificación ${selectedCert.code} grabada en el tag`,
+        });
+
+        // Update certification with NFC tag if not already set
+        if (!selectedCert.nfcTag) {
+          await fetch(`/api/certifications/${selectedCertId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nfcTag: nfcData.nfcTag }),
+          });
+        }
+      }
+    } catch (error: any) {
+      console.error("Error writing NFC tag:", error);
+      toast({
+        title: "❌ Error al escribir tag NFC",
+        description: error.message || "No se pudo escribir en el tag",
+        variant: "destructive",
+      });
+    } finally {
+      setIsWritingNFC(false);
+    }
+  };
+
+  const testReadNFCTag = async () => {
+    try {
+      toast({
+        title: "🔍 Iniciando lectura NFC",
+        description: "Acerca el tag NFC al dispositivo...",
+      });
+
+      await nfcManager.startScanning(
+        (tag: NFCTag) => {
+          nfcManager.stopScanning();
+
+          const certCode = nfcManager.extractCertificationCode(tag);
+          const tagInfo = nfcManager.getTagInfo(tag);
+
+          toast({
+            title: "✅ Tag NFC leído exitosamente",
+            description: certCode
+              ? `Certificación encontrada: ${certCode}`
+              : `Serial: ${tag.serialNumber} | ${tagInfo.totalRecords} records`,
+          });
+        },
+        (error: Error) => {
+          toast({
+            title: "❌ Error al leer tag",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
+      );
+
+      // Auto-stop after 30 seconds
+      setTimeout(() => {
+        nfcManager.stopScanning();
+      }, 30000);
+    } catch (error: any) {
+      toast({
+        title: "❌ Error al iniciar escaneo",
+        description: error.message,
         variant: "destructive",
       });
     }
@@ -205,6 +317,96 @@ export default function GenerateSeal() {
             </CardContent>
           </Card>
 
+          {/* NFC Writing Card */}
+          {nfcAvailable && canGenerateSeal && (
+            <Card className="border-2 border-blue-200 bg-blue-50/30">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Radio className="h-5 w-5 text-blue-600" />
+                  Escritura NFC/RFID
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Graba los datos de la certificación directamente en un tag NFC
+                  para trazabilidad y validación instantánea.
+                </p>
+
+                {nfcWriteSuccess && lastWrittenTag && (
+                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <div className="text-sm">
+                      <p className="font-semibold text-green-800">Tag grabado exitosamente</p>
+                      <p className="text-green-700 font-mono text-xs mt-1">{lastWrittenTag}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Button
+                    onClick={writeToNFCTag}
+                    disabled={isWritingNFC}
+                    className="w-full"
+                    variant="default"
+                  >
+                    {isWritingNFC ? (
+                      <>
+                        <Zap className="h-4 w-4 mr-2 animate-pulse" />
+                        Acerca el tag NFC...
+                      </>
+                    ) : (
+                      <>
+                        <Radio className="h-4 w-4 mr-2" />
+                        Escribir en Tag NFC
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    onClick={testReadNFCTag}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    <Search className="h-4 w-4 mr-2" />
+                    Probar Lectura de Tag
+                  </Button>
+                </div>
+
+                <div className="p-3 bg-muted/50 rounded-lg text-xs space-y-1">
+                  <p className="font-semibold">💡 Información del Tag:</p>
+                  <ul className="space-y-0.5 text-muted-foreground ml-4">
+                    <li>• Código de certificación</li>
+                    <li>• Datos del proveedor</li>
+                    <li>• URL de validación</li>
+                    <li>• Score y blockchain hash</li>
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {!nfcAvailable && (
+            <Card className="border-orange-200 bg-orange-50/30">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-orange-800">
+                  <XCircle className="h-5 w-5" />
+                  NFC No Disponible
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-orange-700">
+                <p>
+                  La Web NFC API no está disponible en este dispositivo o navegador.
+                  Para usar escritura NFC, necesitas:
+                </p>
+                <ul className="list-disc list-inside mt-2 space-y-1">
+                  <li>Dispositivo Android con NFC habilitado</li>
+                  <li>Chrome/Edge versión 89+ en Android</li>
+                  <li>Permisos NFC activados</li>
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -232,6 +434,13 @@ export default function GenerateSeal() {
                 <li>Limpiar y secar la superficie antes de aplicar</li>
                 <li>Aplicar con presión uniforme</li>
                 <li>Evitar exposición directa a la luz solar prolongada</li>
+              </ul>
+
+              <h4 className="font-semibold mt-4">🔗 Trazabilidad NFC:</h4>
+              <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                <li>Los tags NFC permiten validación instantánea</li>
+                <li>Resistentes al agua y temperatura (-25°C a 70°C)</li>
+                <li>Compatible con smartphones Android e iOS</li>
               </ul>
             </CardContent>
           </Card>

@@ -5,6 +5,7 @@
 
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
+import type { DigitalSignature } from "./services/firmaGobService";
 
 export interface PackagingCertificateData {
   shipmentCode: string;
@@ -46,6 +47,8 @@ export interface PackagingCertificateData {
 
   // Certificador
   certifiedBy?: string;
+  digitalSignature?: DigitalSignature | null;
+  sdgAlignment?: string[];
 }
 
 export async function generatePackagingCertificate(
@@ -403,7 +406,54 @@ export async function generatePackagingCertificate(
           width: 350,
         });
 
-      currentY += 120;
+      if (data.digitalSignature) {
+        doc
+          .fontSize(7)
+          .font("Helvetica")
+          .fillColor("#475569")
+          .text(`Hash documento: ${data.digitalSignature.documentHash.substring(0, 60)}...`, 180, currentY + 88);
+
+        doc
+          .fontSize(7)
+          .text(
+            `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 60)}...`,
+            180,
+            currentY + 98
+          );
+
+        doc
+          .fontSize(7)
+          .text(
+            `Firmado por ${data.digitalSignature.signedBy} el ${data.digitalSignature.signedAt.toLocaleString("es-CL")}`,
+            180,
+            currentY + 108
+          );
+      }
+
+      if (data.sdgAlignment && data.sdgAlignment.length > 0) {
+        if (currentY + 180 > 750) {
+          doc.addPage();
+          currentY = 50;
+        }
+        doc
+          .fontSize(8)
+          .font("Helvetica-Bold")
+          .fillColor("#0f172a")
+          .text("Contribución ODS", 60, currentY + 130);
+
+        let odsY = currentY + 145;
+        data.sdgAlignment.forEach((ods) => {
+          doc
+            .fontSize(7)
+            .font("Helvetica")
+            .fillColor("#475569")
+            .text(`• ${ods}`, 60, odsY, { width: 440 });
+          odsY += 12;
+        });
+        currentY = odsY - 10;
+      } else {
+        currentY += 120;
+      }
 
       // Dates and certification info
       doc

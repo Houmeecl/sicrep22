@@ -114,6 +114,12 @@ async function startServer() {
     
     server.listen(port, "0.0.0.0", () => {
       log(`serving on port ${port}`);
+      console.log(`Server listening on http://0.0.0.0:${port}`);
+    });
+    
+    server.on('error', (err: any) => {
+      log(`Server error: ${err.message}`);
+      console.error('Server error:', err);
     });
 
   } catch (error: any) {

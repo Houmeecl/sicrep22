@@ -2,6 +2,13 @@ import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import type { DigitalSignature } from "./services/firmaGobService";
+
+interface SdgAlignmentItem {
+  goal: string;
+  description: string;
+  indicator?: string;
+}
 
 export interface CertificationPDFData {
   code: string;
@@ -22,6 +29,8 @@ export interface CertificationPDFData {
   expiresAt: Date;
   evaluatorName?: string;
   auditorName?: string;
+  digitalSignature?: DigitalSignature | null;
+  sdgAlignment?: SdgAlignmentItem[];
 }
 
 /**
@@ -192,6 +201,38 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
   doc.text(`Código QR: ${data.qrCode}`, margin + 5, yPos);
   yPos += 12;
 
+  if (data.digitalSignature) {
+    if (yPos + 26 > pageHeight - margin) {
+      doc.addPage();
+      yPos = margin;
+    }
+
+    doc.setFillColor(233, 249, 240);
+    doc.rect(margin, yPos, pageWidth - 2 * margin, 26, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text("FIRMA DIGITAL AVANZADA", margin + 5, yPos + 7);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text(
+      `Hash Documento: ${data.digitalSignature.documentHash.substring(0, 48)}...`,
+      margin + 5,
+      yPos + 13
+    );
+    doc.text(
+      `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 48)}...`,
+      margin + 5,
+      yPos + 19
+    );
+    doc.text(
+      `Firmado por ${data.digitalSignature.signedBy} el ${format(data.digitalSignature.signedAt, "dd/MM/yyyy HH:mm", { locale: es })}`,
+      margin + pageWidth / 3,
+      yPos + 13
+    );
+    yPos += 30;
+  }
+
   // =============== QR Code ===============
   try {
     const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
@@ -203,13 +244,26 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
         width: 200,
       }
     );
-    
+
     doc.addImage(qrDataUrl, "PNG", pageWidth - margin - 35, yPos - 35, 30, 30);
-    
+
     doc.setFontSize(8);
     doc.text("Escanear para validar", pageWidth - margin - 35, yPos - 2, { align: "left" });
   } catch (error) {
     console.error("Error generating QR code:", error);
+    // Fallback visual cuando el QR falla
+    doc.setFillColor(255, 240, 240);
+    doc.rect(pageWidth - margin - 35, yPos - 35, 30, 30, "F");
+    doc.setDrawColor(220, 38, 38);
+    doc.setLineWidth(1);
+    doc.rect(pageWidth - margin - 35, yPos - 35, 30, 30);
+    doc.setFontSize(7);
+    doc.setTextColor(220, 38, 38);
+    doc.text("⚠ Error QR", pageWidth - margin - 20, yPos - 23, { align: "center" });
+    doc.setFontSize(6);
+    doc.text("Validar en línea:", pageWidth - margin - 20, yPos - 17, { align: "center" });
+    doc.text(`${data.code}`, pageWidth - margin - 20, yPos - 12, { align: "center" });
+    doc.setTextColor(0, 0, 0);
   }
 
   // =============== Dates Section ===============
@@ -231,6 +285,39 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
     margin,
     yPos
   );
+
+  if (data.sdgAlignment && data.sdgAlignment.length > 0) {
+    yPos += 12;
+    if (yPos + 20 > pageHeight - margin) {
+      doc.addPage();
+      yPos = margin;
+    }
+
+    doc.setFillColor(240, 240, 240);
+    doc.rect(margin, yPos, pageWidth - 2 * margin, 8, "F");
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("Contribución a los Objetivos de Desarrollo Sostenible (ODS)", margin + 5, yPos + 6);
+
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    let odsY = yPos + 15;
+    data.sdgAlignment.forEach((ods) => {
+      if (odsY > pageHeight - margin) {
+        doc.addPage();
+        odsY = margin;
+      }
+      const indicatorText = ods.indicator ? ` - ${ods.indicator}` : "";
+      doc.text(
+        `• ${ods.goal}: ${ods.description}${indicatorText}`,
+        margin + 5,
+        odsY,
+        { maxWidth: pageWidth - 2 * margin - 10 }
+      );
+      odsY += 5;
+    });
+    yPos = odsY;
+  }
 
   // =============== Signatures Section ===============
   yPos += 15;
