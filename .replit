@@ -43,6 +43,10 @@ localPort = 37425
 externalPort = 8008
 
 [[ports]]
+localPort = 37619
+externalPort = 8099
+
+[[ports]]
 localPort = 37997
 externalPort = 80
 
@@ -105,3 +109,8 @@ defaultBucketID = "replit-objstore-e1ae7e62-750f-4251-a65a-a0c3269cc45d"
 [userenv.production]
 REPLIT_KEEP_DEV_DEPENDENCIES = "1"
 REPLIT_SKIP_PACKAGE_CACHE = "1"
+
+[userenv.shared]
+EMAIL_SERVICE = "console"
+EMAIL_FROM = "noreply@sicrep.cl"
+EMAIL_FROM_NAME = "SICREP"
