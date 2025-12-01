@@ -20,10 +20,11 @@ import {
   type LoginConfig, type InsertLoginConfig,
   type CertificationRequest, type InsertCertificationRequest,
   type RequestDocument, type InsertRequestDocument,
+  type Notification, type InsertNotification,
   users, companies, nfcTags, providers, cpsCatalog, certifications,
   workflowHistory, nfcEvents, esgMetrics, activityLog,
   shipments, packagingComponents, productCatalog, productionBatches, nfcValidations,
-  certificationDocuments, loginConfig, certificationRequests, requestDocuments
+  certificationDocuments, loginConfig, certificationRequests, requestDocuments, notifications
 } from "@shared/schema";
 
 export interface IStorage {
@@ -144,6 +145,16 @@ export interface IStorage {
   getRequestDocuments(requestId: string): Promise<RequestDocument[]>;
   createRequestDocument(doc: InsertRequestDocument): Promise<RequestDocument>;
   createMultipleRequestDocuments(docs: InsertRequestDocument[]): Promise<RequestDocument[]>;
+
+  // Notifications
+  getNotificationsByUser(userId: string): Promise<Notification[]>;
+  getUnreadNotificationsByUser(userId: string): Promise<Notification[]>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  createMultipleNotifications(notifications: InsertNotification[]): Promise<Notification[]>;
+  markNotificationAsRead(id: string): Promise<Notification | undefined>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
+  deleteNotification(id: string): Promise<void>;
 
   // Dashboard Statistics
   getDashboardStats(): Promise<{
@@ -562,6 +573,56 @@ export class DatabaseStorage implements IStorage {
     if (docs.length === 0) return [];
     const created = await db.insert(requestDocuments).values(docs).returning();
     return created;
+  }
+
+  // Notifications
+  async getNotificationsByUser(userId: string): Promise<Notification[]> {
+    const { desc } = await import("drizzle-orm");
+    return await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async getUnreadNotificationsByUser(userId: string): Promise<Notification[]> {
+    const { desc } = await import("drizzle-orm");
+    return await db.select().from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const unread = await db.select().from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    return unread.length;
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [created] = await db.insert(notifications).values(notification).returning();
+    return created;
+  }
+
+  async createMultipleNotifications(notifs: InsertNotification[]): Promise<Notification[]> {
+    if (notifs.length === 0) return [];
+    const created = await db.insert(notifications).values(notifs).returning();
+    return created;
+  }
+
+  async markNotificationAsRead(id: string): Promise<Notification | undefined> {
+    const [updated] = await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id))
+      .returning();
+    return updated;
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.userId, userId));
+  }
+
+  async deleteNotification(id: string): Promise<void> {
+    await db.delete(notifications).where(eq(notifications.id, id));
   }
 
   // Dashboard Statistics
