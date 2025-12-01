@@ -241,7 +241,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   auditor: ['dashboard', 'certifications', 'providers', 'esg', 'reports', 'procedimientos', 'traceability'],
   comite: ['dashboard', 'certifications', 'providers-directory', 'esg', 'reports', 'procedimientos'],
   proveedor: ['dashboard', 'shipments', 'certifications', 'procedimientos', 'validate-qr'],
-  cliente_mineria: ['dashboard', 'shipments', 'esg', 'providers-directory', 'procedimientos'], // Solo ven sus despachos
+  sustentabilidad_empresas: ['dashboard', 'shipments', 'esg', 'providers-directory', 'procedimientos'], // Sustentabilidad corporativa
   viewer: ['dashboard', 'providers-directory', 'procedimientos', 'validate-qr', 'validate-nfc'],
   analista: ['dashboard', 'esg', 'certifications', 'reports', 'procedimientos', 'traceability'],
   coordinador: ['dashboard', 'certifications', 'providers', 'shipments', 'reports', 'procedimientos'],

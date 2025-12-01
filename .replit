@@ -4,6 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
+packages = ["chatgpt-cli"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -40,6 +41,11 @@ externalPort = 8008
 [[ports]]
 localPort = 37997
 externalPort = 80
+
+[[ports]]
+localPort = 38493
+externalPort = 8080
+exposeLocalhost = true
 
 [[ports]]
 localPort = 38671

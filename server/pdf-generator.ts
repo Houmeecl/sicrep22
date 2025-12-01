@@ -194,8 +194,9 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
 
   // =============== QR Code ===============
   try {
+    const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
     const qrDataUrl = await QRCode.toDataURL(
-      `https://sicrep.cl/validate/${data.code}`,
+      `${baseUrl}/validate/${data.code}`,
       {
         errorCorrectionLevel: "H",
         margin: 1,
@@ -279,8 +280,9 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
     { align: "center" }
   );
   yPos += 4;
+  const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
   doc.text(
-    "La autenticidad de este documento puede ser verificada mediante el código QR o en https://sicrep.cl",
+    `La autenticidad de este documento puede ser verificada mediante el código QR o en ${baseUrl}`,
     pageWidth / 2,
     yPos,
     { align: "center" }

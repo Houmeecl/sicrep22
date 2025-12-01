@@ -2,20 +2,23 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, integer, timestamp, boolean, decimal, pgEnum, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { validateRUT, VALID_USER_ROLES } from "./validators";
 
 // Enums
 export const userRoleEnum = pgEnum("user_role", [
+  "super_admin",
   "admin",
   "gerente_general",
   "manager_operaciones",
   "cps",
   "evaluador",
   "auditor",
+  "auditor_interno",
   "comite",
   "proveedor",
-  "cliente_mineria",
+  "sustentabilidad_empresas",
   "viewer",
-  "analista",
+  "monitoreo",
   "coordinador",
   "tecnico",
   "inspector",
@@ -168,6 +171,11 @@ export const certifications = pgTable("certifications", {
   nfcTag: text("nfc_tag"),
   blockchainHash: text("blockchain_hash"),
   qrCode: text("qr_code"),
+  selloSicrepUrl: text("sello_sicrep_url"), // URL del adhesivo/sello SICREP generado
+  facturaNumero: text("factura_numero"), // Número de factura
+  facturaFecha: timestamp("factura_fecha"), // Fecha de factura
+  guiaDespacho: text("guia_despacho"), // Número de guía de despacho
+  empresaOrigen: text("empresa_origen"), // Empresa de origen del despacho
   assignedTo: varchar("assigned_to").references(() => users.id),
   createdBy: varchar("created_by").notNull().references(() => users.id),
   issuedAt: timestamp("issued_at"),
@@ -331,10 +339,20 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres")
+    .regex(/[A-Z]/, "La contraseña debe contener al menos una mayúscula")
+    .regex(/[0-9]/, "La contraseña debe contener al menos un número"),
   email: z.string().email("Email inválido"),
-  rut: z.string().optional(),
+  rut: z.string()
+    .optional()
+    .refine(
+      (val) => !val || validateRUT(val),
+      "RUT chileno inválido. Formato esperado: 12.345.678-9"
+    ),
   companyId: z.string().optional(),
+  role: z.enum(VALID_USER_ROLES, {
+    errorMap: () => ({ message: "Rol de usuario inválido" })
+  }).default('viewer'),
 });
 
 export const insertNFCTagSchema = createInsertSchema(nfcTags).omit({

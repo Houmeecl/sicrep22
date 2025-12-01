@@ -3,6 +3,8 @@
  * Implements the REP calculation algorithm according to technical specifications
  */
 
+import { randomBytes } from 'crypto';
+
 export interface PackagingComponent {
   material: string;
   description: string;
@@ -109,20 +111,18 @@ export function generateNFCTag(sequence: number): string {
 
 /**
  * Generate blockchain hash for traceability
- * This is a simplified version - in production would use actual blockchain
+ * Uses cryptographically secure random bytes
  */
 export function generateBlockchainHash(): string {
-  return '0x' + Array.from({ length: 64 }, () =>
-    Math.floor(Math.random() * 16).toString(16)
-  ).join('');
+  return '0x' + randomBytes(32).toString('hex');
 }
 
 /**
- * Generate unique QR code identifier
+ * Generate unique QR code identifier using cryptographically secure random
  * Format: QR-[timestamp]-[random]
  */
 export function generateQRCode(): string {
   const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 10);
+  const random = randomBytes(6).toString('hex');
   return `QR-${timestamp}-${random}`.toUpperCase();
 }
