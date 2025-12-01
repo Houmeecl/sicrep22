@@ -8,6 +8,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { AppBreadcrumbs } from "@/components/AppBreadcrumbs";
 import ThemeToggle from "@/components/ThemeToggle";
+import NotificationBell from "@/components/NotificationBell";
 import UserMenu from "@/components/UserMenu";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
@@ -270,6 +271,7 @@ export default function App() {
                       <AppBreadcrumbs />
                     </div>
                     <div className="flex items-center gap-2">
+                      <NotificationBell />
                       <ThemeToggle />
                       <UserMenu />
                     </div>
