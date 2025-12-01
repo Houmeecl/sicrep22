@@ -45,7 +45,7 @@ const userRoles = [
   { value: "auditor", label: "Auditor" },
   { value: "comite", label: "Comité" },
   { value: "proveedor", label: "Proveedor" },
-  { value: "cliente_mineria", label: "Cliente Minería" },
+  { value: "sustentabilidad_empresas", label: "Sustentabilidad Empresas" },
   { value: "viewer", label: "Viewer" },
   { value: "analista", label: "Analista" },
   { value: "coordinador", label: "Coordinador" },

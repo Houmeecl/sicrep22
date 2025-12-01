@@ -47,7 +47,7 @@ import EvaluadorDashboard from "@/pages/dashboards/EvaluadorDashboard";
 import AuditorDashboard from "@/pages/dashboards/AuditorDashboard";
 import ComiteDashboard from "@/pages/dashboards/ComiteDashboard";
 import ProveedorDashboard from "@/pages/dashboards/ProveedorDashboard";
-import ClienteMineriaDashboard from "@/pages/dashboards/ClienteMineriaDashboard";
+import SustentabilidadEmpresasDashboard from "@/pages/dashboards/SustentabilidadEmpresasDashboard";
 import ViewerDashboard from "@/pages/dashboards/ViewerDashboard";
 import AnalistaDashboard from "@/pages/dashboards/AnalistaDashboard";
 import CoordinadorDashboard from "@/pages/dashboards/CoordinadorDashboard";
@@ -186,9 +186,9 @@ function Router() {
           <ProveedorDashboard />
         </ProtectedRoute>
       </Route>
-      <Route path="/dashboard/cliente-mineria">
-        <ProtectedRoute allowedRoles={['cliente_mineria']}>
-          <ClienteMineriaDashboard />
+      <Route path="/dashboard/sustentabilidad-empresas">
+        <ProtectedRoute allowedRoles={['sustentabilidad_empresas']}>
+          <SustentabilidadEmpresasDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/dashboard/viewer">

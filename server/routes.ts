@@ -31,6 +31,8 @@ import { generateOfficialREPCertificate, generateEvaluationReport } from "./pdf-
 import { calculateESGMetrics, calculateAggregatedESG } from "./esg-calculator";
 import { generateESGReport } from "./esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
+import * as elasticsearch from "./elasticsearch";
+import { requirePermission } from "./permissions";
 
 // Helper to generate unique codes
 function generateCode(prefix: string, year: number, sequence: number): string {
@@ -80,21 +82,13 @@ export function registerRoutes(app: Express): Server {
   const certificationRequestService = new CertificationRequestService(storage);
 
   // Auth routes
+  // Public registration disabled for security
+  // Users must be created by administrators via /api/users
   app.post("/api/auth/register", async (req: Request, res: Response) => {
-    try {
-      const validatedData = insertUserSchema.parse(req.body);
-      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
-      
-      const user = await storage.createUser({
-        ...validatedData,
-        password: hashedPassword,
-      });
-      
-      const { password: _, ...userWithoutPassword } = user;
-      res.json(userWithoutPassword);
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
-    }
+    res.status(403).json({
+      message: "El registro público está deshabilitado. Contacte al administrador para crear una cuenta.",
+      code: "REGISTRATION_DISABLED"
+    });
   });
 
   app.post("/api/auth/login", async (req: Request, res: Response) => {
@@ -154,13 +148,31 @@ export function registerRoutes(app: Express): Server {
   app.post("/api/users", requireRole('admin'), async (req: Request, res: Response) => {
     try {
       const validatedData = insertUserSchema.parse(req.body);
-      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
-      
+
+      // Prevent non-admins from creating admin users (additional server-side check)
+      if (validatedData.role === 'admin' && req.session.user?.role !== 'admin') {
+        return res.status(403).json({
+          message: "Solo administradores pueden crear otros administradores"
+        });
+      }
+
+      const hashedPassword = await bcrypt.hash(validatedData.password, 12); // Higher salt rounds for security
+
       const user = await storage.createUser({
         ...validatedData,
         password: hashedPassword,
       });
-      
+
+      // Log user creation
+      await storage.createActivity({
+        type: "user_management",
+        title: `Usuario ${user.username} creado`,
+        description: `Rol: ${user.role}`,
+        userId: req.session.user?.id,
+        relatedId: user.id,
+        status: "info",
+      });
+
       const { password: _, ...userWithoutPassword } = user;
       res.status(201).json(userWithoutPassword);
     } catch (error: any) {
@@ -172,17 +184,70 @@ export function registerRoutes(app: Express): Server {
     try {
       const { id } = req.params;
       const updateData = { ...req.body };
-      
+
+      // Get the current user being updated
+      const currentUser = await storage.getUser(id);
+      if (!currentUser) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Prevent changing role to/from admin by non-admins (additional check)
+      if (updateData.role && updateData.role !== currentUser.role) {
+        if ((updateData.role === 'admin' || currentUser.role === 'admin') && req.session.user?.role !== 'admin') {
+          return res.status(403).json({
+            message: "Solo administradores pueden cambiar roles de administrador"
+          });
+        }
+
+        // Prevent removing the last active admin
+        if (currentUser.role === 'admin' && updateData.role !== 'admin') {
+          const allUsers = await storage.getAllUsers();
+          const activeAdmins = allUsers.filter((u: any) => u.role === 'admin' && u.active && u.id !== id);
+
+          if (activeAdmins.length === 0) {
+            return res.status(400).json({
+              message: "No se puede cambiar el rol del último administrador activo",
+              code: "LAST_ADMIN_PROTECTION"
+            });
+          }
+        }
+      }
+
+      // Prevent deactivating the last active admin
+      if (updateData.active === false && currentUser.role === 'admin' && currentUser.active) {
+        const allUsers = await storage.getAllUsers();
+        const activeAdmins = allUsers.filter((u: any) => u.role === 'admin' && u.active && u.id !== id);
+
+        if (activeAdmins.length === 0) {
+          return res.status(400).json({
+            message: "No se puede desactivar el último administrador activo",
+            code: "LAST_ADMIN_PROTECTION"
+          });
+        }
+      }
+
       // Hash password if it's being updated
       if (updateData.password) {
-        updateData.password = await bcrypt.hash(updateData.password, 10);
+        updateData.password = await bcrypt.hash(updateData.password, 12);
       }
-      
+
       const user = await storage.updateUser(id, updateData);
       if (!user) {
         return res.status(404).json({ message: "Usuario no encontrado" });
       }
-      
+
+      // Log role changes
+      if (updateData.role && updateData.role !== currentUser.role) {
+        await storage.createActivity({
+          type: "user_management",
+          title: `Rol de usuario actualizado: ${user.username}`,
+          description: `Cambio de rol: ${currentUser.role} → ${user.role}`,
+          userId: req.session.user?.id,
+          relatedId: user.id,
+          status: "warning",
+        });
+      }
+
       const { password: _, ...userWithoutPassword } = user;
       res.json(userWithoutPassword);
     } catch (error: any) {
@@ -280,7 +345,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/nfc-tags/:tagId", async (req: Request, res: Response) => {
+  app.get("/api/nfc-tags/:tagId", requirePermission('nfc:read', 'nfc:scan'), async (req: Request, res: Response) => {
     try {
       const { tagId } = req.params;
       const tag = await storage.getNFCTagByTagId(tagId);
@@ -303,20 +368,20 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post("/api/nfc-tags/:tagId/scan", async (req: Request, res: Response) => {
+  app.post("/api/nfc-tags/:tagId/scan", requirePermission('nfc:scan'), async (req: Request, res: Response) => {
     try {
       const { tagId } = req.params;
       const tag = await storage.getNFCTagByTagId(tagId);
-      
+
       if (!tag) {
         return res.status(404).json({ message: "Tag NFC no encontrado" });
       }
-      
+
       // Update tag activity
       const updatedTag = await storage.updateNFCTag(tag.id, {
         active: true,
       });
-      
+
       res.json(updatedTag);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -353,6 +418,19 @@ export function registerRoutes(app: Express): Server {
     try {
       const validatedData = insertProviderSchema.parse(req.body);
       const provider = await storage.createProvider(validatedData);
+
+      // Index in Elasticsearch
+      await elasticsearch.indexDocument(elasticsearch.INDICES.providers, provider.id, {
+        id: provider.id,
+        name: provider.name,
+        rut: provider.rut,
+        status: provider.status,
+        address: provider.address,
+        phone: provider.phone,
+        email: provider.email,
+        createdAt: provider.createdAt
+      });
+
       res.status(201).json(provider);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -386,14 +464,26 @@ export function registerRoutes(app: Express): Server {
     try {
       const validatedData = insertCPSSchema.parse(req.body);
       const cps = await storage.createCPS(validatedData);
-      
+
       await storage.createActivity({
         type: "CPS",
         title: `Nuevo CPS creado: ${cps.code}`,
         description: `${cps.material} - ${cps.type}`,
         status: "info",
       });
-      
+
+      // Index in Elasticsearch
+      await elasticsearch.indexDocument(elasticsearch.INDICES.cps, cps.id, {
+        id: cps.id,
+        code: cps.code,
+        material: cps.material,
+        type: cps.type,
+        weight: cps.weight,
+        recyclability: cps.recyclability,
+        description: cps.description,
+        createdAt: cps.createdAt
+      });
+
       res.status(201).json(cps);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -441,7 +531,33 @@ export function registerRoutes(app: Express): Server {
         relatedId: certification.id,
         status: "info",
       });
-      
+
+      // Index in Elasticsearch
+      const provider = await storage.getProvider(certification.providerId);
+      const cps = await storage.getCPS(certification.cpsId);
+      await elasticsearch.indexDocument(elasticsearch.INDICES.certifications, certification.id, {
+        id: certification.id,
+        code: certification.code,
+        providerId: certification.providerId,
+        providerName: provider?.name || '',
+        cpsId: certification.cpsId,
+        cpsCode: cps?.code || '',
+        materialType: cps?.material || '',
+        status: certification.status,
+        currentPhase: certification.currentPhase,
+        scoreTotal: certification.scoreTotal || 0,
+        scoreDocumentales: certification.scoreDocumentales || 0,
+        scoreOperativos: certification.scoreOperativos || 0,
+        scoreValorAgregado: certification.scoreValorAgregado || 0,
+        nfcTag: certification.nfcTag,
+        blockchainHash: certification.blockchainHash,
+        qrCode: certification.qrCode,
+        issuedAt: certification.issuedAt,
+        expiresAt: certification.expiresAt,
+        createdAt: certification.createdAt,
+        updatedAt: certification.updatedAt
+      });
+
       res.status(201).json(certification);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -982,7 +1098,28 @@ export function registerRoutes(app: Express): Server {
         relatedId: shipment.id,
         status: "info",
       });
-      
+
+      // Index in Elasticsearch
+      const provider = await storage.getProvider(providerId);
+      await elasticsearch.indexDocument(elasticsearch.INDICES.shipments, shipment.id, {
+        id: shipment.id,
+        code: shipment.code,
+        providerId: shipment.providerId,
+        providerName: provider?.name || '',
+        clientName: shipment.clientName,
+        clientRut: shipment.clientRut,
+        totalWeightGr: shipment.totalWeightGr,
+        recyclableWeightGr: shipment.recyclableWeightGr,
+        recyclabilityPercent: parseFloat(shipment.recyclabilityPercent),
+        recyclabilityLevel: shipment.recyclabilityLevel,
+        status: shipment.status,
+        qrCode: shipment.qrCode,
+        nfcTag: shipment.nfcTag,
+        blockchainHash: shipment.blockchainHash,
+        certifiedAt: shipment.certifiedAt,
+        createdAt: shipment.createdAt
+      });
+
       res.status(201).json({
         ...shipment,
         components: calculation.components,
@@ -1250,6 +1387,21 @@ export function registerRoutes(app: Express): Server {
       };
 
       const product = await storage.createProduct(productData);
+
+      // Index in Elasticsearch
+      const provider = await storage.getProvider(providerId);
+      await elasticsearch.indexDocument(elasticsearch.INDICES.products, product.id, {
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        code: product.code,
+        providerId: product.providerId,
+        providerName: provider?.name || '',
+        material: product.material,
+        status: product.status,
+        createdAt: product.createdAt
+      });
+
       res.status(201).json(product);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -1406,14 +1558,14 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post("/api/nfc-validations", async (req: Request, res: Response) => {
+  app.post("/api/nfc-validations", requirePermission('nfc:validate', 'nfc:scan'), async (req: Request, res: Response) => {
     try {
       const user = req.session.user;
       const validationData = {
         ...req.body,
         scannedBy: user?.id,
-        scannerName: user?.fullName || req.body.scannerName || "Anónimo",
-        scannerCompany: req.body.scannerCompany || "Anónimo",
+        scannerName: user?.fullName || req.body.scannerName,
+        scannerCompany: req.body.scannerCompany,
       };
 
       const validation = await storage.createValidation(validationData);
@@ -1549,6 +1701,144 @@ export function registerRoutes(app: Express): Server {
       });
     } catch (error: any) {
       console.error('Error rejecting certification request:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ========== ELASTICSEARCH SEARCH ROUTES ==========
+
+  // Global search across all entities
+  app.get("/api/search", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string;
+      const from = parseInt(req.query.from as string || '0');
+      const size = parseInt(req.query.size as string || '20');
+
+      if (!query || query.trim() === '') {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+
+      const results = await elasticsearch.globalSearch(query, from, size);
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Search certifications
+  app.get("/api/search/certifications", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string || '';
+      const from = parseInt(req.query.from as string || '0');
+      const size = parseInt(req.query.size as string || '20');
+      const filters: any = {};
+
+      if (req.query.status) filters.status = req.query.status;
+      if (req.query.providerId) filters.providerId = req.query.providerId;
+
+      const results = await elasticsearch.search(
+        elasticsearch.INDICES.certifications,
+        query,
+        filters,
+        from,
+        size
+      );
+
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Search providers
+  app.get("/api/search/providers", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string || '';
+      const from = parseInt(req.query.from as string || '0');
+      const size = parseInt(req.query.size as string || '20');
+      const filters: any = {};
+
+      if (req.query.status) filters.status = req.query.status;
+      if (req.query.type) filters.type = req.query.type;
+
+      const results = await elasticsearch.search(
+        elasticsearch.INDICES.providers,
+        query,
+        filters,
+        from,
+        size
+      );
+
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Search products
+  app.get("/api/search/products", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string || '';
+      const from = parseInt(req.query.from as string || '0');
+      const size = parseInt(req.query.size as string || '20');
+      const filters: any = {};
+
+      if (req.query.category) filters.category = req.query.category;
+      if (req.query.providerId) filters.providerId = req.query.providerId;
+
+      const results = await elasticsearch.search(
+        elasticsearch.INDICES.products,
+        query,
+        filters,
+        from,
+        size
+      );
+
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Search shipments
+  app.get("/api/search/shipments", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string || '';
+      const from = parseInt(req.query.from as string || '0');
+      const size = parseInt(req.query.size as string || '20');
+      const filters: any = {};
+
+      if (req.query.status) filters.status = req.query.status;
+      if (req.query.providerId) filters.providerId = req.query.providerId;
+
+      const results = await elasticsearch.search(
+        elasticsearch.INDICES.shipments,
+        query,
+        filters,
+        from,
+        size
+      );
+
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Autocomplete suggestions
+  app.get("/api/search/suggestions", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string;
+      const field = req.query.field as string || 'name';
+      const index = req.query.index as string || elasticsearch.INDICES.providers;
+
+      if (!query || query.trim() === '') {
+        return res.json([]);
+      }
+
+      const suggestions = await elasticsearch.getSuggestions(index, field, query, 5);
+      res.json(suggestions);
+    } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });

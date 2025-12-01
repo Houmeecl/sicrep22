@@ -1,11 +1,23 @@
 import { db } from "./db";
 import { users, providers, cpsCatalog, certifications, workflowHistory, nfcEvents, esgMetrics, activityLog, companies, nfcTags, shipments, packagingComponents } from "@shared/schema";
 import bcrypt from "bcrypt";
+import { randomBytes } from "crypto";
 
-async function seed() {
-  console.log("Seeding database...");
+/**
+ * Generate a secure random password
+ */
+function generateSecurePassword(length: number = 16): string {
+  return randomBytes(length).toString('base64').slice(0, length);
+}
 
-  // Clear existing data (order matters - delete child tables first)
+/**
+ * Seed mode: 'production' or 'development'
+ * Production: Only creates admin user with secure password
+ * Development: Creates multiple demo users with easy passwords
+ */
+const SEED_MODE = process.env.SEED_MODE || 'development';
+
+async function clearDatabase() {
   console.log("Clearing existing data...");
   await db.delete(nfcEvents);
   await db.delete(workflowHistory);
@@ -20,6 +32,41 @@ async function seed() {
   await db.delete(companies);
   await db.delete(users);
   console.log("✓ Data cleared");
+}
+
+async function seedProduction() {
+  console.log("📦 Seeding PRODUCTION database...\n");
+
+  await clearDatabase();
+
+  // Create only admin user with secure password
+  const adminPassword = process.env.ADMIN_PASSWORD || generateSecurePassword(24);
+  const hashedPassword = await bcrypt.hash(adminPassword, 12); // Higher salt rounds for production
+
+  const [adminUser] = await db.insert(users).values({
+    username: process.env.ADMIN_USERNAME || "admin",
+    password: hashedPassword,
+    email: process.env.ADMIN_EMAIL || "admin@sicrep.cl",
+    fullName: "Administrador SICREP",
+    role: "admin",
+    active: true,
+  }).returning();
+
+  console.log("✅ Admin user created");
+  console.log("\n📋 IMPORTANT - Save these credentials securely:");
+  console.log("=" .repeat(60));
+  console.log(`Username: ${adminUser.username}`);
+  console.log(`Password: ${adminPassword}`);
+  console.log(`Email: ${adminUser.email}`);
+  console.log("=" .repeat(60));
+  console.log("\n⚠️  This password will not be shown again!");
+  console.log("💡 Change it immediately after first login.\n");
+}
+
+async function seedDevelopment() {
+  console.log("🛠️  Seeding DEVELOPMENT database with demo data...\n");
+
+  await clearDatabase();
 
   // Create admin user
   const hashedPassword = await bcrypt.hash("admin123", 10);
@@ -32,7 +79,7 @@ async function seed() {
     active: true,
   }).returning();
 
-  console.log("✓ Admin user created");
+  console.log("✓ Admin user created (username: admin, password: admin123)");
 
   // Create additional users with different roles
   const evaluadorPassword = await bcrypt.hash("evaluador123", 10);
@@ -55,7 +102,7 @@ async function seed() {
     active: true,
   }).returning();
 
-  // Create DEMO user (proveedor role) - asociado a "Envases del Norte S.A."
+  // Create DEMO user (proveedor role)
   const demoPassword = await bcrypt.hash("demo123", 10);
   const [demoUser] = await db.insert(users).values({
     username: "sicrep@sicrep.cl",
@@ -78,7 +125,13 @@ async function seed() {
     active: true,
   }).returning();
 
-  console.log("✓ Additional users created (including DEMO)");
+  console.log("✓ Additional users created");
+  console.log("\n📋 Development credentials:");
+  console.log("  Admin:      admin / admin123");
+  console.log("  Evaluador:  evaluador1 / evaluador123");
+  console.log("  Auditor:    auditor1 / auditor123");
+  console.log("  Demo:       sicrep@sicrep.cl / demo123");
+  console.log("  CPS:        cps1 / cps123\n");
 
   // Create providers
   const providersData = [
@@ -525,7 +578,18 @@ async function seed() {
   console.log("  👤 Auditor:   username=auditor1,         password=auditor123   (Auditor)");
   console.log("  👤 CPS:       username=cps1,             password=cps123       (Especialista CPS)");
   console.log("\n💡 Usa el usuario DEMO (sicrep@sicrep.cl) para explorar el sistema completo");
-  
+}
+
+/**
+ * Main seed function - routes to production or development seed
+ */
+async function seed() {
+  if (SEED_MODE === 'production') {
+    await seedProduction();
+  } else {
+    await seedDevelopment();
+  }
+
   process.exit(0);
 }
 

@@ -8,7 +8,7 @@ export const ROLE_DASHBOARD_MAP: Record<string, string> = {
   auditor: "/dashboard/auditor",
   comite: "/dashboard/comite",
   proveedor: "/dashboard/proveedor",
-  cliente_mineria: "/dashboard/cliente-mineria",
+  sustentabilidad_empresas: "/dashboard/sustentabilidad-empresas",
   viewer: "/dashboard/viewer",
   analista: "/dashboard/analista",
   coordinador: "/dashboard/coordinador",

@@ -23,6 +23,24 @@ export interface ESGReportData {
 }
 
 /**
+ * Check if there's enough space on current page, add new page if needed
+ */
+function checkPageOverflow(
+  doc: jsPDF,
+  currentY: number,
+  requiredSpace: number,
+  pageHeight: number,
+  margin: number
+): number {
+  const bottomMargin = 30; // Reserve space for footer
+  if (currentY + requiredSpace > pageHeight - bottomMargin) {
+    doc.addPage();
+    return margin + 10; // Reset to top with small offset
+  }
+  return currentY;
+}
+
+/**
  * Generate comprehensive ESG Report with Copper Mark compliance
  * Based on real carbon footprint calculations and mining industry standards
  */
@@ -34,7 +52,7 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
   });
 
   const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 20;
   let yPos = margin;
 
@@ -201,6 +219,9 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
   yPos += metricsBoxHeight + 10;
 
   // =============== MATERIAL BREAKDOWN ===============
+  // Check if we need a new page for the table
+  yPos = checkPageOverflow(doc, yPos, 50, pageHeight, margin);
+
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
@@ -232,6 +253,9 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
   doc.setFontSize(8);
 
   data.esgMetrics.details.materialBreakdown.forEach((mat, index) => {
+    // Check if we need a new page before adding row
+    yPos = checkPageOverflow(doc, yPos, 6, pageHeight, margin);
+
     if (index % 2 === 0) {
       doc.setFillColor(250, 250, 250);
       doc.rect(margin, yPos, pageWidth - 2 * margin, 6, "F");
@@ -248,6 +272,8 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
   yPos += 6;
 
   // =============== METHODOLOGY ===============
+  yPos = checkPageOverflow(doc, yPos, 40, pageHeight, margin);
+
   doc.setFontSize(12);
   doc.setFont("helvetica", "bold");
   doc.text("Metodología de Cálculo", margin, yPos);
@@ -263,6 +289,7 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
   yPos += 5;
 
   data.esgMetrics.details.calculations.assumptions.forEach((assumption) => {
+    yPos = checkPageOverflow(doc, yPos, 4, pageHeight, margin);
     doc.text(`• ${assumption}`, margin + 8, yPos);
     yPos += 4;
   });
@@ -274,6 +301,7 @@ export async function generateESGReport(data: ESGReportData): Promise<Buffer> {
 
   doc.setFont("helvetica", "normal");
   data.esgMetrics.details.calculations.sources.forEach((source) => {
+    yPos = checkPageOverflow(doc, yPos, 4, pageHeight, margin);
     doc.text(`• ${source}`, margin + 8, yPos);
     yPos += 4;
   });

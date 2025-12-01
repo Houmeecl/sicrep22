@@ -10,6 +10,14 @@ export interface MaterialData {
   isRecycled?: boolean;
 }
 
+export interface TraceabilityData {
+  hasBlockchainHash?: boolean;
+  hasNFCTag?: boolean;
+  nfcEventsCount?: number;
+  documentsCount?: number;
+  requiredDocumentsCount?: number;
+}
+
 export interface ESGMetrics {
   absoluteEmissions: number; // kg CO2e (actual emissions)
   avoidedEmissions: number; // kg CO2e (emissions avoided through recycling)
@@ -19,6 +27,7 @@ export interface ESGMetrics {
   wasteReduced: number; // kg
   recyclabilityScore: number; // 0-100
   copperMarkScore: number; // 0-100
+  traceabilityScore: number; // 0-100
   details: {
     materialBreakdown: MaterialBreakdownMetric[];
     calculations: CalculationDetails;
@@ -233,9 +242,55 @@ export function calculateCopperMarkScore(metrics: {
 }
 
 /**
+ * Calculate traceability score based on blockchain, NFC, and documentation
+ * Score breakdown:
+ * - Blockchain hash: 20 points
+ * - NFC tag: 20 points
+ * - NFC events (>5 events): 30 points (scaled)
+ * - Documentation completeness: 30 points
+ */
+export function calculateTraceabilityScore(data?: TraceabilityData): number {
+  if (!data) {
+    // Default minimal score if no data provided
+    return 50;
+  }
+
+  let score = 0;
+
+  // Blockchain implementation (20 points)
+  if (data.hasBlockchainHash) {
+    score += 20;
+  }
+
+  // NFC tag assigned (20 points)
+  if (data.hasNFCTag) {
+    score += 20;
+  }
+
+  // NFC events count (30 points max, scaled)
+  if (data.nfcEventsCount !== undefined) {
+    const eventScore = Math.min(data.nfcEventsCount / 5, 1) * 30;
+    score += eventScore;
+  }
+
+  // Documentation completeness (30 points)
+  if (data.documentsCount !== undefined && data.requiredDocumentsCount !== undefined) {
+    const docCompleteness = data.requiredDocumentsCount > 0
+      ? Math.min(data.documentsCount / data.requiredDocumentsCount, 1)
+      : 0;
+    score += docCompleteness * 30;
+  }
+
+  return Math.round(score * 100) / 100;
+}
+
+/**
  * Calculate complete ESG metrics for a certification
  */
-export function calculateESGMetrics(materials: MaterialData[]): ESGMetrics {
+export function calculateESGMetrics(
+  materials: MaterialData[],
+  traceabilityData?: TraceabilityData
+): ESGMetrics {
   const carbonData = calculateCarbonFootprint(materials);
   const waterSaved = calculateWaterSaved(materials);
   const energySaved = calculateEnergySaved(materials);
@@ -255,11 +310,16 @@ export function calculateESGMetrics(materials: MaterialData[]): ESGMetrics {
   const baselineWater = totalWeight * 200; // 200L per kg virgin material
   const baselineEnergy = totalWeight * 10; // 10 kWh per kg virgin material
 
-  // Normalize metrics to 0-100 scale
+  // Calculate actual consumption (what we're using)
+  const actualWater = baselineWater - waterSaved;
+  const actualEnergy = baselineEnergy - energySaved;
+
+  // Normalize metrics to 0-100 scale (higher score = better performance)
+  // All metrics normalized consistently: score = (baseline - actual) / baseline * 100
   const carbonReductionScore = normalizeMetric(carbonData.absoluteEmissions, baselineCO2);
-  const waterEfficiencyScore = normalizeMetric(totalWeight * 200 - waterSaved, baselineWater);
-  const energyEfficiencyScore = normalizeMetric(totalWeight * 10 - energySaved, baselineEnergy);
-  const traceabilityScore = 85; // Based on blockchain + NFC implementation
+  const waterEfficiencyScore = normalizeMetric(actualWater, baselineWater);
+  const energyEfficiencyScore = normalizeMetric(actualEnergy, baselineEnergy);
+  const traceabilityScore = calculateTraceabilityScore(traceabilityData);
 
   const copperMarkScore = calculateCopperMarkScore({
     recyclabilityScore: weightedRecyclability,
@@ -296,6 +356,7 @@ export function calculateESGMetrics(materials: MaterialData[]): ESGMetrics {
     wasteReduced,
     recyclabilityScore: Math.round(weightedRecyclability * 100) / 100,
     copperMarkScore,
+    traceabilityScore,
     details: {
       materialBreakdown,
       calculations: {
@@ -306,6 +367,7 @@ export function calculateESGMetrics(materials: MaterialData[]): ESGMetrics {
           "Recyclability linearly reduces impact between virgin and recycled factors",
           "Copper Mark scoring: Recyclability 25%, Carbon 30%, Water 20%, Energy 15%, Traceability 10%",
           "All Copper Mark components normalized to 0-100 scale before weighting",
+          "Traceability score: Blockchain 20pts, NFC 20pts, NFC Events 30pts (scaled), Documentation 30pts",
         ],
         sources: [
           "IPCC Guidelines for National Greenhouse Gas Inventories",
