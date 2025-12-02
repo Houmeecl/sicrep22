@@ -5,6 +5,12 @@
 SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibility) compliance certification in Chile, targeting the mining industry and its suppliers. The system facilitates end-to-end certification for packaging materials under Law 20.920, with specialized features for providers handling less than 300kg annually. It addresses the legal requirement for accurate weight/materiality data reporting to RETC, mitigating potential fines.
 
 **Latest Updates (December 2025):**
+- ✅ **NEW: Sistema de Logging Centralizado** - `server/logger.ts`
+  - Logger unificado reemplazando todos los console.log
+  - Modo desarrollo: logs coloridos con timestamps
+  - Modo producción: logs estructurados JSON-ready
+  - Servicios refactorizados: blockchainService, firmaGobService, emailService, elasticsearch, config-validator
+  - Namespaced loggers para cada servicio (ej: `logger.service('blockchain')`)
 - ✅ **NEW: Sistema de Notificaciones In-App** - Campana de notificaciones en el header
   - NotificationBell component con badge de contador de no leídas
   - Popover con lista de notificaciones, marcar como leídas, eliminar
