@@ -27,6 +27,7 @@ import {
   ClipboardCheck,
   Settings,
   BarChart,
+  Activity,
   type LucideIcon
 } from "lucide-react";
 import {
@@ -56,6 +57,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Settings,
   BarChart,
   ClipboardCheck,
+  Activity,
 };
 
 const CATEGORY_LABELS: Record<PanelCategory, string> = {

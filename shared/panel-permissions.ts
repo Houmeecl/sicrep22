@@ -21,7 +21,9 @@ export type PanelId =
   | 'packaging'
   | 'shipments'
   | 'validate-qr'
-  | 'validate-nfc';
+  | 'validate-nfc'
+  | 'monitoreo'
+  | 'control';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -188,6 +190,24 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     category: 'administracion',
     isAdmin: true,
   },
+  {
+    id: 'monitoreo',
+    name: 'Monitoreo',
+    path: '/monitoreo',
+    icon: 'Activity',
+    description: 'Panel de monitoreo ESG en tiempo real',
+    category: 'administracion',
+    isAdmin: true,
+  },
+  {
+    id: 'control',
+    name: 'Control',
+    path: '/control',
+    icon: 'Settings',
+    description: 'Control y administración del sistema',
+    category: 'administracion',
+    isAdmin: true,
+  },
 ];
 
 /**
@@ -213,6 +233,8 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'solicitudes',
     'validate-qr',
     'validate-nfc',
+    'monitoreo',
+    'control',
   ],
   gerente_general: [
     'dashboard',
@@ -224,6 +246,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'manual',
     'procedimientos',
     'traceability',
+    'monitoreo',
   ],
   manager_operaciones: [
     'dashboard',
@@ -235,6 +258,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'reports',
     'procedimientos',
     'traceability',
+    'monitoreo',
   ],
   cps: ['dashboard', 'cps', 'certifications', 'packaging', 'procedimientos'],
   evaluador: ['dashboard', 'certifications', 'cps', 'procedimientos'],
