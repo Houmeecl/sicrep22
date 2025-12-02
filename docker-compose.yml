@@ -1,0 +1,96 @@
+# SICREP - Sistema de Certificación REP
+# Docker Compose para ambiente de desarrollo y producción
+
+version: '3.8'
+
+services:
+  # ============================================
+  # Base de datos PostgreSQL
+  # ============================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: sicrep-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sicrep
+      POSTGRES_USER: sicrep_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sicrep_secure_password_2024}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sicrep_user -d sicrep"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sicrep-network
+
+  # ============================================
+  # Aplicación SICREP (Desarrollo)
+  # ============================================
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: sicrep-app-dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      DATABASE_URL: postgresql://sicrep_user:${POSTGRES_PASSWORD}@postgres:5432/sicrep
+      SESSION_SECRET: ${SESSION_SECRET}
+    ports:
+      - "3000:5000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - sicrep-network
+    profiles:
+      - development
+
+  # ============================================
+  # Aplicación SICREP (Producción)
+  # ============================================
+  app-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: sicrep-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DATABASE_URL: postgresql://sicrep_user:${POSTGRES_PASSWORD}@postgres:5432/sicrep
+      SESSION_SECRET: ${SESSION_SECRET}
+    ports:
+      - "5000:5000"
+    networks:
+      - sicrep-network
+    profiles:
+      - production
+
+# ============================================
+# Volúmenes persistentes
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+
+# ============================================
+# Red interna
+# ============================================
+networks:
+  sicrep-network:
+    driver: bridge

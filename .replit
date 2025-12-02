@@ -12,11 +12,7 @@ build = ["npm", "run", "build"]
 run = ["npm", "run", "start"]
 
 [[ports]]
-localPort = 5000
-
-[[ports]]
 localPort = 5001
-externalPort = 5000
 
 [[ports]]
 localPort = 5002

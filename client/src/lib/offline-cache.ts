@@ -120,11 +120,12 @@ class OfflineCacheService {
 
       const transaction = this.db.transaction([STORE_NAME], 'readonly');
       const store = transaction.objectStore(STORE_NAME);
-      const index = store.index('synced');
-      const request = index.getAll(false);
+      const request = store.getAll();
 
       request.onsuccess = () => {
-        resolve(request.result as CachedNFCScan[]);
+        const allScans = request.result as CachedNFCScan[];
+        const unsynced = allScans.filter(scan => !scan.synced);
+        resolve(unsynced);
       };
 
       request.onerror = () => {
