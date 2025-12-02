@@ -53,13 +53,17 @@ class Logger {
   }
 
   error(message: string, error?: Error | unknown, options?: LogOptions): void {
-    const errorData = error instanceof Error 
-      ? { error: error.message, stack: error.stack }
-      : { error: String(error) };
+    let errorData: Record<string, unknown> | undefined;
+    
+    if (error !== undefined) {
+      errorData = error instanceof Error 
+        ? { error: error.message, stack: error.stack }
+        : { error: String(error) };
+    }
     
     console.error(this.formatMessage('error', message, {
       ...options,
-      data: { ...options?.data, ...errorData },
+      data: errorData ? { ...options?.data, ...errorData } : options?.data,
     }));
   }
 
