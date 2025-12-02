@@ -1,0 +1,58 @@
+# Dependencias
+node_modules
+.npm
+
+# Build
+dist
+*.tgz
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Git
+.git
+.gitignore
+
+# Replit específico
+.replit
+replit.nix
+.cache
+.config
+
+# Archivos temporales
+tmp
+temp
+*.tmp
+
+# Tests
+coverage
+.nyc_output
+
+# Docker
+Dockerfile*
+docker-compose*
+.docker
+
+# Documentación (opcional - remover si se necesita)
+*.md
+!README.md
+
+# Archivos de desarrollo
+.env.local
+.env.development
+.env.test
+
+# Backups
+*.bak
+*.backup

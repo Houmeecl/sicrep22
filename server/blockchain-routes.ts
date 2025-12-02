@@ -5,7 +5,7 @@
 
 import type { Express } from "express";
 import { db } from "./db";
-import { certifications, nfcEvents } from "@shared/schema";
+import { certifications, nfcEvents, providers, users } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import {
   createBlock,
@@ -28,12 +28,7 @@ export function registerBlockchainRoutes(app: Express) {
 
       // Buscar certificación
       const cert = await db.query.certifications.findFirst({
-        where: eq(certifications.code, certificationCode),
-        with: {
-          provider: true,
-          evaluator: true,
-          auditor: true
-        }
+        where: eq(certifications.code, certificationCode)
       });
 
       if (!cert) {
@@ -41,6 +36,16 @@ export function registerBlockchainRoutes(app: Express) {
           error: "Certificación no encontrada"
         });
       }
+
+      // Buscar proveedor relacionado
+      const provider = await db.query.providers.findFirst({
+        where: eq(providers.id, cert.providerId)
+      });
+
+      // Buscar evaluador si está asignado
+      const evaluator = cert.assignedTo ? await db.query.users.findFirst({
+        where: eq(users.id, cert.assignedTo)
+      }) : null;
 
       // Buscar eventos NFC relacionados
       const events = await db.query.nfcEvents.findMany({
@@ -57,8 +62,8 @@ export function registerBlockchainRoutes(app: Express) {
         {
           action: "CREATED",
           certificationCode: cert.code,
-          providerName: cert.provider?.companyName || "Unknown",
-          providerRut: cert.provider?.rut || "",
+          providerName: provider?.name || "Unknown",
+          providerRut: provider?.rut || "",
           status: cert.status,
           timestamp: cert.createdAt ? new Date(cert.createdAt).getTime() : Date.now()
         },
@@ -74,7 +79,7 @@ export function registerBlockchainRoutes(app: Express) {
           {
             action: "EVALUATED",
             certificationCode: cert.code,
-            evaluator: cert.evaluator?.name || "Unknown",
+            evaluator: evaluator?.fullName || "Unknown",
             scoreDocumentales: cert.scoreDocumentales || 0,
             scoreOperativos: cert.scoreOperativos || 0,
             scoreValorAgregado: cert.scoreValorAgregado || 0,
@@ -215,10 +220,7 @@ export function registerBlockchainRoutes(app: Express) {
       const { hash } = req.params;
 
       const cert = await db.query.certifications.findFirst({
-        where: eq(certifications.blockchainHash, hash),
-        with: {
-          provider: true
-        }
+        where: eq(certifications.blockchainHash, hash)
       });
 
       if (!cert) {
@@ -227,9 +229,14 @@ export function registerBlockchainRoutes(app: Express) {
         });
       }
 
+      // Buscar proveedor relacionado
+      const provider = await db.query.providers.findFirst({
+        where: eq(providers.id, cert.providerId)
+      });
+
       res.json({
         certificationCode: cert.code,
-        providerName: cert.provider?.companyName,
+        providerName: provider?.name,
         status: cert.status,
         hash: cert.blockchainHash,
         createdAt: cert.createdAt
