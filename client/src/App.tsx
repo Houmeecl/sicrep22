@@ -58,6 +58,8 @@ import CoordinadorDashboard from "@/pages/dashboards/CoordinadorDashboard";
 import TecnicoDashboard from "@/pages/dashboards/TecnicoDashboard";
 import InspectorDashboard from "@/pages/dashboards/InspectorDashboard";
 import SupervisorDashboard from "@/pages/dashboards/SupervisorDashboard";
+import MonitoreoDashboard from "@/pages/dashboards/MonitoreoDashboard";
+import ControlDashboard from "@/pages/dashboards/ControlDashboard";
 
 function Router() {
   return (
@@ -223,6 +225,18 @@ function Router() {
       <Route path="/dashboard/supervisor">
         <ProtectedRoute allowedRoles={['supervisor']}>
           <SupervisorDashboard />
+        </ProtectedRoute>
+      </Route>
+
+      {/* Monitoring and Control Panels */}
+      <Route path="/monitoreo">
+        <ProtectedRoute allowedRoles={['admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitoreoDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/control">
+        <ProtectedRoute allowedRoles={['admin']}>
+          <ControlDashboard />
         </ProtectedRoute>
       </Route>
       
