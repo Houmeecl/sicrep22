@@ -1,4 +1,4 @@
-import jsPDF from "jspdf";
+import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -32,195 +32,224 @@ export interface GreenBondCertificateData {
 /**
  * Generates an official Green Bond, Carbon Token, and ESG Crypto certificate.
  * The design is formal, secure, and suitable for financial instruments.
+ * Uses PDFKit for Node.js server-side PDF generation.
  */
 export async function generateGreenBondCertificate(data: GreenBondCertificateData): Promise<Buffer> {
-  const doc = new jsPDF({
-    orientation: "landscape",
-    unit: "mm",
-    format: "letter",
-  });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        layout: "landscape",
+        size: "LETTER",
+        margins: { top: 15, bottom: 15, left: 15, right: 15 },
+      });
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 15;
+      const chunks: Buffer[] = [];
+      doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
 
-  // =============== Certificate Background & Border ===============
-  doc.setFillColor(245, 248, 250); // Light grey-blue background
-  doc.rect(0, 0, pageWidth, pageHeight, "F");
+      const pageWidth = doc.page.width;
+      const pageHeight = doc.page.height;
+      const margin = 15;
 
-  doc.setDrawColor(0, 82, 33); // Dark green border
-  doc.setLineWidth(1.5);
-  doc.rect(margin / 2, margin / 2, pageWidth - margin, pageHeight - margin);
+      // Background
+      doc.rect(0, 0, pageWidth, pageHeight).fill("#f5f8fa");
 
-  // =============== Header ===============
-  doc.setTextColor(0, 82, 33);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(28);
-  doc.text("CERTIFICADO DE BONO VERDE Y TOKEN DE CARBONO", pageWidth / 2, margin + 15, { align: "center" });
+      // Border
+      doc.lineWidth(1.5);
+      doc.strokeColor("#005221");
+      doc.rect(margin / 2, margin / 2, pageWidth - margin, pageHeight - margin).stroke();
 
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "normal");
-  doc.text("Emitido por SICREP - Sistema de Cumplimiento REP Chile", pageWidth / 2, margin + 25, { align: "center" });
+      // Header
+      doc.fillColor("#005221");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(24);
+      doc.text("CERTIFICADO DE BONO VERDE Y TOKEN DE CARBONO", 0, margin + 15, { 
+        align: "center",
+        width: pageWidth 
+      });
 
-  // =============== Certificate Details ===============
-  let yPos = margin + 45;
-  doc.setFontSize(12);
-  doc.setTextColor(0, 0, 0);
+      doc.fontSize(12);
+      doc.font("Helvetica");
+      doc.text("Emitido por SICREP - Sistema de Cumplimiento REP Chile", 0, margin + 40, { 
+        align: "center",
+        width: pageWidth 
+      });
 
-  // Project Information
-  doc.setFont("helvetica", "bold");
-  doc.text("Proyecto:", margin, yPos);
-  doc.setFont("helvetica", "normal");
-  doc.text(data.projectName, margin + 40, yPos);
+      // Certificate Details
+      let yPos = margin + 70;
+      doc.fontSize(11);
+      doc.fillColor("#000000");
 
-  yPos += 10;
-  doc.setFont("helvetica", "bold");
-  doc.text("ID de Proyecto:", margin, yPos);
-  doc.setFont("helvetica", "normal");
-  doc.text(data.projectId, margin + 40, yPos);
-  
-  // Issuer Information
-  yPos += 10;
-  doc.setFont("helvetica", "bold");
-  doc.text("Emitido a:", margin, yPos);
-  doc.setFont("helvetica", "normal");
-  doc.text(data.issuerName, margin + 40, yPos);
+      // Project Information
+      doc.font("Helvetica-Bold");
+      doc.text("Proyecto:", margin + 10, yPos);
+      doc.font("Helvetica");
+      doc.text(data.projectName, margin + 80, yPos);
 
-  // Carbon Credits
-  yPos += 15;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.text("Créditos de Carbono (tCO2e):", margin, yPos);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(18);
-  doc.text(data.carbonCredits.toFixed(2), margin + 80, yPos);
+      yPos += 18;
+      doc.font("Helvetica-Bold");
+      doc.text("ID de Proyecto:", margin + 10, yPos);
+      doc.font("Helvetica");
+      doc.text(data.projectId, margin + 80, yPos);
 
-  // ESG Impact cards
-  yPos += 15;
-  doc.setFontSize(12);
-  doc.setFont("helvetica", "bold");
-  doc.text("Impacto ESG Auditado", margin, yPos);
-  yPos += 5;
+      yPos += 18;
+      doc.font("Helvetica-Bold");
+      doc.text("Emitido a:", margin + 10, yPos);
+      doc.font("Helvetica");
+      doc.text(data.issuerName, margin + 80, yPos);
 
-  const cardWidth = (pageWidth - 2 * margin - 10) / 3;
-  const cardHeight = 28;
-  data.esgImpact.slice(0, 3).forEach((impact, index) => {
-    const cardX = margin + index * (cardWidth + 5);
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(0, 82, 33);
-    doc.rect(cardX, yPos, cardWidth, cardHeight, "FD");
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.text(`${impact.metric}: ${impact.value} ${impact.unit}`, cardX + 3, yPos + 8);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text(impact.description, cardX + 3, yPos + 15, { maxWidth: cardWidth - 6 });
-  });
+      // Carbon Credits
+      yPos += 25;
+      doc.font("Helvetica-Bold");
+      doc.fontSize(14);
+      doc.text("Créditos de Carbono (tCO2e):", margin + 10, yPos);
+      doc.fontSize(16);
+      doc.text(data.carbonCredits.toFixed(2), margin + 180, yPos);
 
-  yPos += cardHeight + 15;
+      // ESG Impact
+      yPos += 30;
+      doc.fontSize(11);
+      doc.font("Helvetica-Bold");
+      doc.text("Impacto ESG Auditado", margin + 10, yPos);
+      
+      yPos += 15;
+      const cardWidth = (pageWidth - 2 * margin - 40) / 3;
+      const cardHeight = 60;
+      
+      data.esgImpact.slice(0, 3).forEach((impact, index) => {
+        const cardX = margin + 10 + index * (cardWidth + 10);
+        
+        doc.rect(cardX, yPos, cardWidth, cardHeight)
+          .fillAndStroke("#ffffff", "#005221");
+        
+        doc.fillColor("#000000");
+        doc.font("Helvetica-Bold");
+        doc.fontSize(9);
+        doc.text(`${impact.metric}: ${impact.value} ${impact.unit}`, cardX + 5, yPos + 8, {
+          width: cardWidth - 10
+        });
+        
+        doc.font("Helvetica");
+        doc.fontSize(8);
+        doc.text(impact.description, cardX + 5, yPos + 25, {
+          width: cardWidth - 10,
+          height: cardHeight - 30
+        });
+      });
 
-  // =============== Blockchain & Tokenization ===============
-  doc.setFillColor(230, 245, 233); // Light green background for this section
-  doc.rect(margin, yPos - 5, pageWidth - 2 * margin, 35, "F");
+      yPos += cardHeight + 20;
 
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text("TOKENIZACIÓN Y TRAZABILIDAD BLOCKCHAIN", margin + 5, yPos);
-  
-  yPos += 10;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text(`ID de Tokenización: ${data.tokenizationId}`, margin + 5, yPos);
-  
-  yPos += 8;
-  doc.text(`Hash Blockchain (Polygon): ${data.blockchainHash}`, margin + 5, yPos);
+      // Blockchain & Tokenization Section
+      doc.rect(margin + 10, yPos - 5, pageWidth - 2 * margin - 20, 55)
+        .fill("#e6f5e9");
 
-  // ODS Alignment
-  yPos += 18;
-  doc.setFillColor(240, 240, 240);
-  doc.rect(margin, yPos, pageWidth - 2 * margin - 60, 30, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("Alineación a los ODS (Agenda 2030)", margin + 5, yPos + 7);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  let odsY = yPos + 14;
-  const odsTextWidth = pageWidth - 2 * margin - 70;
-  data.sdgAlignment.forEach((ods) => {
-    doc.text(`• ${ods.goal}: ${ods.description} (${ods.impact})`, margin + 5, odsY, { maxWidth: odsTextWidth });
-    odsY += 5;
-  });
-  const qrSectionY = odsY + 10;
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(11);
+      doc.text("TOKENIZACIÓN Y TRAZABILIDAD BLOCKCHAIN", margin + 15, yPos + 5);
 
-  // =============== QR Code for Verification ===============
-  try {
-    const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
-    const qrDataUrl = await QRCode.toDataURL(
-      `${baseUrl}/verify-bond/${data.certificateId}`,
-      {
-        errorCorrectionLevel: "H",
-        margin: 1,
-        width: 250,
+      doc.font("Helvetica");
+      doc.fontSize(9);
+      doc.text(`ID de Tokenización: ${data.tokenizationId}`, margin + 15, yPos + 22);
+      doc.text(`Hash Blockchain (Polygon): ${data.blockchainHash}`, margin + 15, yPos + 36);
+
+      yPos += 65;
+
+      // ODS Alignment
+      doc.rect(margin + 10, yPos, pageWidth - 2 * margin - 100, 50)
+        .fill("#f0f0f0");
+
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(10);
+      doc.text("Alineación a los ODS (Agenda 2030)", margin + 15, yPos + 8);
+
+      doc.font("Helvetica");
+      doc.fontSize(8);
+      let odsY = yPos + 22;
+      data.sdgAlignment.slice(0, 3).forEach((ods) => {
+        doc.text(`• ${ods.goal}: ${ods.description} (${ods.impact})`, margin + 15, odsY, {
+          width: pageWidth - 2 * margin - 120
+        });
+        odsY += 10;
+      });
+
+      // QR Code
+      try {
+        const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
+        const qrDataUrl = await QRCode.toDataURL(
+          `${baseUrl}/verify-bond/${data.certificateId}`,
+          {
+            errorCorrectionLevel: "H",
+            margin: 1,
+            width: 250,
+          }
+        );
+        doc.image(qrDataUrl, pageWidth - margin - 80, yPos - 10, { width: 60, height: 60 });
+        doc.fontSize(7);
+        doc.text("Escanear para verificar", pageWidth - margin - 80, yPos + 52, { width: 60, align: "center" });
+      } catch (error) {
+        console.error("Error generating QR code:", error);
       }
-    );
-    doc.addImage(qrDataUrl, "PNG", pageWidth - margin - 50, qrSectionY - 45, 45, 45);
-    doc.setFontSize(8);
-    doc.text("Escanear para verificar", pageWidth - margin - 48, qrSectionY + 2);
-  } catch (error) {
-    console.error("Error generating QR code:", error);
-  }
 
-  // =============== Dates and Signatures ===============
-  yPos = pageHeight - margin - 25;
-  doc.setFontSize(10);
-  
-  // Dates
-  doc.text(`Fecha de Emisión: ${format(data.issuedAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`, margin, yPos);
-  doc.text(`Fecha de Expiración: ${format(data.expiresAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`, margin, yPos + 8);
-  
-  // Signature
-  const signatureX = pageWidth / 2 - 30;
-  doc.line(signatureX, yPos, signatureX + 60, yPos);
-  doc.text("Firma Autorizada", signatureX + 10, yPos + 8);
-  doc.text("SICREP Chile", signatureX + 18, yPos + 13);
-  if (data.digitalSignature) {
-    doc.setFontSize(8);
-    doc.setFont("helvetica", "normal");
-    doc.text(
-      `Hash Documento: ${data.digitalSignature.documentHash.substring(0, 46)}...`,
-      margin,
-      yPos - 10
-    );
-    doc.text(
-      `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 46)}...`,
-      margin,
-      yPos - 4
-    );
-    doc.text(
-      `Firmado por ${data.digitalSignature.signedBy} el ${format(data.digitalSignature.signedAt, "dd/MM/yyyy HH:mm", { locale: es })}`,
-      pageWidth / 2 + 50,
-      yPos - 4
-    );
-  }
-  
-  // Official Seal Placeholder
-  doc.setDrawColor(0, 82, 33);
-  doc.setFillColor(230, 245, 233);
-  doc.circle(pageWidth - margin - 25, pageHeight - margin - 35, 15, "FD");
-  doc.setTextColor(0, 82, 33);
-  doc.setFont("helvetica", "bold");
-  doc.text("SELLO", pageWidth - margin - 30, pageHeight - margin - 35);
-  doc.text("SICREP", pageWidth - margin - 32, pageHeight - margin - 30);
-  
-  // =============== Footer ===============
-  doc.setTextColor(100);
-  doc.setFontSize(8);
-  doc.text(
-    `Certificado ID: ${data.certificateId}. La validez de este certificado está registrada en la blockchain de Polygon.`,
-    pageWidth / 2,
-    pageHeight - margin / 2 - 5,
-    { align: "center" }
-  );
+      // Dates and Signatures
+      yPos = pageHeight - margin - 60;
+      doc.fontSize(9);
 
-  return Buffer.from(doc.output("arraybuffer"));
+      doc.text(`Fecha de Emisión: ${format(data.issuedAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`, margin + 10, yPos);
+      doc.text(`Fecha de Expiración: ${format(data.expiresAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`, margin + 10, yPos + 12);
+
+      // Signature line
+      const signatureX = pageWidth / 2 - 50;
+      doc.moveTo(signatureX, yPos + 5).lineTo(signatureX + 100, yPos + 5).stroke();
+      doc.fontSize(9);
+      doc.text("Firma Autorizada", signatureX, yPos + 10, { width: 100, align: "center" });
+      doc.text("SICREP Chile", signatureX, yPos + 22, { width: 100, align: "center" });
+
+      // Digital signature info
+      if (data.digitalSignature) {
+        doc.fontSize(7);
+        doc.text(
+          `Hash Documento: ${data.digitalSignature.documentHash.substring(0, 50)}...`,
+          margin + 10,
+          yPos - 20
+        );
+        doc.text(
+          `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 50)}...`,
+          margin + 10,
+          yPos - 10
+        );
+        doc.text(
+          `Firmado por ${data.digitalSignature.signedBy} el ${format(data.digitalSignature.signedAt, "dd/MM/yyyy HH:mm", { locale: es })}`,
+          pageWidth / 2 + 80,
+          yPos - 10
+        );
+      }
+
+      // Official Seal
+      doc.circle(pageWidth - margin - 50, pageHeight - margin - 60, 20)
+        .fillAndStroke("#e6f5e9", "#005221");
+      
+      doc.fillColor("#005221");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(8);
+      doc.text("SELLO", pageWidth - margin - 65, pageHeight - margin - 65, { width: 30, align: "center" });
+      doc.text("SICREP", pageWidth - margin - 65, pageHeight - margin - 55, { width: 30, align: "center" });
+
+      // Footer
+      doc.fillColor("#666666");
+      doc.fontSize(7);
+      doc.text(
+        `Certificado ID: ${data.certificateId}. La validez de este certificado está registrada en la blockchain de Polygon.`,
+        0,
+        pageHeight - margin - 5,
+        { align: "center", width: pageWidth }
+      );
+
+      doc.end();
+    } catch (error) {
+      reject(error);
+    }
+  });
 }

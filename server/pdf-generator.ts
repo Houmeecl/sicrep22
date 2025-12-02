@@ -1,4 +1,4 @@
-import jsPDF from "jspdf";
+import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -36,394 +36,360 @@ export interface CertificationPDFData {
 /**
  * Generates an official REP certification PDF according to Chilean Law 20.920
  * Format includes official headers, scoring breakdown, NFC/QR codes, and legal compliance
+ * Uses PDFKit for Node.js server-side PDF generation.
  */
 export async function generateOfficialREPCertificate(data: CertificationPDFData): Promise<Buffer> {
-  const doc = new jsPDF({
-    orientation: "portrait",
-    unit: "mm",
-    format: "letter",
-  });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        layout: "portrait",
+        size: "LETTER",
+        margins: { top: 20, bottom: 20, left: 20, right: 20 },
+      });
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 20;
-  let yPos = margin;
+      const chunks: Buffer[] = [];
+      doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
 
-  // =============== HEADER - Official REP Logo & Title ===============
-  doc.setFillColor(22, 101, 52); // Dark green
-  doc.rect(0, 0, pageWidth, 35, "F");
+      const pageWidth = doc.page.width;
+      const pageHeight = doc.page.height;
+      const margin = 20;
+      let yPos = margin;
 
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(24);
-  doc.setFont("helvetica", "bold");
-  doc.text("REPÚBLICA DE CHILE", pageWidth / 2, 12, { align: "center" });
+      // =============== HEADER - Official REP Logo & Title ===============
+      doc.rect(0, 0, pageWidth, 35).fill("#166534");
 
-  doc.setFontSize(16);
-  doc.text("MINISTERIO DEL MEDIO AMBIENTE", pageWidth / 2, 20, { align: "center" });
+      doc.fillColor("#ffffff");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(24);
+      doc.text("REPÚBLICA DE CHILE", 0, 12, { align: "center", width: pageWidth });
 
-  doc.setFontSize(14);
-  doc.text("CERTIFICACIÓN REP - LEY 20.920", pageWidth / 2, 28, { align: "center" });
+      doc.fontSize(16);
+      doc.text("MINISTERIO DEL MEDIO AMBIENTE", 0, 32, { align: "center", width: pageWidth });
 
-  yPos = 45;
+      doc.fontSize(14);
+      doc.text("CERTIFICACIÓN REP - LEY 20.920", 0, 50, { align: "center", width: pageWidth });
 
-  // =============== Document Title ===============
-  doc.setTextColor(0, 0, 0);
-  doc.setFontSize(18);
-  doc.setFont("helvetica", "bold");
-  doc.text("CERTIFICADO DE CUMPLIMIENTO REP", pageWidth / 2, yPos, { align: "center" });
-  yPos += 10;
+      yPos = 75;
 
-  doc.setFontSize(12);
-  doc.setFont("helvetica", "normal");
-  doc.text(`N° ${data.code}`, pageWidth / 2, yPos, { align: "center" });
-  yPos += 15;
+      // =============== Document Title ===============
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(18);
+      doc.text("CERTIFICADO DE CUMPLIMIENTO REP", 0, yPos, { align: "center", width: pageWidth });
+      yPos += 20;
 
-  // =============== Company Information Section ===============
-  doc.setFillColor(240, 240, 240);
-  doc.rect(margin, yPos, pageWidth - 2 * margin, 30, "F");
+      doc.font("Helvetica");
+      doc.fontSize(12);
+      doc.text(`N° ${data.code}`, 0, yPos, { align: "center", width: pageWidth });
+      yPos += 20;
 
-  doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
-  yPos += 8;
-  doc.text("INFORMACIÓN DEL PROVEEDOR", margin + 5, yPos);
+      // =============== Company Information Section ===============
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 45).fill("#f0f0f0");
 
-  doc.setFont("helvetica", "normal");
-  yPos += 7;
-  doc.text(`Razón Social: ${data.providerName}`, margin + 5, yPos);
-  yPos += 6;
-  doc.text(`RUT: ${data.providerRut}`, margin + 5, yPos);
-  yPos += 6;
-  doc.text(`Certificado CPS: ${data.cpsCode}`, margin + 5, yPos);
-  yPos += 12;
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(11);
+      yPos += 10;
+      doc.text("INFORMACIÓN DEL PROVEEDOR", margin + 5, yPos);
 
-  // =============== Material Information Section ===============
-  doc.setFillColor(240, 240, 240);
-  doc.rect(margin, yPos, pageWidth - 2 * margin, 24, "F");
+      doc.font("Helvetica");
+      yPos += 12;
+      doc.text(`Razón Social: ${data.providerName}`, margin + 5, yPos);
+      yPos += 10;
+      doc.text(`RUT: ${data.providerRut}`, margin + 5, yPos);
+      yPos += 10;
+      doc.text(`Certificado CPS: ${data.cpsCode}`, margin + 5, yPos);
+      yPos += 18;
 
-  doc.setFont("helvetica", "bold");
-  yPos += 8;
-  doc.text("INFORMACIÓN DEL MATERIAL", margin + 5, yPos);
+      // =============== Material Information Section ===============
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 35).fill("#f0f0f0");
 
-  doc.setFont("helvetica", "normal");
-  yPos += 7;
-  doc.text(`Tipo de Material: ${data.materialType}`, margin + 5, yPos);
-  yPos += 6;
-  doc.text(`Peso (kg): ${data.weight}`, margin + 5, yPos);
-  doc.text(`Reciclabilidad: ${data.recyclability}%`, pageWidth / 2 + 10, yPos);
-  yPos += 12;
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      yPos += 10;
+      doc.text("INFORMACIÓN DEL MATERIAL", margin + 5, yPos);
 
-  // =============== Scoring Section - REP Compliance ===============
-  doc.setFillColor(22, 101, 52);
-  doc.rect(margin, yPos, pageWidth - 2 * margin, 8, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  yPos += 6;
-  doc.text("EVALUACIÓN DE CUMPLIMIENTO REP", margin + 5, yPos);
+      doc.font("Helvetica");
+      yPos += 12;
+      doc.text(`Tipo de Material: ${data.materialType}`, margin + 5, yPos);
+      yPos += 10;
+      doc.text(`Peso (kg): ${data.weight}`, margin + 5, yPos);
+      doc.text(`Reciclabilidad: ${data.recyclability}%`, pageWidth / 2 + 10, yPos);
+      yPos += 18;
 
-  yPos += 8;
-  doc.setTextColor(0, 0, 0);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
+      // =============== Scoring Section - REP Compliance ===============
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 18).fill("#166534");
+      doc.fillColor("#ffffff");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(12);
+      doc.text("EVALUACIÓN DE CUMPLIMIENTO REP", margin + 5, yPos + 5);
 
-  // Score table header
-  const scoreTableY = yPos;
-  const colWidth = (pageWidth - 2 * margin) / 4;
+      yPos += 22;
+      doc.fillColor("#000000");
+      doc.font("Helvetica");
+      doc.fontSize(10);
 
-  doc.setFillColor(230, 230, 230);
-  doc.rect(margin, scoreTableY, pageWidth - 2 * margin, 8, "F");
+      // Score table header
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 15).fill("#e6e6e6");
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(9);
+      doc.text("CRITERIO", margin + 5, yPos + 5);
+      doc.text("PUNTAJE", margin + 120, yPos + 5);
+      doc.text("MAX", margin + 180, yPos + 5);
+      doc.text("CUMPLE", margin + 230, yPos + 5);
 
-  doc.setFont("helvetica", "bold");
-  doc.text("CRITERIO", margin + 5, scoreTableY + 5);
-  doc.text("PUNTAJE", margin + colWidth * 2, scoreTableY + 5);
-  doc.text("MAX", margin + colWidth * 3, scoreTableY + 5);
-  doc.text("CUMPLE", margin + colWidth * 3.3, scoreTableY + 5);
+      yPos += 18;
+      doc.font("Helvetica");
 
-  yPos = scoreTableY + 8;
+      // Score rows
+      const scoreRows = [
+        { label: "Documentales", score: data.scoreDocumentales, max: 30 },
+        { label: "Operativos", score: data.scoreOperativos, max: 40 },
+        { label: "Valor Agregado", score: data.scoreValorAgregado, max: 30 },
+      ];
 
-  // Score rows
-  doc.setFont("helvetica", "normal");
-  const scoreRows = [
-    { label: "Documentales", score: data.scoreDocumentales, max: 30 },
-    { label: "Operativos", score: data.scoreOperativos, max: 40 },
-    { label: "Valor Agregado", score: data.scoreValorAgregado, max: 30 },
-  ];
+      scoreRows.forEach((row) => {
+        doc.text(row.label, margin + 5, yPos);
+        doc.text(row.score.toString(), margin + 125, yPos);
+        doc.text(row.max.toString(), margin + 185, yPos);
+        
+        const compliance = row.score >= row.max * 0.6 ? "SÍ" : "NO";
+        doc.fillColor(compliance === "SÍ" ? "#008000" : "#ff0000");
+        doc.font("Helvetica-Bold");
+        doc.text(compliance, margin + 235, yPos);
+        doc.fillColor("#000000");
+        doc.font("Helvetica");
+        yPos += 12;
+      });
 
-  scoreRows.forEach((row) => {
-    yPos += 6;
-    doc.text(row.label, margin + 5, yPos);
-    doc.text(row.score.toString(), margin + colWidth * 2 + 5, yPos);
-    doc.text(row.max.toString(), margin + colWidth * 3 + 5, yPos);
-    
-    const compliance = row.score >= row.max * 0.6 ? "SÍ" : "NO";
-    const complianceColor = compliance === "SÍ" ? [0, 128, 0] : [255, 0, 0];
-    doc.setTextColor(complianceColor[0], complianceColor[1], complianceColor[2]);
-    doc.setFont("helvetica", "bold");
-    doc.text(compliance, margin + colWidth * 3.4, yPos);
-    doc.setTextColor(0, 0, 0);
-    doc.setFont("helvetica", "normal");
-  });
+      // Total Score
+      yPos += 5;
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 18).fill("#166534");
+      doc.fillColor("#ffffff");
+      doc.font("Helvetica-Bold");
+      doc.fontSize(11);
+      doc.text("PUNTAJE TOTAL", margin + 5, yPos + 5);
+      doc.text(`${data.scoreTotal} / 100`, margin + 120, yPos + 5);
+      
+      const totalCompliance = data.scoreTotal >= 60 ? "APROBADO" : "RECHAZADO";
+      doc.text(totalCompliance, margin + 200, yPos + 5);
 
-  // Total Score
-  yPos += 8;
-  doc.setFillColor(22, 101, 52);
-  doc.rect(margin, yPos, pageWidth - 2 * margin, 8, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  yPos += 6;
-  doc.text("PUNTAJE TOTAL", margin + 5, yPos);
-  doc.text(`${data.scoreTotal} / 100`, margin + colWidth * 2, yPos);
-  
-  const totalCompliance = data.scoreTotal >= 60 ? "APROBADO" : "RECHAZADO";
-  doc.text(totalCompliance, margin + colWidth * 3.2, yPos);
+      yPos += 25;
+      doc.fillColor("#000000");
+      doc.font("Helvetica");
+      doc.fontSize(10);
 
-  yPos += 12;
-  doc.setTextColor(0, 0, 0);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
+      // =============== Blockchain & NFC Section ===============
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 45).fill("#f0f0f0");
 
-  // =============== Blockchain & NFC Section ===============
-  doc.setFillColor(240, 240, 240);
-  doc.rect(margin, yPos, pageWidth - 2 * margin, 24, "F");
+      doc.fillColor("#000000");
+      doc.font("Helvetica-Bold");
+      doc.text("TRAZABILIDAD BLOCKCHAIN & NFC", margin + 5, yPos + 8);
 
-  doc.setFont("helvetica", "bold");
-  yPos += 8;
-  doc.text("TRAZABILIDAD BLOCKCHAIN & NFC", margin + 5, yPos);
+      doc.font("Helvetica");
+      doc.fontSize(9);
+      doc.text(`Tag NFC: ${data.nfcTag}`, margin + 5, yPos + 22);
+      doc.text(`Hash Blockchain: ${data.blockchainHash.substring(0, 42)}...`, margin + 5, yPos + 34);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  yPos += 6;
-  doc.text(`Tag NFC: ${data.nfcTag}`, margin + 5, yPos);
-  yPos += 5;
-  doc.text(`Hash Blockchain: ${data.blockchainHash.substring(0, 42)}...`, margin + 5, yPos);
-  yPos += 5;
-  doc.text(`Código QR: ${data.qrCode}`, margin + 5, yPos);
-  yPos += 12;
+      yPos += 50;
 
-  if (data.digitalSignature) {
-    if (yPos + 26 > pageHeight - margin) {
-      doc.addPage();
-      yPos = margin;
-    }
+      // =============== Digital Signature Section ===============
+      if (data.digitalSignature) {
+        doc.rect(margin, yPos, pageWidth - 2 * margin, 40).fill("#e9f9f0");
+        doc.fillColor("#000000");
+        doc.font("Helvetica-Bold");
+        doc.fontSize(11);
+        doc.text("FIRMA DIGITAL AVANZADA", margin + 5, yPos + 8);
 
-    doc.setFillColor(233, 249, 240);
-    doc.rect(margin, yPos, pageWidth - 2 * margin, 26, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text("FIRMA DIGITAL AVANZADA", margin + 5, yPos + 7);
+        doc.font("Helvetica");
+        doc.fontSize(8);
+        doc.text(
+          `Hash Documento: ${data.digitalSignature.documentHash.substring(0, 48)}...`,
+          margin + 5,
+          yPos + 20
+        );
+        doc.text(
+          `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 48)}...`,
+          margin + 5,
+          yPos + 30
+        );
 
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text(
-      `Hash Documento: ${data.digitalSignature.documentHash.substring(0, 48)}...`,
-      margin + 5,
-      yPos + 13
-    );
-    doc.text(
-      `Firma (${data.digitalSignature.algorithm}): ${data.digitalSignature.signature.substring(0, 48)}...`,
-      margin + 5,
-      yPos + 19
-    );
-    doc.text(
-      `Firmado por ${data.digitalSignature.signedBy} el ${format(data.digitalSignature.signedAt, "dd/MM/yyyy HH:mm", { locale: es })}`,
-      margin + pageWidth / 3,
-      yPos + 13
-    );
-    yPos += 30;
-  }
-
-  // =============== QR Code ===============
-  try {
-    const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
-    const qrDataUrl = await QRCode.toDataURL(
-      `${baseUrl}/validate/${data.code}`,
-      {
-        errorCorrectionLevel: "H",
-        margin: 1,
-        width: 200,
+        yPos += 45;
       }
-    );
 
-    doc.addImage(qrDataUrl, "PNG", pageWidth - margin - 35, yPos - 35, 30, 30);
+      // =============== QR Code ===============
+      try {
+        const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
+        const qrDataUrl = await QRCode.toDataURL(
+          `${baseUrl}/validate/${data.code}`,
+          {
+            errorCorrectionLevel: "H",
+            margin: 1,
+            width: 200,
+          }
+        );
 
-    doc.setFontSize(8);
-    doc.text("Escanear para validar", pageWidth - margin - 35, yPos - 2, { align: "left" });
-  } catch (error) {
-    console.error("Error generating QR code:", error);
-    // Fallback visual cuando el QR falla
-    doc.setFillColor(255, 240, 240);
-    doc.rect(pageWidth - margin - 35, yPos - 35, 30, 30, "F");
-    doc.setDrawColor(220, 38, 38);
-    doc.setLineWidth(1);
-    doc.rect(pageWidth - margin - 35, yPos - 35, 30, 30);
-    doc.setFontSize(7);
-    doc.setTextColor(220, 38, 38);
-    doc.text("⚠ Error QR", pageWidth - margin - 20, yPos - 23, { align: "center" });
-    doc.setFontSize(6);
-    doc.text("Validar en línea:", pageWidth - margin - 20, yPos - 17, { align: "center" });
-    doc.text(`${data.code}`, pageWidth - margin - 20, yPos - 12, { align: "center" });
-    doc.setTextColor(0, 0, 0);
-  }
-
-  // =============== Dates Section ===============
-  yPos += 5;
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "bold");
-  doc.text("VIGENCIA DEL CERTIFICADO", margin, yPos);
-
-  doc.setFont("helvetica", "normal");
-  yPos += 6;
-  doc.text(
-    `Fecha de Emisión: ${format(data.issuedAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`,
-    margin,
-    yPos
-  );
-  yPos += 6;
-  doc.text(
-    `Fecha de Expiración: ${format(data.expiresAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`,
-    margin,
-    yPos
-  );
-
-  if (data.sdgAlignment && data.sdgAlignment.length > 0) {
-    yPos += 12;
-    if (yPos + 20 > pageHeight - margin) {
-      doc.addPage();
-      yPos = margin;
-    }
-
-    doc.setFillColor(240, 240, 240);
-    doc.rect(margin, yPos, pageWidth - 2 * margin, 8, "F");
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "bold");
-    doc.text("Contribución a los Objetivos de Desarrollo Sostenible (ODS)", margin + 5, yPos + 6);
-
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    let odsY = yPos + 15;
-    data.sdgAlignment.forEach((ods) => {
-      if (odsY > pageHeight - margin) {
-        doc.addPage();
-        odsY = margin;
+        doc.image(qrDataUrl, pageWidth - margin - 55, yPos - 60, { width: 45, height: 45 });
+        doc.fontSize(7);
+        doc.text("Escanear para validar", pageWidth - margin - 55, yPos - 12, { width: 45, align: "center" });
+      } catch (error) {
+        console.error("Error generating QR code:", error);
       }
-      const indicatorText = ods.indicator ? ` - ${ods.indicator}` : "";
+
+      // =============== Dates Section ===============
+      doc.fontSize(10);
+      doc.font("Helvetica-Bold");
+      doc.text("VIGENCIA DEL CERTIFICADO", margin, yPos);
+
+      doc.font("Helvetica");
+      yPos += 12;
       doc.text(
-        `• ${ods.goal}: ${ods.description}${indicatorText}`,
-        margin + 5,
-        odsY,
-        { maxWidth: pageWidth - 2 * margin - 10 }
+        `Fecha de Emisión: ${format(data.issuedAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`,
+        margin,
+        yPos
       );
-      odsY += 5;
-    });
-    yPos = odsY;
-  }
+      yPos += 10;
+      doc.text(
+        `Fecha de Expiración: ${format(data.expiresAt, "dd 'de' MMMM 'de' yyyy", { locale: es })}`,
+        margin,
+        yPos
+      );
 
-  // =============== Signatures Section ===============
-  yPos += 15;
-  const signatureY = yPos;
+      // =============== ODS Alignment ===============
+      if (data.sdgAlignment && data.sdgAlignment.length > 0) {
+        yPos += 15;
+        doc.rect(margin, yPos, pageWidth - 2 * margin, 12).fill("#f0f0f0");
+        doc.fillColor("#000000");
+        doc.fontSize(10);
+        doc.font("Helvetica-Bold");
+        doc.text("Contribución a los Objetivos de Desarrollo Sostenible (ODS)", margin + 5, yPos + 3);
 
-  // Evaluator signature
-  doc.line(margin, signatureY, margin + 60, signatureY);
-  doc.setFontSize(9);
-  yPos += 5;
-  doc.text(data.evaluatorName || "EVALUADOR AUTORIZADO", margin, yPos);
-  yPos += 4;
-  doc.setFontSize(8);
-  doc.text("Evaluador REP", margin, yPos);
+        yPos += 15;
+        doc.fontSize(8);
+        doc.font("Helvetica");
+        data.sdgAlignment.slice(0, 3).forEach((ods) => {
+          const indicatorText = ods.indicator ? ` - ${ods.indicator}` : "";
+          doc.text(`• ${ods.goal}: ${ods.description}${indicatorText}`, margin + 5, yPos, {
+            width: pageWidth - 2 * margin - 10
+          });
+          yPos += 10;
+        });
+      }
 
-  // Auditor signature
-  if (data.auditorName) {
-    doc.setFontSize(10);
-    yPos = signatureY;
-    doc.line(pageWidth - margin - 60, signatureY, pageWidth - margin, signatureY);
-    yPos += 5;
-    doc.setFontSize(9);
-    doc.text(data.auditorName, pageWidth - margin - 60, yPos);
-    yPos += 4;
-    doc.setFontSize(8);
-    doc.text("Auditor REP", pageWidth - margin - 60, yPos);
-  }
+      // =============== Signatures Section ===============
+      yPos = pageHeight - 100;
 
-  // =============== Footer - Legal Notice ===============
-  yPos = pageHeight - 30;
-  doc.setFillColor(240, 240, 240);
-  doc.rect(0, yPos, pageWidth, 30, "F");
+      // Evaluator signature
+      doc.moveTo(margin, yPos).lineTo(margin + 80, yPos).stroke();
+      doc.fontSize(9);
+      doc.text(data.evaluatorName || "EVALUADOR AUTORIZADO", margin, yPos + 5);
+      doc.fontSize(8);
+      doc.text("Evaluador REP", margin, yPos + 15);
 
-  doc.setFontSize(8);
-  doc.setFont("helvetica", "italic");
-  yPos += 5;
-  doc.text(
-    "Este certificado es emitido bajo los términos de la Ley 20.920 sobre Gestión de Residuos,",
-    pageWidth / 2,
-    yPos,
-    { align: "center" }
-  );
-  yPos += 4;
-  doc.text(
-    "Responsabilidad Extendida del Productor y Fomento al Reciclaje de la República de Chile.",
-    pageWidth / 2,
-    yPos,
-    { align: "center" }
-  );
-  yPos += 4;
-  const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
-  doc.text(
-    `La autenticidad de este documento puede ser verificada mediante el código QR o en ${baseUrl}`,
-    pageWidth / 2,
-    yPos,
-    { align: "center" }
-  );
+      // Auditor signature
+      if (data.auditorName) {
+        doc.moveTo(pageWidth - margin - 80, yPos).lineTo(pageWidth - margin, yPos).stroke();
+        doc.fontSize(9);
+        doc.text(data.auditorName, pageWidth - margin - 80, yPos + 5);
+        doc.fontSize(8);
+        doc.text("Auditor REP", pageWidth - margin - 80, yPos + 15);
+      }
 
-  doc.setFontSize(7);
-  yPos += 5;
-  doc.text(
-    `Documento generado el ${format(new Date(), "dd/MM/yyyy HH:mm:ss")} - Sistema SICREP v1.0`,
-    pageWidth / 2,
-    yPos,
-    { align: "center" }
-  );
+      // =============== Footer - Legal Notice ===============
+      yPos = pageHeight - 45;
+      doc.rect(0, yPos, pageWidth, 45).fill("#f0f0f0");
 
-  // Convert to buffer
-  const pdfBuffer = Buffer.from(doc.output("arraybuffer"));
-  return pdfBuffer;
+      doc.fillColor("#000000");
+      doc.fontSize(7);
+      doc.font("Helvetica-Oblique");
+      doc.text(
+        "Este certificado es emitido bajo los términos de la Ley 20.920 sobre Gestión de Residuos,",
+        0,
+        yPos + 8,
+        { align: "center", width: pageWidth }
+      );
+      doc.text(
+        "Responsabilidad Extendida del Productor y Fomento al Reciclaje de la República de Chile.",
+        0,
+        yPos + 16,
+        { align: "center", width: pageWidth }
+      );
+      
+      const baseUrl = process.env.APP_URL || process.env.REPLIT_DEV_DOMAIN || 'https://sicrep.cl';
+      doc.text(
+        `La autenticidad de este documento puede ser verificada mediante el código QR o en ${baseUrl}`,
+        0,
+        yPos + 24,
+        { align: "center", width: pageWidth }
+      );
+
+      doc.fontSize(6);
+      doc.text(
+        `Documento generado el ${format(new Date(), "dd/MM/yyyy HH:mm:ss")} - Sistema SICREP v1.0`,
+        0,
+        yPos + 34,
+        { align: "center", width: pageWidth }
+      );
+
+      doc.end();
+    } catch (error) {
+      reject(error);
+    }
+  });
 }
 
 /**
  * Generate a simple evaluation report for internal use
  */
 export async function generateEvaluationReport(data: CertificationPDFData): Promise<Buffer> {
-  const doc = new jsPDF();
-  const pageWidth = doc.internal.pageSize.getWidth();
-  let yPos = 20;
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: "LETTER",
+        margins: { top: 20, bottom: 20, left: 20, right: 20 },
+      });
 
-  doc.setFontSize(18);
-  doc.setFont("helvetica", "bold");
-  doc.text("Reporte de Evaluación REP", pageWidth / 2, yPos, { align: "center" });
-  
-  yPos += 15;
-  doc.setFontSize(12);
-  doc.setFont("helvetica", "normal");
-  doc.text(`Código: ${data.code}`, 20, yPos);
-  yPos += 8;
-  doc.text(`Proveedor: ${data.providerName}`, 20, yPos);
-  yPos += 8;
-  doc.text(`RUT: ${data.providerRut}`, 20, yPos);
-  
-  yPos += 15;
-  doc.setFont("helvetica", "bold");
-  doc.text("Resultados de Evaluación:", 20, yPos);
-  yPos += 8;
-  doc.setFont("helvetica", "normal");
-  doc.text(`Documentales: ${data.scoreDocumentales}/30`, 20, yPos);
-  yPos += 6;
-  doc.text(`Operativos: ${data.scoreOperativos}/40`, 20, yPos);
-  yPos += 6;
-  doc.text(`Valor Agregado: ${data.scoreValorAgregado}/30`, 20, yPos);
-  yPos += 6;
-  doc.setFont("helvetica", "bold");
-  doc.text(`TOTAL: ${data.scoreTotal}/100`, 20, yPos);
+      const chunks: Buffer[] = [];
+      doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
 
-  const pdfBuffer = Buffer.from(doc.output("arraybuffer"));
-  return pdfBuffer;
+      const pageWidth = doc.page.width;
+      let yPos = 20;
+
+      doc.font("Helvetica-Bold");
+      doc.fontSize(18);
+      doc.text("Reporte de Evaluación REP", 0, yPos, { align: "center", width: pageWidth });
+
+      yPos += 30;
+      doc.fontSize(12);
+      doc.font("Helvetica");
+      doc.text(`Código: ${data.code}`, 20, yPos);
+      yPos += 15;
+      doc.text(`Proveedor: ${data.providerName}`, 20, yPos);
+      yPos += 15;
+      doc.text(`RUT: ${data.providerRut}`, 20, yPos);
+
+      yPos += 25;
+      doc.font("Helvetica-Bold");
+      doc.text("Resultados de Evaluación:", 20, yPos);
+      yPos += 15;
+      doc.font("Helvetica");
+      doc.text(`Documentales: ${data.scoreDocumentales}/30`, 20, yPos);
+      yPos += 12;
+      doc.text(`Operativos: ${data.scoreOperativos}/40`, 20, yPos);
+      yPos += 12;
+      doc.text(`Valor Agregado: ${data.scoreValorAgregado}/30`, 20, yPos);
+      yPos += 15;
+      doc.font("Helvetica-Bold");
+      doc.text(`TOTAL: ${data.scoreTotal}/100`, 20, yPos);
+
+      doc.end();
+    } catch (error) {
+      reject(error);
+    }
+  });
 }

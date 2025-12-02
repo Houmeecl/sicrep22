@@ -4,7 +4,7 @@ interface CertificationData {
   certificationCode: string;
   providerName: string;
   providerRut: string;
-  certificationDate: string;gma
+  certificationDate: string;
   validUntil: string;
   score: number;
   category: string;
