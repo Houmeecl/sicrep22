@@ -3,13 +3,16 @@
  * Supports production email providers with fallback to console for development
  */
 
+import { logger } from '../logger';
+
+const log = logger.service('email');
+
 export interface EmailPayload {
   to: string;
   subject: string;
   body: string;
 }
 
-// Email provider type
 type EmailProvider = 'sendgrid' | 'resend' | 'console';
 
 export class EmailService {
@@ -24,17 +27,13 @@ export class EmailService {
     this.fromEmail = process.env.EMAIL_FROM || 'noreply@sicrep.cl';
     this.fromName = process.env.EMAIL_FROM_NAME || 'SICREP';
 
-    // Validate configuration in production
     if (process.env.NODE_ENV === 'production') {
       if (this.provider !== 'console' && !this.apiKey) {
-        console.warn('⚠️  WARNING: Email service configured but no API key provided');
+        log.warn('Email service configurado sin API key');
       }
     }
   }
 
-  /**
-   * Send email via configured provider
-   */
   private async sendViaProvider(to: string, subject: string, html: string): Promise<boolean> {
     switch (this.provider) {
       case 'sendgrid':
@@ -47,12 +46,9 @@ export class EmailService {
     }
   }
 
-  /**
-   * Send via SendGrid
-   */
   private async sendViaSendGrid(to: string, subject: string, html: string): Promise<boolean> {
     if (!this.apiKey) {
-      console.error('SendGrid API key not configured');
+      log.error('SendGrid API key no configurada');
       return false;
     }
 
@@ -73,23 +69,21 @@ export class EmailService {
 
       if (!response.ok) {
         const error = await response.text();
-        console.error('SendGrid error:', error);
+        log.error('Error en SendGrid', new Error(error));
         return false;
       }
 
+      log.info('Email enviado via SendGrid', { to, subject });
       return true;
     } catch (error) {
-      console.error('Error sending email via SendGrid:', error);
+      log.error('Error enviando email via SendGrid', error);
       return false;
     }
   }
 
-  /**
-   * Send via Resend
-   */
   private async sendViaResend(to: string, subject: string, html: string): Promise<boolean> {
     if (!this.apiKey) {
-      console.error('Resend API key not configured');
+      log.error('Resend API key no configurada');
       return false;
     }
 
@@ -110,42 +104,28 @@ export class EmailService {
 
       if (!response.ok) {
         const error = await response.text();
-        console.error('Resend error:', error);
+        log.error('Error en Resend', new Error(error));
         return false;
       }
 
+      log.info('Email enviado via Resend', { to, subject });
       return true;
     } catch (error) {
-      console.error('Error sending email via Resend:', error);
+      log.error('Error enviando email via Resend', error);
       return false;
     }
   }
 
-  /**
-   * Log email to console (development/fallback)
-   */
   private logToConsole(to: string, subject: string, html: string): boolean {
-    console.log('\n📧 EMAIL (Console Mode)');
-    console.log('='.repeat(60));
-    console.log(`To: ${to}`);
-    console.log(`Subject: ${subject}`);
-    console.log('='.repeat(60));
-    console.log(html);
-    console.log('='.repeat(60) + '\n');
+    log.debug('Email (modo consola)', { to, subject, htmlLength: html.length });
     return true;
   }
 
-  /**
-   * Generic email sender (backward compatibility)
-   */
   async sendEmail(payload: EmailPayload): Promise<void> {
     const html = payload.body.replace(/\n/g, '<br>');
     await this.sendViaProvider(payload.to, payload.subject, html);
   }
 
-  /**
-   * Send credentials to new user
-   */
   async sendCredentials(email: string, username: string, password: string, companyName: string): Promise<void> {
     const subject = 'Bienvenido a SICREP - Credenciales de Acceso';
     const appUrl = process.env.APP_URL || 'https://sicrep.cl';
@@ -165,8 +145,7 @@ export class EmailService {
           </div>
           <p>Por favor inicie sesión y cambie su contraseña temporal inmediatamente.</p>
           <div style="margin: 30px 0; text-align: center;">
-            <a href="${appUrl}"
-               style="background: #166534; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+            <a href="${appUrl}" style="background: #166534; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
               Acceder a SICREP
             </a>
           </div>
@@ -188,9 +167,6 @@ export class EmailService {
     await this.sendViaProvider(email, subject, html);
   }
 
-  /**
-   * Send rejection notice
-   */
   async sendRejectionNotice(email: string, companyName: string, reason: string): Promise<void> {
     const subject = 'SICREP - Solicitud de Certificación Rechazada';
     const appUrl = process.env.APP_URL || 'https://sicrep.cl';
@@ -209,8 +185,7 @@ export class EmailService {
           </div>
           <p>Puede revisar los requisitos de certificación en nuestro manual y presentar una nueva solicitud cuando haya cumplido con todos los criterios necesarios.</p>
           <div style="margin: 30px 0; text-align: center;">
-            <a href="${appUrl}/manual"
-               style="background: #166534; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+            <a href="${appUrl}/manual" style="background: #166534; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
               Ver Manual de Requisitos
             </a>
           </div>

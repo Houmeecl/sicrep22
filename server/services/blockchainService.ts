@@ -1,4 +1,7 @@
 import { ethers } from "ethers";
+import { logger } from "../logger";
+
+const log = logger.service('blockchain');
 
 let contractAbi: any = null;
 
@@ -27,7 +30,7 @@ class BlockchainService {
     const contractAddress = process.env.BLOCKCHAIN_CONTRACT_ADDRESS;
 
     if (!rpcUrl || !privateKey || !contractAddress) {
-      console.log("BlockchainService: Environment variables not configured. Blockchain features disabled.");
+      log.info("Variables de entorno no configuradas. Blockchain deshabilitado.");
       this.isConfigured = false;
       return;
     }
@@ -40,9 +43,9 @@ class BlockchainService {
       this.contract = new ethers.Contract(contractAddress, abi, this.wallet);
       this.isConfigured = true;
 
-      console.log("BlockchainService initialized and connected.");
+      log.info("Servicio inicializado y conectado");
     } catch (error) {
-      console.error("BlockchainService: Failed to initialize:", error);
+      log.error("Error al inicializar", error);
       this.isConfigured = false;
     }
   }
@@ -53,28 +56,28 @@ class BlockchainService {
 
   public async registerHash(recordId: string, documentHash: string, metadata: string): Promise<ethers.TransactionReceipt | null> {
     if (!this.isAvailable() || !this.contract) {
-      console.log("BlockchainService: Not available, skipping registerHash");
+      log.debug("No disponible, omitiendo registerHash");
       return null;
     }
 
     try {
       const formattedHash = ethers.zeroPadValue(ethers.hexlify(documentHash), 32);
       const tx = await this.contract.registerHash(recordId, formattedHash, metadata);
-      console.log(`Transaction sent: ${tx.hash}`);
+      log.info("Transacción enviada", { hash: tx.hash });
       
       const receipt = await tx.wait();
-      console.log(`Transaction confirmed in block: ${receipt.blockNumber}`);
+      log.info("Transacción confirmada", { block: receipt.blockNumber });
       
       return receipt;
     } catch (error) {
-      console.error("Error registering hash on the blockchain:", error);
+      log.error("Error registrando hash en blockchain", error);
       return null;
     }
   }
 
   public async verifyHash(recordId: string, documentHash: string): Promise<boolean> {
     if (!this.isAvailable() || !this.contract) {
-      console.log("BlockchainService: Not available, skipping verifyHash");
+      log.debug("No disponible, omitiendo verifyHash");
       return false;
     }
 
@@ -82,7 +85,7 @@ class BlockchainService {
       const formattedHash = ethers.zeroPadValue(ethers.hexlify(documentHash), 32);
       return await this.contract.verifyHash(recordId, formattedHash);
     } catch (error) {
-      console.error("Error verifying hash on the blockchain:", error);
+      log.error("Error verificando hash en blockchain", error);
       return false;
     }
   }
