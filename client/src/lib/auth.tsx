@@ -94,6 +94,7 @@ export function useAuth() {
 // Helper to get role display name
 export function getRoleDisplayName(role: string): string {
   const roleNames: Record<string, string> = {
+    super_admin: 'Super Administrador',
     admin: 'Administrador',
     gerente_general: 'Gerente General',
     manager_operaciones: 'Manager Operaciones',

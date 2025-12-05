@@ -214,6 +214,28 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
  * Paneles por defecto según el rol del usuario
  */
 export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
+  super_admin: [
+    'dashboard',
+    'certifications',
+    'cps',
+    'providers',
+    'providers-directory',
+    'traceability',
+    'esg',
+    'reports',
+    'manual',
+    'procedimientos',
+    'packaging',
+    'shipments',
+    'roles',
+    'user-management',
+    'login-settings',
+    'solicitudes',
+    'validate-qr',
+    'validate-nfc',
+    'monitoreo',
+    'control',
+  ],
   admin: [
     'dashboard',
     'certifications',
