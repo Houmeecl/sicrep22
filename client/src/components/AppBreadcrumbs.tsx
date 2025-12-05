@@ -25,13 +25,17 @@ export const ROUTE_METADATA: Record<string, RouteMetadata> = {
   '/esg': { label: 'ESG', parent: '/dashboard' },
   '/reports': { label: 'Informes', parent: '/dashboard' },
   '/manual': { label: 'Manual', parent: '/dashboard' },
+  '/procedimientos': { label: 'Procedimientos', parent: '/dashboard' },
   '/packaging': { label: 'Embalajes', parent: '/certifications' },
   '/shipments': { label: 'Despachos', parent: '/dashboard' },
   '/roles': { label: 'Roles', parent: '/dashboard' },
   '/user-management': { label: 'Usuarios', parent: '/dashboard' },
   '/login-settings': { label: 'Config. Login', parent: '/dashboard' },
+  '/admin/solicitudes': { label: 'Solicitudes', parent: '/dashboard' },
   '/validate-qr': { label: 'Validar QR', parent: '/dashboard' },
   '/validate-nfc': { label: 'Validar NFC', parent: '/dashboard' },
+  '/monitoreo': { label: 'Monitoreo', parent: '/dashboard' },
+  '/control': { label: 'Control', parent: '/dashboard' },
 };
 
 export function AppBreadcrumbs() {
