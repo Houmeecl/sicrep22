@@ -41,6 +41,7 @@ import { blockchainService } from "./services/blockchainService";
 import { notificationService } from "./services/notificationService";
 import { firmaGobService } from "./services/firmaGobService";
 import { savePDF } from "./utils/pdfStorage";
+import { setupAgentRoutes } from "./agent";
 // import { registerBlockchainRoutes } from "./blockchain-routes";
 
 // Helper to generate unique codes
@@ -2607,6 +2608,9 @@ export function registerRoutes(app: Express): Server {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // Register agent routes
+  setupAgentRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
