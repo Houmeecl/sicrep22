@@ -20,7 +20,7 @@ export default function Manual() {
     doc.setFont('helvetica', 'bold');
     doc.text('SICREP', 20, 25);
     doc.setFontSize(10);
-    doc.text('Sistema Integral de Certificación REP', 20, 32);
+    doc.text('Sistema Integral de Acreditación REP', 20, 32);
 
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(16);
@@ -70,7 +70,7 @@ export default function Manual() {
       doc.setFont('helvetica', 'bold');
       doc.text('RESUMEN EJECUTIVO', 20, 70);
       doc.setFont('helvetica', 'normal');
-      doc.text('SICREP es la plataforma líder en certificación REP para la industria minera chilena,', 20, 80);
+      doc.text('SICREP es la plataforma líder en acreditación REP para la industria minera chilena,', 20, 80);
       doc.text('transformando el cumplimiento de la Ley 20.920 en ventaja competitiva.', 20, 87);
       
       doc.setFont('helvetica', 'bold');
@@ -85,7 +85,7 @@ export default function Manual() {
       doc.setFont('helvetica', 'bold');
       doc.text('BENEFICIOS PARA PROVEEDORES', 20, 155);
       doc.setFont('helvetica', 'normal');
-      doc.text('• Certificación individual por tipo de embalaje', 25, 165);
+      doc.text('• Acreditación individual por tipo de embalaje', 25, 165);
       doc.text('• Diferenciación competitiva con sello SICREP', 25, 173);
       doc.text('• Acceso a directorio de proveedores certificados', 25, 181);
       doc.text('• Dashboard de capacidad (límite 300kg)', 25, 189);
@@ -118,9 +118,9 @@ export default function Manual() {
       doc.setFont('helvetica', 'bold');
       doc.text('2. VERIFICACIÓN DE CERTIFICACIONES', 20, 115);
       doc.setFont('helvetica', 'normal');
-      doc.text('Total Certificaciones Emitidas: ___________', 25, 125);
-      doc.text('Certificaciones Vigentes: ___________', 25, 135);
-      doc.text('Certificaciones Expiradas: ___________', 25, 145);
+      doc.text('Total Acreditaciones Emitidas: ___________', 25, 125);
+      doc.text('Acreditaciones Vigentes: ___________', 25, 135);
+      doc.text('Acreditaciones Expiradas: ___________', 25, 145);
       
       doc.setFont('helvetica', 'bold');
       doc.text('3. CUMPLIMIENTO NORMATIVO', 20, 160);
@@ -147,7 +147,7 @@ export default function Manual() {
     // Footer
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('SICREP - Sistema Integral de Certificación REP | Ley 20.920 Chile', 105, 290, { align: 'center' });
+    doc.text('SICREP - Sistema Integral de Acreditación REP | Ley 20.920 Chile', 105, 290, { align: 'center' });
 
     doc.save(`SICREP_Borrador_${tipo}_${new Date().toISOString().split('T')[0]}.pdf`);
     
@@ -291,7 +291,7 @@ export default function Manual() {
                     <CardHeader className="pb-3">
                       <CardTitle className="text-sm flex items-center gap-2">
                         <Award className="w-4 h-4 text-primary" />
-                        Certificaciones
+                        Acreditaciones
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -429,10 +429,10 @@ export default function Manual() {
               <div>
                 <h3 className="text-lg font-semibold mb-4">Flujos de Trabajo Principales</h3>
                 <div className="space-y-4">
-                  {/* Flujo de Certificación */}
+                  {/* Flujo de Acreditación */}
                   <Card className="border-primary/20">
                     <CardHeader>
-                      <CardTitle className="text-base">Flujo de Certificación REP (10 Fases)</CardTitle>
+                      <CardTitle className="text-base">Flujo de Acreditación REP (10 Fases)</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center gap-2 overflow-x-auto pb-2">
@@ -583,7 +583,7 @@ export default function Manual() {
                       <h4 className="font-semibold mb-2">Operación Mensual</h4>
                       <p className="text-3xl font-bold text-primary mb-1">5 UF/mes</p>
                       <ul className="text-sm text-muted-foreground space-y-1">
-                        <li>• Certificaciones ilimitadas</li>
+                        <li>• Acreditaciones ilimitadas</li>
                         <li>• Soporte técnico incluido</li>
                         <li>• Actualizaciones automáticas</li>
                         <li>• Trazabilidad blockchain</li>
@@ -604,7 +604,7 @@ export default function Manual() {
                 <Building2 className="w-8 h-8 text-primary" />
                 <div>
                   <CardTitle>SICREP para Grandes Empresas Mineras</CardTitle>
-                  <CardDescription>Solución integral de certificación REP bajo Ley 20.920</CardDescription>
+                  <CardDescription>Solución integral de acreditación REP bajo Ley 20.920</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -731,7 +731,7 @@ export default function Manual() {
                 <h3 className="text-xl font-semibold mb-4">Propuesta de Valor para Asociaciones</h3>
                 <p className="text-muted-foreground">
                   SICREP ofrece un modelo especial para asociaciones gremiales que agrupan proveedores de embalajes,
-                  permitiendo certificación colectiva con costos reducidos y beneficios compartidos.
+                  permitiendo acreditación colectiva con costos reducidos y beneficios compartidos.
                 </p>
               </div>
 
@@ -793,7 +793,7 @@ export default function Manual() {
                     <div className="flex items-start gap-2">
                       <Badge variant="outline" className="mt-1">✓</Badge>
                       <div>
-                        <p className="font-medium">Certificación Individual</p>
+                        <p className="font-medium">Acreditación Individual</p>
                         <p className="text-sm text-muted-foreground">Código CPS único por producto</p>
                       </div>
                     </div>
@@ -835,7 +835,7 @@ export default function Manual() {
                   <div className="p-4 bg-background rounded-lg">
                     <p className="font-medium">Cámara de Comercio Regional</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Programa de certificación para empresas locales que proveen a la minería
+                      Programa de acreditación para empresas locales que proveen a la minería
                     </p>
                   </div>
                 </CardContent>

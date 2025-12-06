@@ -252,7 +252,7 @@ export default function CreateShipment() {
           <div>
             <h1 className="text-3xl font-bold">Nuevo Despacho REP</h1>
             <p className="text-muted-foreground">
-              Certificación de embalajes y envases
+              Acreditación de embalajes y envases
             </p>
           </div>
         </div>

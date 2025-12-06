@@ -14,7 +14,7 @@ export default function ViewerDashboard() {
       <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Certificaciones Totales</CardTitle>
+            <CardTitle className="text-sm font-medium">Acreditaciones Totales</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -54,7 +54,7 @@ export default function ViewerDashboard() {
           <Link href="/certifications">
             <Button className="w-full justify-start" variant="outline" data-testid="button-view-certifications">
               <FileText className="h-4 w-4 mr-2" />
-              Ver Certificaciones
+              Ver Acreditaciones
             </Button>
           </Link>
           <Link href="/providers">

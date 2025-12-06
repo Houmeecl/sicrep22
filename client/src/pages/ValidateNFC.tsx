@@ -64,7 +64,7 @@ export default function ValidateNFC() {
       );
       
       if (!certification) {
-        throw new Error("Certificación asociada no encontrada");
+        throw new Error("Acreditación asociada no encontrada");
       }
       
       // Get provider data

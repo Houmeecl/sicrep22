@@ -93,7 +93,7 @@ const QUESTIONS: Question[] = [
     weight: 10,
     options: [
       { value: "yes", label: "Sí, tengo certificaciones vigentes", points: 10 },
-      { value: "in_process", label: "En proceso de certificación", points: 5 },
+      { value: "in_process", label: "En proceso de acreditación", points: 5 },
       { value: "no", label: "No tengo certificaciones", points: 0 }
     ]
   },
@@ -184,7 +184,7 @@ export default function AutoEvaluacion() {
       recommendations.push({
         icon: Info,
         type: "info",
-        text: "Recomendamos crear fichas técnicas de sus productos antes de solicitar certificación"
+        text: "Recomendamos crear fichas técnicas de sus productos antes de solicitar acreditación"
       });
     }
 
@@ -214,7 +214,7 @@ export default function AutoEvaluacion() {
         color: "text-green-600 dark:text-green-400",
         bgColor: "bg-green-50 dark:bg-green-950",
         icon: Award,
-        message: "¡Excelente! Su empresa cumple con los requisitos principales para solicitar certificación REP."
+        message: "¡Excelente! Su empresa cumple con los requisitos principales para solicitar acreditación REP."
       };
     } else if (percentage >= 60) {
       return {
@@ -230,7 +230,7 @@ export default function AutoEvaluacion() {
         color: "text-red-600 dark:text-red-400",
         bgColor: "bg-red-50 dark:bg-red-950",
         icon: AlertCircle,
-        message: "Su empresa necesita cumplir más requisitos antes de solicitar certificación."
+        message: "Su empresa necesita cumplir más requisitos antes de solicitar acreditación."
       };
     }
   };
@@ -263,7 +263,7 @@ export default function AutoEvaluacion() {
           <h1 className="text-3xl font-bold">Auto-Evaluación REP</h1>
         </div>
         <p className="text-muted-foreground">
-          Evalúe si su empresa cumple con los requisitos para certificación REP según Ley 20.920
+          Evalúe si su empresa cumple con los requisitos para acreditación REP según Ley 20.920
         </p>
       </div>
 
@@ -312,7 +312,7 @@ export default function AutoEvaluacion() {
                   size="lg"
                 >
                   <ArrowRight className="w-4 h-4 mr-2" />
-                  Solicitar Certificación
+                  Solicitar Acreditación
                 </Button>
               )}
               <Button 
@@ -440,7 +440,7 @@ export default function AutoEvaluacion() {
         <Info className="h-4 w-4" />
         <AlertTitle>Información Importante</AlertTitle>
         <AlertDescription>
-          Esta auto-evaluación es orientativa y no garantiza la aprobación de su certificación. 
+          Esta auto-evaluación es orientativa y no garantiza la aprobación de su acreditación. 
           El proceso oficial incluye evaluación documental, auditoría operativa y revisión por 
           comité técnico según los procedimientos establecidos en Ley 20.920.
         </AlertDescription>

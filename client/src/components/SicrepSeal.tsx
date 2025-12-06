@@ -119,7 +119,7 @@ export default function SicrepSeal({
     // Subtitle
     ctx.font = `${config.fontSize}px Arial`;
     ctx.fillText(
-      "Sistema de Certificación REP",
+      "Sistema de Acreditación REP",
       canvas.width / 2,
       headerHeight * 0.7
     );
@@ -252,7 +252,7 @@ export default function SicrepSeal({
     ctx.fillStyle = "#94a3b8";
     ctx.font = `${config.fontSize * 0.7}px Arial`;
     ctx.fillText(
-      "Certificación oficial Ley REP 20.920",
+      "Acreditación oficial Ley REP 20.920",
       canvas.width / 2,
       footerY
     );

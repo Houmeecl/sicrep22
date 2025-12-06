@@ -138,7 +138,7 @@ export default function NFCTraceability() {
         <div>
           <h1 className="text-3xl font-bold">Trazabilidad NFC/QR</h1>
           <p className="text-muted-foreground">
-            Rastrea el historial completo de certificación y eventos
+            Rastrea el historial completo de acreditación y eventos
           </p>
         </div>
       </div>
@@ -222,7 +222,7 @@ export default function NFCTraceability() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CheckCircle className="h-5 w-5 text-green-600" />
-                Certificación REP
+                Acreditación REP
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -374,12 +374,12 @@ export default function NFCTraceability() {
             </CardContent>
           </Card>
 
-          {/* Workflow de Certificación */}
+          {/* Workflow de Acreditación */}
           <Card className="md:col-span-2">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-green-600" />
-                Progreso del Workflow de Certificación
+                Progreso del Workflow de Acreditación
               </CardTitle>
             </CardHeader>
             <CardContent>

@@ -168,7 +168,7 @@ export default function ShipmentsList() {
       <div>
         <h1 className="text-3xl font-semibold">Despachos Certificados</h1>
         <p className="text-muted-foreground mt-2">
-          Gestión y consulta de despachos con certificación REP
+          Gestión y consulta de despachos con acreditación REP
         </p>
       </div>
 

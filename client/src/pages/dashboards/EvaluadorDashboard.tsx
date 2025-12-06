@@ -49,7 +49,7 @@ export default function EvaluadorDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Certificaciones para Evaluar</CardTitle>
+          <CardTitle>Acreditaciones para Evaluar</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">

@@ -127,14 +127,14 @@ export default function BlockchainTraceability() {
         <div>
           <h1 className="text-3xl font-bold">Trazabilidad Blockchain</h1>
           <p className="text-muted-foreground">
-            Sistema inmutable de verificación criptográfica para certificaciones REP
+            Sistema inmutable de verificación criptográfica para acreditaciones REP
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="search" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="search">Buscar Certificación</TabsTrigger>
+          <TabsTrigger value="search">Buscar Acreditación</TabsTrigger>
           <TabsTrigger value="demo">Demostración</TabsTrigger>
           <TabsTrigger value="info">Información</TabsTrigger>
         </TabsList>
@@ -144,13 +144,13 @@ export default function BlockchainTraceability() {
             <CardHeader>
               <CardTitle>Buscar Cadena de Bloques</CardTitle>
               <CardDescription>
-                Ingresa el código de certificación para ver su historial completo en la blockchain
+                Ingresa el código de acreditación para ver su historial completo en la blockchain
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <Label htmlFor="cert-code">Código de Certificación</Label>
+                  <Label htmlFor="cert-code">Código de Acreditación</Label>
                   <Input
                     id="cert-code"
                     placeholder="Ej: CRT-2024-001"
@@ -194,7 +194,7 @@ export default function BlockchainTraceability() {
                 <Card>
                   <CardContent className="py-12 text-center">
                     <p className="text-muted-foreground">
-                      No se encontró información blockchain para esta certificación
+                      No se encontró información blockchain para esta acreditación
                     </p>
                   </CardContent>
                 </Card>
@@ -219,14 +219,14 @@ export default function BlockchainTraceability() {
         <TabsContent value="demo" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Demostración: Certificación CRT-2024-001</CardTitle>
+              <CardTitle>Demostración: Acreditación CRT-2024-001</CardTitle>
               <CardDescription>
-                Ejemplo de cadena de bloques completa para una certificación
+                Ejemplo de cadena de bloques completa para una acreditación
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                Esta es una cadena de bloques de ejemplo que muestra el ciclo completo de una certificación,
+                Esta es una cadena de bloques de ejemplo que muestra el ciclo completo de una acreditación,
                 desde su creación hasta la emisión del certificado.
               </p>
               <div className="flex gap-2">
@@ -255,7 +255,7 @@ export default function BlockchainTraceability() {
               <div>
                 <h3 className="font-semibold mb-2">Seguridad Criptográfica</h3>
                 <p className="text-sm text-muted-foreground">
-                  Cada certificación genera una cadena de bloques enlazados criptográficamente usando
+                  Cada acreditación genera una cadena de bloques enlazados criptográficamente usando
                   algoritmo SHA-256. Cualquier modificación en un bloque invalida toda la cadena,
                   garantizando la inmutabilidad de los datos.
                 </p>
@@ -272,7 +272,7 @@ export default function BlockchainTraceability() {
               <div>
                 <h3 className="font-semibold mb-2">Eventos Rastreados</h3>
                 <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
-                  <li>Creación de certificación</li>
+                  <li>Creación de acreditación</li>
                   <li>Evaluación y scoring</li>
                   <li>Aprobación/Rechazo</li>
                   <li>Emisión de certificado</li>

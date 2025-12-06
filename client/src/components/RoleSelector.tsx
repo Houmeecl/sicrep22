@@ -70,7 +70,7 @@ export default function RoleSelector() {
       id: "cliente",
       name: "Cliente Minería",
       icon: <Building2 className="w-5 h-5" />,
-      permissions: ["Solicitar certificación", "Verificar envases", "Escaneo NFC"],
+      permissions: ["Solicitar acreditación", "Verificar envases", "Escaneo NFC"],
       color: "secondary"
     },
     {

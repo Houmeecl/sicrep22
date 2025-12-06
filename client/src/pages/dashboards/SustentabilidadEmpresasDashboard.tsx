@@ -191,7 +191,7 @@ export default function SustentabilidadEmpresasDashboard() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Certificaciones
+                Acreditaciones
               </CardTitle>
               <Shield className="h-4 w-4 text-purple-500" />
             </div>
@@ -295,7 +295,7 @@ export default function SustentabilidadEmpresasDashboard() {
 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
                   <div>
-                    <div className="text-muted-foreground text-xs">Certificaciones</div>
+                    <div className="text-muted-foreground text-xs">Acreditaciones</div>
                     <div className="font-semibold flex items-center gap-1">
                       <Shield className="h-3 w-3" />
                       {provider.certifications}

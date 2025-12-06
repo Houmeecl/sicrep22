@@ -90,7 +90,7 @@ export default function BlockchainViewer({
                 Cadena de Bloques - Trazabilidad
               </CardTitle>
               <CardDescription>
-                {certificationCode && `Certificación: ${certificationCode}`}
+                {certificationCode && `Acreditación: ${certificationCode}`}
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">

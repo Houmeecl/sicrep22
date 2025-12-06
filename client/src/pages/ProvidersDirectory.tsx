@@ -80,9 +80,9 @@ export default function ProvidersDirectory() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Directorio de Proveedores Certificados</h1>
+          <h1 className="text-3xl font-bold">Directorio de Proveedores Acreditados</h1>
           <p className="text-muted-foreground">
-            Proveedores verificados bajo Ley 20.920 con certificación REP activa
+            Proveedores verificados bajo Ley 20.920 con acreditación REP activa
           </p>
         </div>
       </div>
@@ -101,7 +101,7 @@ export default function ProvidersDirectory() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Certificados Activos</CardTitle>
+            <CardTitle className="text-sm font-medium">Proveedores Acreditados</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
@@ -161,11 +161,11 @@ export default function ProvidersDirectory() {
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger data-testid="select-status-filter">
-                <SelectValue placeholder="Estado de certificación" />
+                <SelectValue placeholder="Estado de acreditación" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos los Estados</SelectItem>
-                <SelectItem value="certified">Certificados Activos</SelectItem>
+                <SelectItem value="certified">Acreditados</SelectItem>
                 <SelectItem value="pending">En Proceso</SelectItem>
               </SelectContent>
             </Select>
@@ -220,7 +220,7 @@ export default function ProvidersDirectory() {
                     {certInfo.hasActive && (
                       <Badge variant="default" className="bg-green-600">
                         <CheckCircle className="h-3 w-3 mr-1" />
-                        Certificado
+                        Acreditado
                       </Badge>
                     )}
                   </div>
@@ -246,7 +246,7 @@ export default function ProvidersDirectory() {
 
                   <div className="pt-3 border-t space-y-2">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Certificaciones</span>
+                      <span className="text-muted-foreground">Acreditaciones</span>
                       <Badge variant="secondary">
                         {certInfo.active} activas / {certInfo.total} total
                       </Badge>
@@ -308,7 +308,7 @@ export default function ProvidersDirectory() {
               Impacto ESG Agregado
             </CardTitle>
             <CardDescription>
-              Métricas ambientales consolidadas de todos los proveedores certificados
+              Métricas ambientales consolidadas de todos los proveedores acreditados
             </CardDescription>
           </CardHeader>
           <CardContent>

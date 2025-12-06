@@ -69,7 +69,7 @@ export default function Login() {
             className="h-24 w-auto mb-8 drop-shadow-2xl"
           />
           <h1 className="text-5xl font-bold mb-4 drop-shadow-2xl">
-            {loginConfig?.title || "Sistema de Certificación REP"}
+            {loginConfig?.title || "Sistema de Acreditación REP"}
           </h1>
           <p className="text-xl text-white/95 max-w-md drop-shadow-lg font-medium">
             {loginConfig?.subtitle || "Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental según Ley 20.920"}
@@ -186,7 +186,7 @@ export default function Login() {
           </Card>
 
           <p className="text-center text-sm text-muted-foreground">
-            © 2025 SICREP. Sistema Integral de Certificación REP.
+            © 2025 SICREP. Sistema Integral de Acreditación REP.
           </p>
         </div>
       </div>

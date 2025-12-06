@@ -25,7 +25,7 @@ export default function Procedimientos() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-2">Manual de Procedimientos SICREP</h1>
         <p className="text-lg text-muted-foreground">
-          Guía completa de procedimientos para certificación REP según Ley 20.920
+          Guía completa de procedimientos para acreditación REP según Ley 20.920
         </p>
       </div>
 
@@ -66,7 +66,7 @@ export default function Procedimientos() {
                 Guía para Empresas Solicitantes
               </CardTitle>
               <CardDescription>
-                Cómo solicitar y obtener la certificación REP para sus envases y embalajes
+                Cómo solicitar y obtener la acreditación REP para sus envases y embalajes
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -118,7 +118,7 @@ export default function Procedimientos() {
                       <div>
                         <h4 className="font-semibold text-base mb-1">Datos del Contacto Principal</h4>
                         <p className="text-sm text-muted-foreground mb-2">
-                          Persona responsable del proceso de certificación
+                          Persona responsable del proceso de acreditación
                         </p>
                         <div className="bg-muted p-3 rounded-md space-y-1 text-sm">
                           <p><strong>Información necesaria:</strong></p>
@@ -219,7 +219,7 @@ export default function Procedimientos() {
                   <li>Un evaluador REP revisará su solicitud (plazo: 2-3 días hábiles)</li>
                   <li>Si es aprobada, recibirá credenciales de acceso al sistema</li>
                   <li>Su empresa será creada automáticamente en la plataforma</li>
-                  <li>Se iniciará el proceso de certificación de 10 fases</li>
+                  <li>Se iniciará el proceso de acreditación de 10 fases</li>
                 </ol>
               </div>
             </CardContent>
@@ -304,9 +304,9 @@ export default function Procedimientos() {
                         <p className="font-semibold text-sm">Paso 5: Tomar Decisión</p>
                         <ul className="text-sm space-y-1 text-muted-foreground">
                           <li>• <strong>Si APRUEBA:</strong> Click en botón verde "Aprobar Solicitud"</li>
-                          <li className="ml-4">→ El sistema creará automáticamente: empresa, usuario y certificación</li>
+                          <li className="ml-4">→ El sistema creará automáticamente: empresa, usuario y acreditación</li>
                           <li className="ml-4">→ Se enviará email con credenciales al contacto</li>
-                          <li className="ml-4">→ Inicia workflow de certificación de 10 fases</li>
+                          <li className="ml-4">→ Inicia workflow de acreditación de 10 fases</li>
                           <li>• <strong>Si RECHAZA:</strong> Click en botón rojo "Rechazar Solicitud"</li>
                           <li className="ml-4">→ Debe especificar el motivo del rechazo</li>
                           <li className="ml-4">→ La empresa recibirá email con las razones</li>
@@ -418,7 +418,7 @@ export default function Procedimientos() {
                         <div className="flex items-start gap-2">
                           <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">3</div>
                           <div>
-                            <p className="font-semibold">Creación de Certificación</p>
+                            <p className="font-semibold">Creación de Acreditación</p>
                             <p className="text-muted-foreground">Inicia proceso con estado "solicitud_inicial" en fase 1/10</p>
                           </div>
                         </div>
@@ -514,7 +514,7 @@ export default function Procedimientos() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Workflow className="w-5 h-5 text-primary" />
-                Workflow de Certificación (10 Fases)
+                Workflow de Acreditación (10 Fases)
               </CardTitle>
               <CardDescription>
                 Proceso completo desde solicitud inicial hasta monitoreo continuo
@@ -599,7 +599,7 @@ export default function Procedimientos() {
                     descripcion: "Generación oficial del certificado REP con firma digital",
                     duracion: "1 día",
                     responsable: "Administrador",
-                    entregables: ["Certificado PDF firmado", "Código de certificación único (CPS)"],
+                    entregables: ["Certificado PDF firmado", "Código de acreditación único (CPS)"],
                     color: "border-yellow-500"
                   },
                   {
@@ -707,14 +707,14 @@ export default function Procedimientos() {
                     { rol: "evaluador", descripcion: "Revisión y aprobación de solicitudes, evaluación de conformidad", nivel: "Alto", color: "bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:text-orange-100" },
                     { rol: "auditor", descripcion: "Auditorías in-situ, verificación documental, informes técnicos", nivel: "Alto", color: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-100" },
                     { rol: "laboratorio", descripcion: "Carga de resultados de ensayos, certificados de análisis", nivel: "Medio", color: "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100" },
-                    { rol: "proveedor", descripcion: "Gestión de sus certificaciones, carga de documentos, consultas", nivel: "Medio", color: "bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-100" },
+                    { rol: "proveedor", descripcion: "Gestión de sus acreditaciones, carga de documentos, consultas", nivel: "Medio", color: "bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-100" },
                     { rol: "cliente_industrial", descripcion: "Validación NFC/QR de productos, consulta de certificados", nivel: "Bajo", color: "bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-100" },
                     { rol: "gestor_rep", descripcion: "Consolidación de reportes RETC, gestión de cumplimiento", nivel: "Medio", color: "bg-pink-100 dark:bg-pink-900/30 text-pink-900 dark:text-pink-100" },
                     { rol: "consultor", descripcion: "Asesoría a proveedores, revisión de documentación previa", nivel: "Bajo", color: "bg-teal-100 dark:bg-teal-900/30 text-teal-900 dark:text-teal-100" },
                     { rol: "inspector_sma", descripcion: "Fiscalización y verificación de cumplimiento normativo", nivel: "Alto", color: "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-100" },
                     { rol: "operador_logistico", descripcion: "Registro de envíos, trazabilidad de transporte", nivel: "Bajo", color: "bg-cyan-100 dark:bg-cyan-900/30 text-cyan-900 dark:text-cyan-100" },
                     { rol: "tecnico_nfc", descripcion: "Programación de tags NFC, mantenimiento de dispositivos", nivel: "Medio", color: "bg-lime-100 dark:bg-lime-900/30 text-lime-900 dark:text-lime-100" },
-                    { rol: "contador", descripcion: "Gestión financiera, facturación, pagos de certificación", nivel: "Medio", color: "bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-100" },
+                    { rol: "contador", descripcion: "Gestión financiera, facturación, pagos de acreditación", nivel: "Medio", color: "bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-100" },
                     { rol: "abogado", descripcion: "Revisión legal de contratos y cumplimiento normativo", nivel: "Medio", color: "bg-rose-100 dark:bg-rose-900/30 text-rose-900 dark:text-rose-100" },
                     { rol: "marketing", descripcion: "Acceso a métricas ESG para comunicación externa", nivel: "Bajo", color: "bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-900 dark:text-fuchsia-100" },
                     { rol: "data_analyst", descripcion: "Análisis de datos, generación de reportes estadísticos", nivel: "Medio", color: "bg-violet-100 dark:bg-violet-900/30 text-violet-900 dark:text-violet-100" },
@@ -771,7 +771,7 @@ export default function Procedimientos() {
                       <ul className="text-sm space-y-1">
                         <li>✓ Nombre del proveedor certificado</li>
                         <li>✓ Tipo de envase y peso certificado</li>
-                        <li>✓ Fecha de certificación y vigencia</li>
+                        <li>✓ Fecha de acreditación y vigencia</li>
                         <li>✓ Score ESG y cumplimiento REP</li>
                         <li>✓ Hash de blockchain para verificación</li>
                       </ul>
@@ -782,11 +782,11 @@ export default function Procedimientos() {
                 <AccordionItem value="qr">
                   <AccordionTrigger>Generación de Códigos QR</AccordionTrigger>
                   <AccordionContent className="space-y-3">
-                    <p className="text-sm">Cada certificación genera automáticamente códigos QR únicos:</p>
+                    <p className="text-sm">Cada acreditación genera automáticamente códigos QR únicos:</p>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div className="border rounded-lg p-3">
                         <p className="font-semibold mb-2">QR de Certificado</p>
-                        <p className="text-muted-foreground">Enlaza a página pública con todos los datos de la certificación</p>
+                        <p className="text-muted-foreground">Enlaza a página pública con todos los datos de la acreditación</p>
                       </div>
                       <div className="border rounded-lg p-3">
                         <p className="font-semibold mb-2">QR de Validación</p>
@@ -799,11 +799,11 @@ export default function Procedimientos() {
                 <AccordionItem value="blockchain">
                   <AccordionTrigger>Registro en Blockchain</AccordionTrigger>
                   <AccordionContent className="space-y-3">
-                    <p className="text-sm">Cada certificación se registra en Polygon Mumbai testnet:</p>
+                    <p className="text-sm">Cada acreditación se registra en Polygon Mumbai testnet:</p>
                     <div className="bg-muted p-4 rounded-md space-y-2 text-sm">
                       <p><strong>Datos hasheados (SHA-256):</strong></p>
                       <ul className="list-disc list-inside ml-2 space-y-1">
-                        <li>ID de certificación + RUT proveedor</li>
+                        <li>ID de acreditación + RUT proveedor</li>
                         <li>Timestamp de emisión</li>
                         <li>Peso y tipo de envase</li>
                         <li>Firma digital del auditor</li>
@@ -836,7 +836,7 @@ export default function Procedimientos() {
             <CardContent>
               <Accordion type="single" collapsible>
                 <AccordionItem value="faq1">
-                  <AccordionTrigger>¿Cuánto tiempo toma obtener la certificación?</AccordionTrigger>
+                  <AccordionTrigger>¿Cuánto tiempo toma obtener la acreditación?</AccordionTrigger>
                   <AccordionContent>
                     <p className="text-sm mb-2">El proceso completo toma entre <strong>30 y 45 días hábiles</strong> dependiendo de:</p>
                     <ul className="list-disc list-inside text-sm space-y-1 ml-2">
@@ -856,13 +856,13 @@ export default function Procedimientos() {
                 </AccordionItem>
 
                 <AccordionItem value="faq3">
-                  <AccordionTrigger>¿Cuánto cuesta la certificación SICREP?</AccordionTrigger>
+                  <AccordionTrigger>¿Cuánto cuesta la acreditación SICREP?</AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-3 text-sm">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="border rounded-lg p-3">
                           <p className="font-semibold text-primary text-2xl">15 UF</p>
-                          <p className="text-muted-foreground">Certificación inicial (pago único)</p>
+                          <p className="text-muted-foreground">Acreditación inicial (pago único)</p>
                         </div>
                         <div className="border rounded-lg p-3">
                           <p className="font-semibold text-chart-2 text-2xl">5 UF/mes</p>

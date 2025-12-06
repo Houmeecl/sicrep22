@@ -29,7 +29,7 @@ export default function Dashboard() {
 
   const getActivityIcon = (type: string) => {
     switch (type) {
-      case "Certificación":
+      case "Acreditación":
         return <FileText className="w-4 h-4" />;
       case "Alerta":
         return <Bell className="w-4 h-4" />;

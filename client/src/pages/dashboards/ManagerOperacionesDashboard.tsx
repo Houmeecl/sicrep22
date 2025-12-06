@@ -12,7 +12,7 @@ export default function ManagerOperacionesDashboard() {
       <div className="grid gap-6 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Certificaciones en Proceso</CardTitle>
+            <CardTitle className="text-sm font-medium">Acreditaciones en Proceso</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -39,7 +39,7 @@ export default function ManagerOperacionesDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">6.5d</div>
-            <p className="text-xs text-muted-foreground">Por certificación</p>
+            <p className="text-xs text-muted-foreground">Por acreditación</p>
           </CardContent>
         </Card>
 

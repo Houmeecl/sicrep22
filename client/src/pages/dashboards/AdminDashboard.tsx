@@ -31,7 +31,7 @@ export default function AdminDashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Certificaciones</CardTitle>
+            <CardTitle className="text-sm font-medium">Acreditaciones</CardTitle>
             <FileCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -85,7 +85,7 @@ export default function AdminDashboard() {
             <Link href="/certifications">
               <Button className="w-full justify-start" variant="outline" data-testid="button-view-certifications">
                 <FileCheck className="h-4 w-4 mr-2" />
-                Ver Todas las Certificaciones
+                Ver Todas las Acreditaciones
               </Button>
             </Link>
             <Link href="/settings">
@@ -108,7 +108,7 @@ export default function AdminDashboard() {
                   <Activity className="h-4 w-4 text-primary" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium">Nueva certificación aprobada</p>
+                  <p className="text-sm font-medium">Nueva acreditación aprobada</p>
                   <p className="text-xs text-muted-foreground">Proveedor XYZ - hace 2 horas</p>
                 </div>
               </div>

@@ -25,7 +25,7 @@ export default function TraceabilityLanding() {
     try {
       const response = await fetch(`/api/certifications?code=${searchCode}`);
       if (!response.ok) {
-        throw new Error('Error al buscar certificación');
+        throw new Error('Error al buscar acreditación');
       }
       const data = await response.json();
       
@@ -79,10 +79,10 @@ export default function TraceabilityLanding() {
           {/* Tagline */}
           <div className="space-y-4">
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">
-              SISTEMA DE CERTIFICACIÓN LEY REP PARA CUMPLIR INDUSTRIA MINERA Y ENERGÍA
+              SISTEMA DE ACREDITACIÓN LEY REP PARA CUMPLIR INDUSTRIA MINERA Y ENERGÍA
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl">
-              Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental. Sistema completo de certificación de envases y embalajes. Proveedor Productor -300kg
+              Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental. Sistema completo de acreditación de envases y embalajes. Proveedor Productor -300kg
             </p>
           </div>
 
@@ -91,10 +91,10 @@ export default function TraceabilityLanding() {
             <CardHeader>
               <CardTitle className="text-2xl flex items-center gap-2">
                 <QrCode className="h-6 w-6 text-green-600" />
-                Verificar Certificación
+                Verificar Acreditación
               </CardTitle>
               <CardDescription>
-                Ingresa el código de certificación o escanea el código QR/NFC
+                Ingresa el código de acreditación o escanea el código QR/NFC
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -136,10 +136,10 @@ export default function TraceabilityLanding() {
                 <div className="mt-6 p-6 bg-red-50 dark:bg-red-950 rounded-lg border-2 border-red-500">
                   <div className="text-center">
                     <h3 className="text-xl font-bold text-red-900 dark:text-red-100 mb-2">
-                      Certificación No Encontrada
+                      Acreditación No Encontrada
                     </h3>
                     <p className="text-red-700 dark:text-red-300">
-                      No se encontró una certificación con el código ingresado
+                      No se encontró una acreditación con el código ingresado
                     </p>
                   </div>
                 </div>
@@ -159,10 +159,10 @@ export default function TraceabilityLanding() {
                     </div>
                     <div className="flex-1">
                       <h2 className="text-3xl font-bold text-green-900 dark:text-green-100 mb-1">
-                        ✓ Certificación Verificada
+                        ✓ Acreditación Verificada
                       </h2>
                       <p className="text-green-700 dark:text-green-300 text-lg">
-                        Este producto cuenta con certificación REP válida bajo Ley 20.920
+                        Este producto cuenta con acreditación REP válida bajo Ley 20.920
                       </p>
                     </div>
                     <Badge className="bg-green-600 text-white text-lg px-4 py-2">
@@ -178,7 +178,7 @@ export default function TraceabilityLanding() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Award className="w-5 h-5 text-primary" />
-                      Información de Certificación
+                      Información de Acreditación
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -235,9 +235,9 @@ export default function TraceabilityLanding() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <GitBranch className="w-5 h-5 text-primary" />
-                      Historial de Certificación
+                      Historial de Acreditación
                     </CardTitle>
-                    <CardDescription>Timeline completo del proceso de certificación REP</CardDescription>
+                    <CardDescription>Timeline completo del proceso de acreditación REP</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="relative">
@@ -342,7 +342,7 @@ export default function TraceabilityLanding() {
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Cada certificación está respaldada por tecnología blockchain para garantizar inmutabilidad y transparencia
+                    Cada acreditación está respaldada por tecnología blockchain para garantizar inmutabilidad y transparencia
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -366,7 +366,7 @@ export default function TraceabilityLanding() {
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Certificaciones oficiales que cumplen con todos los requisitos legales de responsabilidad extendida del productor
+                    Acreditaciones oficiales que cumplen con todos los requisitos legales de responsabilidad extendida del productor
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -376,7 +376,7 @@ export default function TraceabilityLanding() {
           {/* Footer */}
           <div className="mt-16 text-center text-muted-foreground">
             <p className="text-sm">
-              Sistema SICREP - Plataforma de Certificación REP para Chile
+              Sistema SICREP - Plataforma de Acreditación REP para Chile
             </p>
             <p className="text-xs mt-2">
               Powered by PasaporteDigitalREP © {new Date().getFullYear()}

@@ -99,7 +99,7 @@ export default function Reports() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Certificación no encontrada",
+        description: "Acreditación no encontrada",
       });
       return;
     }
@@ -130,7 +130,7 @@ export default function Reports() {
     
     doc.setFontSize(12);
     doc.setFont("helvetica", "normal");
-    doc.text("Sistema Integral de Certificación REP", 105, 26, { align: "center" });
+    doc.text("Sistema Integral de Acreditación REP", 105, 26, { align: "center" });
     doc.text("Ley 20.920 - Fomento al Reciclaje y Responsabilidad Extendida del Productor", 105, 32, { align: "center" });
     
     doc.setTextColor(0, 0, 0);
@@ -203,7 +203,7 @@ export default function Reports() {
       doc.text(`Nivel de Reciclabilidad: ${cps.recyclabilityLevel}`, 25, yPos);
     }
     
-    // Sección 3: Workflow de Certificación (10 Fases)
+    // Sección 3: Workflow de Acreditación (10 Fases)
     yPos += 15;
     if (yPos > 240) {
       doc.addPage();
@@ -218,7 +218,7 @@ export default function Reports() {
     yPos += 10;
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
-    doc.text("El proceso de certificación REP consta de 10 fases evaluativas:", 20, yPos);
+    doc.text("El proceso de acreditación REP consta de 10 fases evaluativas:", 20, yPos);
     
     yPos += 8;
     const phases = [
@@ -337,7 +337,7 @@ export default function Reports() {
     yPos += 10;
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text("Esta certificación cumple con los requisitos establecidos en:", 25, yPos);
+    doc.text("Esta acreditación cumple con los requisitos establecidos en:", 25, yPos);
     yPos += 6;
     doc.text("• Ley 20.920 - Fomento al Reciclaje y REP", 25, yPos);
     yPos += 6;
@@ -359,8 +359,8 @@ export default function Reports() {
       doc.setFontSize(8);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 100, 100);
-      doc.text("SICREP - Sistema Integral de Certificación REP", 105, 285, { align: "center" });
-      doc.text("Documento oficial de certificación conforme a Ley 20.920", 105, 290, { align: "center" });
+      doc.text("SICREP - Sistema Integral de Acreditación REP", 105, 285, { align: "center" });
+      doc.text("Documento oficial de acreditación conforme a Ley 20.920", 105, 290, { align: "center" });
       doc.text(`Página ${i} de ${pageCount}`, 190, 290, { align: "right" });
       doc.text(`Certificación: ${cert.certificationCode}`, 20, 290);
     }
@@ -370,7 +370,7 @@ export default function Reports() {
     doc.save(fileName);
     
     toast({
-      title: "Informe de certificación generado",
+      title: "Informe de acreditación generado",
       description: `Descargado como ${fileName}`,
     });
   };
@@ -380,8 +380,8 @@ export default function Reports() {
       if (selectedCertification === "all") {
         toast({
           variant: "destructive",
-          title: "Seleccione una certificación",
-          description: "Debe seleccionar una certificación específica para generar este informe",
+          title: "Seleccione una acreditación",
+          description: "Debe seleccionar una acreditación específica para generar este informe",
         });
         return;
       }
@@ -402,7 +402,7 @@ export default function Reports() {
     
     doc.setFontSize(14);
     doc.setFont("helvetica", "normal");
-    doc.text("Sistema Integral de Certificación REP", 105, 23, { align: "center" });
+    doc.text("Sistema Integral de Acreditación REP", 105, 23, { align: "center" });
     doc.text("Ley 20.920 - Marco para la Gestión de Residuos", 105, 29, { align: "center" });
     
     doc.setTextColor(0, 0, 0);
@@ -439,7 +439,7 @@ export default function Reports() {
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
     
-    doc.text(`Total Certificaciones: ${certifications.length}`, 25, yPos);
+    doc.text(`Total Acreditaciones: ${certifications.length}`, 25, yPos);
     yPos += 7;
     doc.text(`Proveedores Activos: ${providers.length}`, 25, yPos);
     yPos += 7;
@@ -450,7 +450,7 @@ export default function Reports() {
       yPos += 15;
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Certificaciones por Estado", 20, yPos);
+      doc.text("Acreditaciones por Estado", 20, yPos);
       
       yPos += 10;
       doc.setFontSize(10);
@@ -535,7 +535,7 @@ export default function Reports() {
       doc.setFontSize(8);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 100, 100);
-      doc.text("SICREP - Sistema Integral de Certificación REP", 105, 285, { align: "center" });
+      doc.text("SICREP - Sistema Integral de Acreditación REP", 105, 285, { align: "center" });
       doc.text("Documento generado automáticamente", 105, 290, { align: "center" });
       doc.text(`Página ${i} de ${pageCount}`, 190, 290, { align: "right" });
     }
@@ -612,7 +612,7 @@ export default function Reports() {
                   <SelectItem value="provider">Por Proveedor</SelectItem>
                   <SelectItem value="compliance">Cumplimiento REP</SelectItem>
                   <SelectItem value="esg">ESG y Sostenibilidad</SelectItem>
-                  <SelectItem value="certification-flow">Flujo de Certificación</SelectItem>
+                  <SelectItem value="certification-flow">Flujo de Acreditación</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -620,10 +620,10 @@ export default function Reports() {
           
           {reportType === "certification-flow" && (
             <div className="mt-4 space-y-2">
-              <Label htmlFor="certification-select">Certificación a Informar *</Label>
+              <Label htmlFor="certification-select">Acreditación a Informar *</Label>
               <Select value={selectedCertification} onValueChange={setSelectedCertification}>
                 <SelectTrigger id="certification-select" data-testid="select-certification">
-                  <SelectValue placeholder="Seleccione una certificación" />
+                  <SelectValue placeholder="Seleccione una acreditación" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">-- Seleccione --</SelectItem>
@@ -690,7 +690,7 @@ export default function Reports() {
           </TabsTrigger>
           <TabsTrigger value="certifications" data-testid="tab-certifications">
             <FileText className="w-4 h-4 mr-2" />
-            Certificaciones
+            Acreditaciones
           </TabsTrigger>
           <TabsTrigger value="providers" data-testid="tab-providers">
             <Package className="w-4 h-4 mr-2" />
@@ -707,7 +707,7 @@ export default function Reports() {
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Evolución de Certificaciones</CardTitle>
+                <CardTitle>Evolución de Acreditaciones</CardTitle>
                 <CardDescription>Últimos 6 meses</CardDescription>
               </CardHeader>
               <CardContent>
@@ -727,7 +727,7 @@ export default function Reports() {
             <Card>
               <CardHeader>
                 <CardTitle>Distribución por Estado</CardTitle>
-                <CardDescription>Certificaciones actuales</CardDescription>
+                <CardDescription>Acreditaciones actuales</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -758,8 +758,8 @@ export default function Reports() {
         <TabsContent value="certifications" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Certificaciones por Fase del Workflow</CardTitle>
-              <CardDescription>10 fases del proceso de certificación REP</CardDescription>
+              <CardTitle>Acreditaciones por Fase del Workflow</CardTitle>
+              <CardDescription>10 fases del proceso de acreditación REP</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>

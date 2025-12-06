@@ -16,8 +16,8 @@ interface RouteMetadata {
 
 export const ROUTE_METADATA: Record<string, RouteMetadata> = {
   '/dashboard': { label: 'Dashboard' },
-  '/certifications': { label: 'Certificaciones', parent: '/dashboard' },
-  '/certifications/:id': { label: 'Detalle Certificación', parent: '/certifications' },
+  '/certifications': { label: 'Acreditaciones', parent: '/dashboard' },
+  '/certifications/:id': { label: 'Detalle Acreditación', parent: '/certifications' },
   '/cps': { label: 'Sistemas CPS', parent: '/dashboard' },
   '/providers': { label: 'Proveedores', parent: '/dashboard' },
   '/providers-directory': { label: 'Directorio Certificados', parent: '/dashboard' },
