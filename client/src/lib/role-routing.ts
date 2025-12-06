@@ -1,5 +1,6 @@
 // Mapeo de roles a sus dashboards específicos
 export const ROLE_DASHBOARD_MAP: Record<string, string> = {
+  super_admin: "/dashboard/admin",
   admin: "/dashboard/admin",
   gerente_general: "/dashboard/gerente-general",
   manager_operaciones: "/dashboard/manager-operaciones",

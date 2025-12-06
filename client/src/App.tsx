@@ -40,6 +40,7 @@ import Procedimientos from "@/pages/Procedimientos";
 import SolicitarCertificacion from "@/pages/SolicitarCertificacion";
 import AutoEvaluacion from "@/pages/AutoEvaluacion";
 import Solicitudes from "@/pages/admin/Solicitudes";
+import Agent from "@/pages/Agent";
 import NotFound from "@/pages/not-found";
 
 // Role-specific dashboards
@@ -110,22 +111,22 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/roles">
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <Roles />
         </ProtectedRoute>
       </Route>
       <Route path="/user-management">
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <UserManagement />
         </ProtectedRoute>
       </Route>
       <Route path="/login-settings">
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <LoginSettings />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/solicitudes">
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <Solicitudes />
         </ProtectedRoute>
       </Route>
@@ -150,10 +151,15 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/procedimientos" component={Procedimientos} />
-      
+      <Route path="/agent">
+        <ProtectedRoute>
+          <Agent />
+        </ProtectedRoute>
+      </Route>
+
       {/* Role-specific Dashboards */}
       <Route path="/dashboard/admin">
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <AdminDashboard />
         </ProtectedRoute>
       </Route>
@@ -230,12 +236,12 @@ function Router() {
 
       {/* Monitoring and Control Panels */}
       <Route path="/monitoreo">
-        <ProtectedRoute allowedRoles={['admin', 'gerente_general', 'manager_operaciones']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
           <MonitoreoDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/control">
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <ControlDashboard />
         </ProtectedRoute>
       </Route>

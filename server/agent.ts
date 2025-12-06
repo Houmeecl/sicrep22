@@ -1,11 +1,12 @@
-import { Agent } from '@anthropic-ai/claude-agent-sdk';
+import Anthropic from '@anthropic-ai/sdk';
 import type { Express, Request, Response } from 'express';
-import { log } from './logger';
+import { logger } from './logger';
 
-// Initialize Claude Agent
-const agent = new Agent({
+const agentLogger = logger.service('agent');
+
+// Initialize Anthropic client
+const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY || '',
-  model: 'claude-sonnet-4-5-20250929',
 });
 
 export interface ChatMessage {
@@ -39,33 +40,28 @@ export function setupAgentRoutes(app: Express) {
         conversationHistory.push({ role: 'user', content: message });
       }
 
-      log(`Agent chat request with ${conversationHistory.length} messages`);
+      agentLogger.info(`Chat request with ${conversationHistory.length} messages`);
 
-      // Get the latest user message
-      const lastUserMessage = conversationHistory
-        .filter(m => m.role === 'user')
-        .pop()?.content || '';
-
-      if (!lastUserMessage) {
-        res.write(`data: ${JSON.stringify({ error: 'No user message found' })}\n\n`);
-        return res.end();
-      }
+      // Prepare messages for Anthropic API
+      const anthropicMessages = conversationHistory.map(msg => ({
+        role: msg.role,
+        content: msg.content,
+      }));
 
       // Stream the agent response
       let fullResponse = '';
 
       try {
-        const stream = await agent.chat(lastUserMessage, {
+        const stream = await anthropic.messages.create({
+          model: 'claude-sonnet-4-5-20250929',
+          max_tokens: 4096,
+          messages: anthropicMessages,
           stream: true,
-          conversationHistory: conversationHistory.slice(0, -1).map(msg => ({
-            role: msg.role,
-            content: msg.content,
-          })),
         });
 
-        for await (const chunk of stream) {
-          if (chunk.type === 'content_block_delta') {
-            const text = chunk.delta?.text || '';
+        for await (const event of stream) {
+          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+            const text = event.delta.text;
             fullResponse += text;
 
             // Send chunk to client
@@ -73,7 +69,7 @@ export function setupAgentRoutes(app: Express) {
               type: 'chunk',
               content: text
             })}\n\n`);
-          } else if (chunk.type === 'message_stop') {
+          } else if (event.type === 'message_stop') {
             // Send completion signal
             res.write(`data: ${JSON.stringify({
               type: 'done',
@@ -82,7 +78,7 @@ export function setupAgentRoutes(app: Express) {
           }
         }
       } catch (streamError: any) {
-        log(`Stream error: ${streamError.message}`);
+        agentLogger.error('Stream error', streamError);
         res.write(`data: ${JSON.stringify({
           type: 'error',
           error: streamError.message
@@ -91,7 +87,7 @@ export function setupAgentRoutes(app: Express) {
 
       res.end();
     } catch (error: any) {
-      log(`Agent chat error: ${error.message}`);
+      agentLogger.error('Agent chat error', error);
 
       // If headers not sent, send JSON error
       if (!res.headersSent) {
@@ -116,5 +112,5 @@ export function setupAgentRoutes(app: Express) {
     });
   });
 
-  log('Agent routes registered');
+  agentLogger.info('Agent routes registered');
 }

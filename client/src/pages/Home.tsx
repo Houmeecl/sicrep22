@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Shield, Leaf, Zap, Users, CheckCircle, ArrowRight, Calculator, QrCode, Truck, Building2, PackageCheck, Blocks, AlertTriangle, Award } from "lucide-react";
+import { Shield, Leaf, Zap, Users, CheckCircle, ArrowRight, Calculator, QrCode, Truck, Building2, PackageCheck, Blocks, AlertTriangle, Award, FileText, Download, FileCheck } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Home() {
@@ -546,7 +546,236 @@ export default function Home() {
           </CardContent>
         </Card>
       </section>
-      
+
+      {/* Reports and Certificates Section */}
+      <section className="bg-muted/50 py-16">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold mb-4">Informes y Certificados Generados</h2>
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+              Nuestro sistema genera automáticamente 8 tipos de documentos oficiales
+              en formato PDF, todos validados y con trazabilidad blockchain.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <Award className="w-10 h-10 text-primary mb-2" />
+                <CardTitle className="text-lg">Certificado REP Oficial</CardTitle>
+                <CardDescription>Certificación oficial según Ley 20.920</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• Timbre oficial MMA</li>
+                  <li>• Código QR + NFC</li>
+                  <li>• Hash blockchain</li>
+                  <li>• Vigencia 1 año</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Certificado REP Oficial')}&content=${encodeURIComponent('Documento oficial de certificación REP')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <FileCheck className="w-10 h-10 text-chart-2 mb-2" />
+                <CardTitle className="text-lg">Reporte de Evaluación</CardTitle>
+                <CardDescription>Informe técnico detallado</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• Scores por categoría</li>
+                  <li>• Análisis de cumplimiento</li>
+                  <li>• Recomendaciones</li>
+                  <li>• Trazabilidad completa</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Reporte de Evaluación')}&content=${encodeURIComponent('Informe técnico detallado con scores de cumplimiento documentales, operativos y valor agregado.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <Leaf className="w-10 h-10 text-chart-1 mb-2" />
+                <CardTitle className="text-lg">Reporte ESG</CardTitle>
+                <CardDescription>Métricas ambientales y sostenibilidad</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• KPIs ambientales</li>
+                  <li>• Copper Mark</li>
+                  <li>• Alineación ODS</li>
+                  <li>• Gráficos de impacto</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Reporte ESG Corporativo')}&content=${encodeURIComponent('Métricas ambientales y sostenibilidad. Incluye huella de carbono, reciclabilidad y cumplimiento Copper Mark.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <Shield className="w-10 h-10 text-chart-3 mb-2" />
+                <CardTitle className="text-lg">Certificado ISO</CardTitle>
+                <CardDescription>Conformidad ISO 9001/14001</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• Formato internacional</li>
+                  <li>• Auditorías registradas</li>
+                  <li>• No conformidades</li>
+                  <li>• Plan de mejora</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Certificado ISO 9001/14001')}&content=${encodeURIComponent('Certificado de conformidad con estándares internacionales ISO para gestión de calidad y medio ambiente.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <Building2 className="w-10 h-10 text-chart-4 mb-2" />
+                <CardTitle className="text-lg">Green Bond Certificate</CardTitle>
+                <CardDescription>Bonos verdes corporativos</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• Validación ICMA</li>
+                  <li>• Proyectos verdes</li>
+                  <li>• Impacto ambiental</li>
+                  <li>• Reporte anual</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Green Bond Certificate')}&content=${encodeURIComponent('Certificado de bonos verdes con validación ICMA y reporte de impacto ambiental de proyectos sostenibles.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <PackageCheck className="w-10 h-10 text-primary mb-2" />
+                <CardTitle className="text-lg">Certificado de Embalaje</CardTitle>
+                <CardDescription>Validación de packaging sostenible</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• Composición de materiales</li>
+                  <li>• % Reciclabilidad</li>
+                  <li>• Peso por componente</li>
+                  <li>• Código de despacho</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Certificado de Embalaje REP')}&content=${encodeURIComponent('Certificación de embalaje sostenible con composición de materiales, porcentaje de reciclabilidad y trazabilidad completa.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <QrCode className="w-10 h-10 text-chart-2 mb-2" />
+                <CardTitle className="text-lg">Sello SICREP</CardTitle>
+                <CardDescription>Etiquetas adhesivas oficiales</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• 3 tamaños disponibles</li>
+                  <li>• QR de validación</li>
+                  <li>• Logo + Código</li>
+                  <li>• Listo para imprimir</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Sello SICREP Oficial')}&content=${encodeURIComponent('Etiqueta adhesiva oficial con código QR de validación. Disponible en tamaños pequeño, mediano y grande.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <FileText className="w-10 h-10 text-chart-1 mb-2" />
+                <CardTitle className="text-lg">Hoja de Sellos</CardTitle>
+                <CardDescription>Planilla múltiple para impresión</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="text-sm space-y-1 text-muted-foreground">
+                  <li>• 30 sellos por hoja</li>
+                  <li>• Formato A4</li>
+                  <li>• Corte guiado</li>
+                  <li>• Optimizado para adhesivo</li>
+                </ul>
+                <Button variant="outline" size="sm" className="w-full mt-4" asChild>
+                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Hoja de Sellos SICREP')}&content=${encodeURIComponent('Planilla con 30 sellos oficiales listos para imprimir en formato A4. Incluye guías de corte y optimización para papel adhesivo.')}`} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2" />
+                    Ver Ejemplo
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="bg-primary/5 border-primary">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-lg">
+                  <Blocks className="w-6 h-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-2">
+                    Todos los Documentos con Trazabilidad Blockchain
+                  </h3>
+                  <p className="text-muted-foreground mb-4">
+                    Cada certificado e informe incluye código QR único, tag NFC opcional,
+                    y hash blockchain para garantizar autenticidad e inmutabilidad.
+                    Los documentos cumplen con estándares internacionales y normativa chilena.
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2" />
+                      <span>QR + NFC</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2" />
+                      <span>Blockchain Hash</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2" />
+                      <span>Firma Digital</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2" />
+                      <span>Formato Oficial</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
       <footer className="border-t mt-16 py-8">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm text-muted-foreground">
           <p>© 2025 SICREP - Sistema de Certificación REP | Ley 20.920 - República de Chile</p>

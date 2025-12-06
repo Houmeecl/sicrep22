@@ -1,338 +1,616 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Maximize2,
-  Settings,
-  Download,
-  RefreshCw,
-  Users,
-  Building2,
+  Activity,
+  Zap,
   TrendingUp,
+  AlertTriangle,
+  Sun,
+  Maximize2,
+  DollarSign,
+  Droplet,
   Leaf,
-  Flame,
-  Footprints,
-  FileCheck,
-  Filter,
+  MapPin,
+  Thermometer,
+  Wind,
+  Signal
 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
 
-// Datos de ejemplo - empresas y usuarios
-const COMPANIES = [
-  { id: "1", name: "Embalajes Sustentables SpA", score: 87 },
-  { id: "2", name: "Reciclajes Industriales Ltda", score: 92 },
-  { id: "3", name: "EcoPack Chile SA", score: 78 },
-  { id: "4", name: "Green Solutions SpA", score: 85 },
-  { id: "5", name: "Sustenta Packaging", score: 81 },
-];
+interface MonitoringMetrics {
+  solar: {
+    panels: Array<{
+      panelId: string;
+      currentPower: number;
+      voltage: number;
+      current: number;
+      efficiency: number;
+      temperature: number;
+      timestamp: Date;
+    }>;
+    totalPower: number;
+    avgEfficiency: number;
+    panelCount: number;
+  };
+  energy: {
+    latest?: {
+      solarProduction: number;
+      gridConsumption: number;
+      totalConsumption: number;
+      solarPercentage: number;
+      gridPercentage: number;
+      energyLoss: number;
+      energyLossValue: number;
+      co2Avoided: number;
+      timestamp: Date;
+    };
+    history: Array<any>;
+    dailyLoss: {
+      energyLoss: number;
+      value: number;
+    };
+  };
+  shipments: {
+    active: Array<{
+      shipmentId: string;
+      currentLocation: {
+        lat: number;
+        lng: number;
+        address?: string;
+      };
+      speed: number;
+      temperature: number;
+      humidity: number;
+      status: string;
+      timestamp: Date;
+    }>;
+    count: number;
+  };
+  environment: {
+    sensors: Array<{
+      sensorId: string;
+      type: string;
+      value: number;
+      unit: string;
+      status: string;
+      location: string;
+      timestamp: Date;
+    }>;
+    critical: Array<any>;
+    criticalCount: number;
+  };
+  timestamp: Date;
+}
 
-const USERS_LIST = [
-  { id: "1", name: "Juan Pérez", company: "Embalajes Sustentables SpA", role: "Proveedor" },
-  { id: "2", name: "María González", company: "Reciclajes Industriales Ltda", role: "Proveedor" },
-  { id: "3", name: "Carlos Rojas", company: "EcoPack Chile SA", role: "Auditor Interno" },
-  { id: "4", name: "Ana Silva", company: "Green Solutions SpA", role: "Proveedor" },
-];
-
-// Métricas disponibles
-const AVAILABLE_METRICS = [
-  { id: "esg", name: "Score ESG", icon: Leaf, enabled: true },
-  { id: "carbon", name: "Huella de Carbono", icon: Flame, enabled: true },
-  { id: "environmental", name: "Huella Ambiental", icon: Footprints, enabled: true },
-  { id: "recyclability", name: "Reciclabilidad", icon: TrendingUp, enabled: true },
-  { id: "certifications", name: "Certificaciones", icon: FileCheck, enabled: false },
-  { id: "compliance", name: "Cumplimiento REP", icon: FileCheck, enabled: false },
-];
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat('es-CL', {
+    style: 'currency',
+    currency: 'CLP',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
 
 export default function MonitoreoDashboard() {
+  const [currentTime, setCurrentTime] = useState(new Date());
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [selectedCompanies, setSelectedCompanies] = useState<string[]>(["1", "2", "3"]);
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
-  const [metrics, setMetrics] = useState(AVAILABLE_METRICS);
-  const [timeRange, setTimeRange] = useState("month");
 
-  const handleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
-    }
+  // Actualizar reloj cada segundo
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Obtener datos de monitoreo cada 5 segundos
+  const { data: metrics, isLoading, error } = useQuery<MonitoringMetrics>({
+    queryKey: ["/api/monitoring/current"],
+    refetchInterval: 5000, // Actualizar cada 5 segundos
+  });
+
+  // Análisis de paneles solares
+  const { data: solarAnalysis } = useQuery({
+    queryKey: ["/api/monitoring/solar-analysis"],
+    refetchInterval: 30000, // Actualizar cada 30 segundos
+  });
+
+  // Abrir en ventana completa
+  const openFullscreen = () => {
+    const url = '/monitoreo?fullscreen=true';
+    window.open(url, 'MonitoreoESG', 'width=1920,height=1080,menubar=no,toolbar=no,location=no');
   };
 
-  const toggleMetric = (metricId: string) => {
-    setMetrics(
-      metrics.map((m) => (m.id === metricId ? { ...m, enabled: !m.enabled } : m))
+  // Detectar si estamos en modo fullscreen
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setIsFullscreen(params.get('fullscreen') === 'true');
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <Activity className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-lg text-muted-foreground">Cargando datos de monitoreo...</p>
+        </div>
+      </div>
     );
-  };
+  }
 
-  const toggleCompany = (companyId: string) => {
-    setSelectedCompanies((prev) =>
-      prev.includes(companyId)
-        ? prev.filter((id) => id !== companyId)
-        : [...prev, companyId]
-    );
-  };
-
-  const enabledMetrics = metrics.filter((m) => m.enabled);
-  const filteredCompanies = COMPANIES.filter((c) => selectedCompanies.includes(c.id));
-
-  return (
-    <div className="space-y-6">
-      {/* Header con controles */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Panel de Monitoreo</h1>
-          <p className="text-muted-foreground">
-            Personaliza y proyecta métricas ESG en tiempo real
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <p className="text-lg text-destructive">Error al cargar datos de monitoreo</p>
+          <p className="text-sm text-muted-foreground mt-2">
+            {error instanceof Error ? error.message : 'Error desconocido'}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger className="w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="day">Hoy</SelectItem>
-              <SelectItem value="week">Esta Semana</SelectItem>
-              <SelectItem value="month">Este Mes</SelectItem>
-              <SelectItem value="year">Este Año</SelectItem>
-            </SelectContent>
-          </Select>
+      </div>
+    );
+  }
 
-          <Button variant="outline" size="sm">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Actualizar
-          </Button>
+  const latest = metrics?.energy.latest;
+  const solarData = metrics?.solar;
+  const shipmentsData = metrics?.shipments;
+  const environmentData = metrics?.environment;
 
-          <Button variant="outline" size="sm">
-            <Download className="h-4 w-4 mr-2" />
-            Exportar
-          </Button>
+  return (
+    <div className={`${isFullscreen ? 'p-6 bg-background min-h-screen' : 'p-6'}`}>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <Activity className="h-8 w-8 text-primary" />
+            Monitoreo ESG en Tiempo Real
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {currentTime.toLocaleString('es-CL', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })}
+          </p>
+        </div>
 
-          <Button size="sm" onClick={handleFullscreen}>
-            <Maximize2 className="h-4 w-4 mr-2" />
-            Proyectar
-          </Button>
+        <div className="flex items-center gap-4">
+          <Badge variant="outline" className="text-lg px-4 py-2">
+            <Signal className="h-4 w-4 mr-2 animate-pulse text-green-500" />
+            LIVE
+          </Badge>
+
+          {!isFullscreen && (
+            <Button onClick={openFullscreen} variant="outline">
+              <Maximize2 className="h-4 w-4 mr-2" />
+              Ventana Completa
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Panel de Personalización */}
-      <div className="grid gap-4 md:grid-cols-3">
-        {/* Filtro de Empresas */}
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Empresas ({selectedCompanies.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {COMPANIES.map((company) => (
-                <div
-                  key={company.id}
-                  className="flex items-center space-x-2 p-2 hover:bg-muted rounded-md"
-                >
-                  <Checkbox
-                    id={`company-${company.id}`}
-                    checked={selectedCompanies.includes(company.id)}
-                    onCheckedChange={() => toggleCompany(company.id)}
-                  />
-                  <label
-                    htmlFor={`company-${company.id}`}
-                    className="flex-1 text-sm cursor-pointer"
-                  >
-                    {company.name}
-                    <Badge variant="outline" className="ml-2 text-xs">
-                      {company.score}
-                    </Badge>
-                  </label>
-                </div>
-              ))}
+      {/* KPIs Principales */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Card className="p-6 border-l-4 border-l-green-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Energía Solar</p>
+              <p className="text-3xl font-bold mt-2">
+                {latest ? `${latest.solarPercentage.toFixed(1)}%` : 'N/A'}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {solarData ? `${(solarData.totalPower / 1000).toFixed(2)} kW` : '0 kW'}
+              </p>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Filtro de Usuarios */}
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Usuarios ({selectedUsers.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {USERS_LIST.map((user) => (
-                <div
-                  key={user.id}
-                  className="flex items-center space-x-2 p-2 hover:bg-muted rounded-md"
-                >
-                  <Checkbox
-                    id={`user-${user.id}`}
-                    checked={selectedUsers.includes(user.id)}
-                    onCheckedChange={(checked) =>
-                      setSelectedUsers((prev) =>
-                        checked
-                          ? [...prev, user.id]
-                          : prev.filter((id) => id !== user.id)
-                      )
-                    }
-                  />
-                  <label
-                    htmlFor={`user-${user.id}`}
-                    className="flex-1 text-sm cursor-pointer"
-                  >
-                    {user.name}
-                    <div className="text-xs text-muted-foreground">{user.role}</div>
-                  </label>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Filtro de Métricas */}
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Filter className="h-4 w-4" />
-              Métricas ({enabledMetrics.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {metrics.map((metric) => {
-                const Icon = metric.icon;
-                return (
-                  <div
-                    key={metric.id}
-                    className="flex items-center space-x-2 p-2 hover:bg-muted rounded-md"
-                  >
-                    <Checkbox
-                      id={`metric-${metric.id}`}
-                      checked={metric.enabled}
-                      onCheckedChange={() => toggleMetric(metric.id)}
-                    />
-                    <label
-                      htmlFor={`metric-${metric.id}`}
-                      className="flex-1 text-sm cursor-pointer flex items-center gap-2"
-                    >
-                      <Icon className="h-4 w-4" />
-                      {metric.name}
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Dashboard Grid - Métricas Seleccionadas */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {enabledMetrics.map((metric) => {
-          const Icon = metric.icon;
-          return (
-            <Card key={metric.id} className="hover:shadow-lg transition-shadow border-l-4 border-l-primary">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {metric.name}
-                  </CardTitle>
-                  <Icon className="h-4 w-4 text-primary" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {metric.id === "esg" && "84"}
-                  {metric.id === "carbon" && "3,421 tCO2e"}
-                  {metric.id === "environmental" && "8,945 m²"}
-                  {metric.id === "recyclability" && "76%"}
-                  {metric.id === "certifications" && "28"}
-                  {metric.id === "compliance" && "89%"}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Promedio de {filteredCompanies.length} empresas
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* Tabla de Empresas Monitoreadas */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Empresas Monitoreadas</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left p-2 text-sm font-semibold">Empresa</th>
-                  <th className="text-center p-2 text-sm font-semibold">ESG Score</th>
-                  {metrics.find((m) => m.id === "carbon" && m.enabled) && (
-                    <th className="text-center p-2 text-sm font-semibold">Carbono</th>
-                  )}
-                  {metrics.find((m) => m.id === "recyclability" && m.enabled) && (
-                    <th className="text-center p-2 text-sm font-semibold">Reciclabilidad</th>
-                  )}
-                  <th className="text-center p-2 text-sm font-semibold">Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredCompanies.map((company) => (
-                  <tr key={company.id} className="border-b hover:bg-muted/50">
-                    <td className="p-3 text-sm font-medium">{company.name}</td>
-                    <td className="p-3 text-center">
-                      <Badge
-                        variant={company.score >= 85 ? "default" : "secondary"}
-                        className="text-sm"
-                      >
-                        {company.score}
-                      </Badge>
-                    </td>
-                    {metrics.find((m) => m.id === "carbon" && m.enabled) && (
-                      <td className="p-3 text-center text-sm">
-                        {Math.floor(Math.random() * 2000 + 500)} tCO2e
-                      </td>
-                    )}
-                    {metrics.find((m) => m.id === "recyclability" && m.enabled) && (
-                      <td className="p-3 text-center text-sm">
-                        {Math.floor(Math.random() * 30 + 60)}%
-                      </td>
-                    )}
-                    <td className="p-3 text-center">
-                      <Badge variant="outline" className="bg-green-50">
-                        Activo
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Sun className="h-12 w-12 text-green-500" />
           </div>
-        </CardContent>
-      </Card>
+        </Card>
+
+        <Card className="p-6 border-l-4 border-l-red-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Pérdida Energética</p>
+              <p className="text-3xl font-bold mt-2 text-red-500">
+                {latest ? `${latest.energyLoss.toFixed(2)} kWh` : 'N/A'}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Hoy: {formatCurrency(metrics?.energy.dailyLoss.value || 0)}
+              </p>
+            </div>
+            <AlertTriangle className="h-12 w-12 text-red-500" />
+          </div>
+        </Card>
+
+        <Card className="p-6 border-l-4 border-l-blue-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">CO₂ Evitado</p>
+              <p className="text-3xl font-bold mt-2">
+                {latest ? `${latest.co2Avoided.toFixed(0)} kg` : 'N/A'}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Emisiones reducidas
+              </p>
+            </div>
+            <Leaf className="h-12 w-12 text-blue-500" />
+          </div>
+        </Card>
+
+        <Card className="p-6 border-l-4 border-l-yellow-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Despachos Activos</p>
+              <p className="text-3xl font-bold mt-2">
+                {shipmentsData?.count || 0}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                En tránsito
+              </p>
+            </div>
+            <MapPin className="h-12 w-12 text-yellow-500" />
+          </div>
+        </Card>
+      </div>
+
+      {/* Tabs con información detallada */}
+      <Tabs defaultValue="energy" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="energy">Energía Solar</TabsTrigger>
+          <TabsTrigger value="losses">Pérdidas Energéticas</TabsTrigger>
+          <TabsTrigger value="tracking">Trazabilidad</TabsTrigger>
+          <TabsTrigger value="environment">Sensores Ambientales</TabsTrigger>
+        </TabsList>
+
+        {/* Tab Energía Solar */}
+        <TabsContent value="energy" className="space-y-4 mt-4">
+          <Card className="p-6">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <Sun className="h-5 w-5" />
+              Paneles Solares - Estado en Tiempo Real
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {solarData && solarData.panels.length > 0 ? (
+                solarData.panels.map((panel) => (
+                  <Card key={panel.panelId} className="p-4 border">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-semibold text-sm">{panel.panelId}</h4>
+                      <Badge variant={panel.efficiency >= 75 ? "default" : "destructive"}>
+                        {panel.efficiency.toFixed(1)}%
+                      </Badge>
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Potencia:</span>
+                        <span className="font-medium">{panel.currentPower}W</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Voltaje:</span>
+                        <span className="font-medium">{panel.voltage}V</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Corriente:</span>
+                        <span className="font-medium">{panel.current}A</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Temp:</span>
+                        <span className={`font-medium ${panel.temperature > 65 ? 'text-red-500' : ''}`}>
+                          {panel.temperature}°C
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-muted-foreground">
+                  <Sun className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p>No hay datos de paneles solares</p>
+                  <p className="text-xs mt-1">Envía datos vía API: POST /api/monitoring/solar-panel</p>
+                </div>
+              )}
+            </div>
+
+            {solarAnalysis && solarAnalysis.status === 'needs_attention' && (
+              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded">
+                <h4 className="font-semibold text-yellow-800 mb-2 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4" />
+                  Alertas de Rendimiento
+                </h4>
+                <ul className="text-sm text-yellow-700 space-y-1">
+                  {solarAnalysis.issues.map((issue: string, idx: number) => (
+                    <li key={idx}>• {issue}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Card>
+
+          {latest && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="p-6">
+                <h4 className="font-semibold mb-4">Balance Energético</h4>
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm">Producción Solar</span>
+                      <span className="font-medium">{latest.solarProduction.toFixed(2)} kWh</span>
+                    </div>
+                    <div className="w-full bg-secondary h-2 rounded-full overflow-hidden">
+                      <div
+                        className="bg-green-500 h-full"
+                        style={{ width: `${(latest.solarProduction / latest.totalConsumption) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm">Consumo de Red</span>
+                      <span className="font-medium">{latest.gridConsumption.toFixed(2)} kWh</span>
+                    </div>
+                    <div className="w-full bg-secondary h-2 rounded-full overflow-hidden">
+                      <div
+                        className="bg-red-500 h-full"
+                        style={{ width: `${(latest.gridConsumption / latest.totalConsumption) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t">
+                    <div className="flex justify-between">
+                      <span className="font-semibold">Consumo Total</span>
+                      <span className="font-bold">{latest.totalConsumption.toFixed(2)} kWh</span>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <h4 className="font-semibold mb-4">Impacto Ambiental</h4>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <Leaf className="h-8 w-8 text-green-500 mt-1" />
+                    <div>
+                      <p className="font-medium">{latest.co2Avoided.toFixed(2)} kg CO₂</p>
+                      <p className="text-sm text-muted-foreground">Emisiones evitadas</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Sun className="h-8 w-8 text-yellow-500 mt-1" />
+                    <div>
+                      <p className="font-medium">{latest.solarPercentage.toFixed(1)}%</p>
+                      <p className="text-sm text-muted-foreground">Energía renovable</p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Tab Pérdidas Energéticas */}
+        <TabsContent value="losses" className="space-y-4 mt-4">
+          <Card className="p-6">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-red-500" />
+              Análisis de Pérdidas Energéticas
+            </h3>
+
+            {latest ? (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card className="p-4 bg-red-50 border-red-200">
+                    <p className="text-sm font-medium text-red-800">Pérdida Actual</p>
+                    <p className="text-2xl font-bold text-red-600 mt-2">
+                      {latest.energyLoss.toFixed(3)} kWh
+                    </p>
+                    <p className="text-xs text-red-700 mt-1">
+                      ~8% de conversión/transmisión
+                    </p>
+                  </Card>
+
+                  <Card className="p-4 bg-orange-50 border-orange-200">
+                    <p className="text-sm font-medium text-orange-800">Costo de Pérdida</p>
+                    <p className="text-2xl font-bold text-orange-600 mt-2">
+                      {formatCurrency(latest.energyLossValue)}
+                    </p>
+                    <p className="text-xs text-orange-700 mt-1">
+                      $150 CLP/kWh
+                    </p>
+                  </Card>
+
+                  <Card className="p-4 bg-yellow-50 border-yellow-200">
+                    <p className="text-sm font-medium text-yellow-800">Pérdida Diaria</p>
+                    <p className="text-2xl font-bold text-yellow-600 mt-2">
+                      {formatCurrency(metrics?.energy.dailyLoss.value || 0)}
+                    </p>
+                    <p className="text-xs text-yellow-700 mt-1">
+                      {(metrics?.energy.dailyLoss.energyLoss || 0).toFixed(2)} kWh hoy
+                    </p>
+                  </Card>
+                </div>
+
+                <Card className="p-6 bg-blue-50">
+                  <h4 className="font-semibold text-blue-900 mb-3">💡 Recomendaciones para Reducir Pérdidas</h4>
+                  <ul className="space-y-2 text-sm text-blue-800">
+                    <li>✓ Optimizar ángulo e inclinación de paneles solares</li>
+                    <li>✓ Limpiar paneles regularmente (pérdida 2-5% por suciedad)</li>
+                    <li>✓ Verificar conexiones y cableado (resistencia)</li>
+                    <li>✓ Mantener temperatura de paneles {'<'}65°C</li>
+                    <li>✓ Actualizar inversores a modelos más eficientes ({'>'} 95%)</li>
+                    <li>✓ Monitorear sombras en diferentes horas del día</li>
+                  </ul>
+                </Card>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card className="p-4">
+                    <h4 className="font-semibold mb-3">Proyección Mensual</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Pérdida estimada:</span>
+                        <span className="font-medium text-red-600">
+                          {(latest.energyLoss * 30).toFixed(2)} kWh
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Costo estimado:</span>
+                        <span className="font-medium text-red-600">
+                          {formatCurrency(latest.energyLossValue * 30)}
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <Card className="p-4">
+                    <h4 className="font-semibold mb-3">Proyección Anual</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Pérdida estimada:</span>
+                        <span className="font-medium text-red-600">
+                          {(latest.energyLoss * 365).toFixed(2)} kWh
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Costo estimado:</span>
+                        <span className="font-medium text-red-600">
+                          {formatCurrency(latest.energyLossValue * 365)}
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <AlertTriangle className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                <p>No hay datos de métricas energéticas</p>
+                <p className="text-xs mt-1">Envía datos vía API: POST /api/monitoring/energy-metrics</p>
+              </div>
+            )}
+          </Card>
+        </TabsContent>
+
+        {/* Tab Trazabilidad */}
+        <TabsContent value="tracking" className="space-y-4 mt-4">
+          <Card className="p-6">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <MapPin className="h-5 w-5" />
+              Trazabilidad de Despachos en Tiempo Real
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {shipmentsData && shipmentsData.active.length > 0 ? (
+                shipmentsData.active.map((shipment) => (
+                  <Card key={shipment.shipmentId} className="p-4 border">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-semibold">{shipment.shipmentId}</h4>
+                      <Badge variant={
+                        shipment.status === 'in_transit' ? 'default' :
+                        shipment.status === 'delayed' ? 'destructive' : 'secondary'
+                      }>
+                        {shipment.status}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-xs">
+                          {shipment.currentLocation.address ||
+                           `${shipment.currentLocation.lat.toFixed(4)}, ${shipment.currentLocation.lng.toFixed(4)}`}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                        <span>{shipment.speed} km/h</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Thermometer className="h-4 w-4 text-muted-foreground" />
+                        <span>{shipment.temperature}°C</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Droplet className="h-4 w-4 text-muted-foreground" />
+                        <span>{shipment.humidity}% humedad</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 pt-3 border-t text-xs text-muted-foreground">
+                      Actualizado: {new Date(shipment.timestamp).toLocaleTimeString('es-CL')}
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-muted-foreground">
+                  <MapPin className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p>No hay despachos activos en tránsito</p>
+                  <p className="text-xs mt-1">Envía datos vía API: POST /api/monitoring/shipment-tracking</p>
+                </div>
+              )}
+            </div>
+          </Card>
+        </TabsContent>
+
+        {/* Tab Sensores Ambientales */}
+        <TabsContent value="environment" className="space-y-4 mt-4">
+          <Card className="p-6">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <Wind className="h-5 w-5" />
+              Sensores Ambientales
+            </h3>
+
+            {environmentData && environmentData.criticalCount > 0 && (
+              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded">
+                <h4 className="font-semibold text-red-800 mb-2 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4" />
+                  {environmentData.criticalCount} Sensor(es) en Estado Crítico
+                </h4>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {environmentData && environmentData.sensors.length > 0 ? (
+                environmentData.sensors.map((sensor) => (
+                  <Card
+                    key={sensor.sensorId}
+                    className={`p-4 border ${
+                      sensor.status === 'critical' ? 'border-red-500 bg-red-50' :
+                      sensor.status === 'warning' ? 'border-yellow-500 bg-yellow-50' :
+                      'border-green-500'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-semibold text-sm">{sensor.sensorId}</h4>
+                      <Badge variant={
+                        sensor.status === 'critical' ? 'destructive' :
+                        sensor.status === 'warning' ? 'secondary' : 'default'
+                      }>
+                        {sensor.status}
+                      </Badge>
+                    </div>
+                    <div className="space-y-1 text-sm">
+                      <p className="text-muted-foreground capitalize">{sensor.type.replace('_', ' ')}</p>
+                      <p className="text-2xl font-bold">
+                        {sensor.value} <span className="text-sm font-normal">{sensor.unit}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">{sensor.location}</p>
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-muted-foreground">
+                  <Wind className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p>No hay datos de sensores ambientales</p>
+                  <p className="text-xs mt-1">Envía datos vía API: POST /api/monitoring/environmental-sensor</p>
+                </div>
+              )}
+            </div>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
