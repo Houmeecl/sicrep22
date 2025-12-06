@@ -42,6 +42,16 @@ import { notificationService } from "./services/notificationService";
 import { firmaGobService } from "./services/firmaGobService";
 import { savePDF } from "./utils/pdfStorage";
 import { setupAgentRoutes } from "./agent";
+import { generateTestPDF, generateSimpleTestPDF } from "./test-pdf-generator";
+import {
+  generateGreenBondFromTraceability,
+  generateAggregatedGreenBond,
+  calculateGreenBondMetrics,
+  qualifiesForGreenBond,
+  getGreenBondRecommendations,
+  type TraceabilityData
+} from "./services/greenBondService";
+import * as monitoringService from "./services/monitoringService";
 // import { registerBlockchainRoutes } from "./blockchain-routes";
 
 // Helper to generate unique codes
@@ -895,95 +905,282 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Generate Green Bond Certificate PDF
-  app.get("/api/green-bonds/:id/certificate", requireAuth, async (req: Request, res: Response) => {
+  // Generate Green Bond from Shipment Traceability
+  app.post("/api/shipments/:id/green-bond", requireAuth, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      
-      // In a real application, you would fetch this data from your database
-      // For now, we'll use mock data
-      const bondData = {
-        certificateId: id,
-        projectName: "Proyecto de Reforestación Amazónica",
-        projectId: "PROJ-AMZ-001",
-        issuerName: "Eco-Innovate Solutions",
-        issuerId: "76.123.456-7",
-        carbonCredits: 1000.00,
-        tokenizationId: `TKN-${id}`,
-        blockchainHash: "0x" + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join(""),
-        issuedAt: new Date(),
-        expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000 * 5), // 5 years
+      const { projectName } = req.body;
+
+      const shipment = await storage.getShipment(id);
+      if (!shipment) {
+        return res.status(404).json({ message: "Despacho no encontrado" });
+      }
+
+      if (!shipment.certifiedAt) {
+        return res.status(400).json({ message: "El despacho debe estar certificado para generar un bono verde" });
+      }
+
+      const provider = await storage.getProvider(shipment.providerId);
+      if (!provider) {
+        return res.status(404).json({ message: "Proveedor no encontrado" });
+      }
+
+      // Get components to calculate material composition
+      const components = await storage.getComponentsByShipment(id);
+
+      // Prepare traceability data
+      const traceabilityData: TraceabilityData = {
+        shipmentId: shipment.id,
+        providerId: shipment.providerId,
+        providerName: provider.name,
+        providerRut: provider.rut,
+        totalWeight: shipment.totalWeightGr / 1000, // Convert to kg
+        recyclableWeight: shipment.recyclableWeightGr / 1000,
+        recyclabilityPercent: parseFloat(shipment.recyclabilityPercent),
+        carbonFootprint: (shipment.totalWeightGr / 1000) * 2.5, // Estimate: 2.5 kg CO2 per kg
+        carbonAvoided: (shipment.recyclableWeightGr / 1000) * 1.8, // Estimate: 1.8 kg CO2 avoided per kg recycled
+        solarPowered: false, // TODO: Add solarPowered field to provider schema
+        shipments: [{
+          id: shipment.id,
+          origin: provider.address || "Origen",
+          destination: shipment.clientName,
+          distance: 0, // Would need actual GPS data
+          transportMode: "truck",
+          emissionsFactor: 0.12, // kg CO2 per km
+        }],
+        materials: components.map(comp => ({
+          type: comp.material,
+          weight: comp.totalWeightGr / 1000,
+          recyclability: comp.isRecyclable ? 100 : 0,
+          carbonFootprint: (comp.totalWeightGr / 1000) * 2.5,
+        })),
+        createdAt: shipment.createdAt,
+        blockchainHash: shipment.blockchainHash || undefined,
       };
 
-      const esgImpact = [
-        {
-          metric: "CO₂ Mitigado",
-          value: "1,000",
-          unit: "tCO₂e",
-          description: "Créditos tokenizados con respaldo verificable en Polygon.",
-        },
-        {
-          metric: "Hectáreas Restauradas",
-          value: "250",
-          unit: "ha",
-          description: "Cobertura de bosque nativo monitoreada trimestralmente.",
-        },
-        {
-          metric: "Comunidades",
-          value: "12",
-          unit: "beneficiadas",
-          description: "Programas de empleo verde y vigilancia ambiental.",
-        },
-      ];
+      // Check if qualifies
+      const metrics = calculateGreenBondMetrics(traceabilityData);
+      const qualification = qualifiesForGreenBond(metrics);
 
-      const sdgAlignment = [
-        {
-          goal: "ODS 13 - Acción por el Clima",
-          description: "Financiamiento climático con reducción certificada de emisiones.",
-          impact: "1,000 tCO₂e tokenizados",
-        },
-        {
-          goal: "ODS 15 - Vida de Ecosistemas Terrestres",
-          description: "Protección de biodiversidad mediante reforestación nativa.",
-          impact: "250 ha restauradas",
-        },
-        {
-          goal: "ODS 7 - Energía Asequible y No Contaminante",
-          description: "Uso de infraestructura blockchain energéticamente eficiente.",
-          impact: "Contrato inteligente en Polygon",
-        },
-      ];
+      if (!qualification.qualifies) {
+        return res.status(400).json({
+          message: "El despacho no califica para bono verde",
+          reasons: qualification.reasons,
+          score: qualification.score,
+          recommendations: getGreenBondRecommendations(metrics),
+        });
+      }
 
-      const bondSignaturePayload = {
-        certificateId: id,
-        projectId: bondData.projectId,
-        carbonCredits: bondData.carbonCredits,
-        blockchainHash: bondData.blockchainHash,
-      };
+      // Generate green bond certificate
+      const pdfBuffer = await generateGreenBondFromTraceability(traceabilityData, projectName);
 
-      const digitalSignature = await createDigitalSignature(bondSignaturePayload, req.session.user?.rut);
-
-      const pdfBuffer = await generateGreenBondCertificate({
-        ...bondData,
-        esgImpact,
-        sdgAlignment,
-        digitalSignature: digitalSignature ?? undefined,
-      });
-
-      const savedPdf = await savePDF(pdfBuffer, `Certificado-Bono-Verde-${id}.pdf`, {
+      const savedPdf = await savePDF(pdfBuffer, `Bono-Verde-${shipment.code}.pdf`, {
         subdirectory: "green-bonds",
       });
 
+      // Log activity
+      await storage.createActivity({
+        type: "Bono Verde",
+        title: `Bono verde generado: ${shipment.code}`,
+        description: `${metrics.totalCarbonCredits.toFixed(2)} tCO2e - Score: ${metrics.circularEconomyScore}/100`,
+        userId: req.session.user?.id,
+        relatedId: id,
+        status: "success",
+      });
+
       res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="Certificado-Bono-Verde-${id}.pdf"`);
+      res.setHeader("Content-Disposition", `attachment; filename="Bono-Verde-${shipment.code}.pdf"`);
       res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
-      if (digitalSignature) {
-        res.setHeader("X-Digital-Signature", digitalSignature.signature);
-      }
-      res.setHeader("X-Document-Hash", digitalSignature?.documentHash || bondData.blockchainHash);
+      res.setHeader("X-Carbon-Credits", metrics.totalCarbonCredits.toString());
+      res.setHeader("X-Circular-Score", metrics.circularEconomyScore.toString());
       res.send(pdfBuffer);
     } catch (error: any) {
-      console.error("Error generating Green Bond certificate:", error);
+      console.error("Error generating Green Bond from shipment:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Generate Aggregated Green Bond for Provider
+  app.post("/api/providers/:id/green-bond/aggregate", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { startDate, endDate } = req.body;
+
+      const provider = await storage.getProvider(id);
+      if (!provider) {
+        return res.status(404).json({ message: "Proveedor no encontrado" });
+      }
+
+      // Get all certified shipments for this provider in the date range
+      const allShipments = await storage.getAllShipments();
+      let providerShipments = allShipments.filter(s =>
+        s.providerId === id &&
+        s.certifiedAt != null
+      );
+
+      if (startDate) {
+        providerShipments = providerShipments.filter(s =>
+          s.certifiedAt && new Date(s.certifiedAt) >= new Date(startDate)
+        );
+      }
+
+      if (endDate) {
+        providerShipments = providerShipments.filter(s =>
+          s.certifiedAt && new Date(s.certifiedAt) <= new Date(endDate)
+        );
+      }
+
+      if (providerShipments.length === 0) {
+        return res.status(400).json({ message: "No hay despachos certificados en el período seleccionado" });
+      }
+
+      // Convert shipments to traceability data
+      const traceabilityDataArray: TraceabilityData[] = [];
+
+      for (const shipment of providerShipments) {
+        const components = await storage.getComponentsByShipment(shipment.id);
+
+        traceabilityDataArray.push({
+          shipmentId: shipment.id,
+          providerId: shipment.providerId,
+          providerName: provider.name,
+          providerRut: provider.rut,
+          totalWeight: shipment.totalWeightGr / 1000,
+          recyclableWeight: shipment.recyclableWeightGr / 1000,
+          recyclabilityPercent: parseFloat(shipment.recyclabilityPercent),
+          carbonFootprint: (shipment.totalWeightGr / 1000) * 2.5,
+          carbonAvoided: (shipment.recyclableWeightGr / 1000) * 1.8,
+          solarPowered: false, // TODO: Add solarPowered field to provider schema
+          shipments: [{
+            id: shipment.id,
+            origin: provider.address || "Origen",
+            destination: shipment.clientName,
+            distance: 0,
+            transportMode: "truck",
+            emissionsFactor: 0.12,
+          }],
+          materials: components.map(comp => ({
+            type: comp.material,
+            weight: comp.totalWeightGr / 1000,
+            recyclability: comp.isRecyclable ? 100 : 0,
+            carbonFootprint: (comp.totalWeightGr / 1000) * 2.5,
+          })),
+          createdAt: shipment.createdAt,
+          blockchainHash: shipment.blockchainHash || undefined,
+        });
+      }
+
+      // Generate aggregated green bond
+      const pdfBuffer = await generateAggregatedGreenBond(
+        provider.name,
+        provider.rut,
+        traceabilityDataArray
+      );
+
+      const savedPdf = await savePDF(pdfBuffer, `Bono-Verde-Agregado-${provider.rut}.pdf`, {
+        subdirectory: "green-bonds",
+      });
+
+      // Calculate total metrics for logging
+      const totalMetrics = traceabilityDataArray.reduce((acc, t) => {
+        const m = calculateGreenBondMetrics(t);
+        return {
+          carbonCredits: acc.carbonCredits + m.totalCarbonCredits,
+          wasteReduction: acc.wasteReduction + m.wasteReduction,
+        };
+      }, { carbonCredits: 0, wasteReduction: 0 });
+
+      // Log activity
+      await storage.createActivity({
+        type: "Bono Verde",
+        title: `Bono verde agregado: ${provider.name}`,
+        description: `${providerShipments.length} despachos - ${totalMetrics.carbonCredits.toFixed(2)} tCO2e`,
+        userId: req.session.user?.id,
+        relatedId: id,
+        status: "success",
+      });
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Bono-Verde-Agregado-${provider.rut}.pdf"`);
+      res.setHeader("X-Generated-Pdf-Path", savedPdf.relativePath);
+      res.setHeader("X-Total-Shipments", providerShipments.length.toString());
+      res.setHeader("X-Total-Carbon-Credits", totalMetrics.carbonCredits.toString());
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      console.error("Error generating aggregated Green Bond:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Check if provider qualifies for green bond
+  app.get("/api/providers/:id/green-bond/qualify", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+
+      const provider = await storage.getProvider(id);
+      if (!provider) {
+        return res.status(404).json({ message: "Proveedor no encontrado" });
+      }
+
+      // Get recent certified shipments (last 30 days)
+      const allShipments = await storage.getAllShipments();
+      const recentShipments = allShipments.filter(s =>
+        s.providerId === id &&
+        s.certifiedAt &&
+        (Date.now() - new Date(s.certifiedAt).getTime()) < 30 * 24 * 60 * 60 * 1000
+      );
+
+      if (recentShipments.length === 0) {
+        return res.json({
+          qualifies: false,
+          reasons: ["No hay despachos certificados en los últimos 30 días"],
+          score: 0,
+          recommendations: ["Certificar despachos para generar bonos verdes"],
+          shipmentCount: 0,
+        });
+      }
+
+      // Calculate average metrics from recent shipments
+      let totalWeight = 0;
+      let totalRecyclableWeight = 0;
+      let totalCarbonAvoided = 0;
+
+      for (const shipment of recentShipments) {
+        totalWeight += shipment.totalWeightGr / 1000;
+        totalRecyclableWeight += shipment.recyclableWeightGr / 1000;
+        totalCarbonAvoided += (shipment.recyclableWeightGr / 1000) * 1.8;
+      }
+
+      const avgRecyclabilityPercent = (totalRecyclableWeight / totalWeight) * 100;
+
+      const sampleTraceability: TraceabilityData = {
+        shipmentId: "SAMPLE",
+        providerId: provider.id,
+        providerName: provider.name,
+        providerRut: provider.rut,
+        totalWeight,
+        recyclableWeight: totalRecyclableWeight,
+        recyclabilityPercent: avgRecyclabilityPercent,
+        carbonFootprint: totalWeight * 2.5,
+        carbonAvoided: totalCarbonAvoided,
+        solarPowered: false, // TODO: Add solarPowered field to provider schema
+        shipments: [],
+        materials: [],
+        createdAt: new Date(),
+      };
+
+      const metrics = calculateGreenBondMetrics(sampleTraceability);
+      const qualification = qualifiesForGreenBond(metrics);
+      const recommendations = getGreenBondRecommendations(metrics);
+
+      res.json({
+        ...qualification,
+        recommendations,
+        metrics,
+        shipmentCount: recentShipments.length,
+      });
+    } catch (error: any) {
+      console.error("Error checking green bond qualification:", error);
       res.status(500).json({ message: error.message });
     }
   });
@@ -2605,6 +2802,231 @@ export function registerRoutes(app: Express): Server {
       });
     } catch (error: any) {
       console.error("Error generating seal:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Test PDF routes
+  app.get("/api/test/pdf/simple", async (_req: Request, res: Response) => {
+    try {
+      const pdfBuffer = await generateSimpleTestPDF();
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", 'inline; filename="test-simple.pdf"');
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      console.error("Error generating simple test PDF:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/test/pdf/full", async (req: Request, res: Response) => {
+    try {
+      const { title, content, qr } = req.query;
+
+      const pdfBuffer = await generateTestPDF({
+        title: title as string,
+        content: content as string,
+        includeQR: qr !== 'false',
+        qrData: (req.query.qrData as string) || `https://sicrep.cl/verify/${Date.now()}`
+      });
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", 'inline; filename="test-full.pdf"');
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      console.error("Error generating full test PDF:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/test/pdf/custom", async (req: Request, res: Response) => {
+    try {
+      const pdfBuffer = await generateTestPDF(req.body);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", 'inline; filename="test-custom.pdf"');
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      console.error("Error generating custom test PDF:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ========== MONITOREO ESG EN TIEMPO REAL ==========
+
+  // Registrar datos de panel solar
+  app.post("/api/monitoring/solar-panel", async (req: Request, res: Response) => {
+    try {
+      const { panelId, currentPower, voltage, current, efficiency, temperature } = req.body;
+
+      if (!panelId || currentPower === undefined) {
+        return res.status(400).json({ message: "panelId y currentPower son requeridos" });
+      }
+
+      const data = monitoringService.registerSolarPanelData({
+        panelId,
+        currentPower,
+        voltage: voltage || 0,
+        current: current || 0,
+        efficiency: efficiency || 0,
+        temperature: temperature || 25,
+      });
+
+      res.json({
+        success: true,
+        data,
+        message: "Datos de panel solar registrados",
+      });
+    } catch (error: any) {
+      console.error("Error registering solar panel data:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Calcular y registrar métricas energéticas
+  app.post("/api/monitoring/energy-metrics", async (req: Request, res: Response) => {
+    try {
+      const { solarProduction, totalConsumption, systemLoss } = req.body;
+
+      if (solarProduction === undefined || totalConsumption === undefined) {
+        return res.status(400).json({
+          message: "solarProduction y totalConsumption son requeridos"
+        });
+      }
+
+      const metrics = monitoringService.calculateEnergyMetrics(
+        solarProduction,
+        totalConsumption,
+        systemLoss
+      );
+
+      res.json({
+        success: true,
+        metrics,
+        message: "Métricas energéticas calculadas",
+      });
+    } catch (error: any) {
+      console.error("Error calculating energy metrics:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Registrar tracking de despacho
+  app.post("/api/monitoring/shipment-tracking", async (req: Request, res: Response) => {
+    try {
+      const {
+        shipmentId,
+        currentLocation,
+        speed,
+        temperature,
+        humidity,
+        status,
+        estimatedArrival
+      } = req.body;
+
+      if (!shipmentId || !currentLocation) {
+        return res.status(400).json({
+          message: "shipmentId y currentLocation son requeridos"
+        });
+      }
+
+      const data = monitoringService.registerShipmentTracking({
+        shipmentId,
+        currentLocation,
+        speed: speed || 0,
+        temperature: temperature || 20,
+        humidity: humidity || 50,
+        status: status || 'in_transit',
+        estimatedArrival: estimatedArrival ? new Date(estimatedArrival) : undefined,
+      });
+
+      res.json({
+        success: true,
+        data,
+        message: "Tracking de despacho registrado",
+      });
+    } catch (error: any) {
+      console.error("Error registering shipment tracking:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Registrar datos de sensor ambiental
+  app.post("/api/monitoring/environmental-sensor", async (req: Request, res: Response) => {
+    try {
+      const { sensorId, type, value, unit, status, location } = req.body;
+
+      if (!sensorId || !type || value === undefined) {
+        return res.status(400).json({
+          message: "sensorId, type y value son requeridos"
+        });
+      }
+
+      const data = monitoringService.registerEnvironmentalSensor({
+        sensorId,
+        type,
+        value,
+        unit: unit || '',
+        status: status || 'normal',
+        location: location || 'Unknown',
+      });
+
+      res.json({
+        success: true,
+        data,
+        message: "Datos de sensor ambiental registrados",
+      });
+    } catch (error: any) {
+      console.error("Error registering environmental sensor:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Obtener todas las métricas actuales de monitoreo
+  app.get("/api/monitoring/current", requireAuth, async (_req: Request, res: Response) => {
+    try {
+      const metrics = monitoringService.getCurrentMetrics();
+      res.json(metrics);
+    } catch (error: any) {
+      console.error("Error getting current metrics:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Obtener histórico de energía
+  app.get("/api/monitoring/energy-history", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const hours = parseInt(req.query.hours as string || '24');
+      const history = monitoringService.getEnergyHistory(hours);
+      res.json(history);
+    } catch (error: any) {
+      console.error("Error getting energy history:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Analizar rendimiento de paneles solares
+  app.get("/api/monitoring/solar-analysis", requireAuth, async (_req: Request, res: Response) => {
+    try {
+      const analysis = monitoringService.analyzeSolarPerformance();
+      res.json(analysis);
+    } catch (error: any) {
+      console.error("Error analyzing solar performance:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Limpiar datos antiguos (mantenimiento)
+  app.post("/api/monitoring/cleanup", requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const hours = parseInt(req.body.hoursToKeep || '72');
+      const result = monitoringService.cleanOldData(hours);
+      res.json({
+        success: true,
+        ...result,
+        message: "Limpieza de datos completada",
+      });
+    } catch (error: any) {
+      console.error("Error cleaning old data:", error);
       res.status(500).json({ message: error.message });
     }
   });

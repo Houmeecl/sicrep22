@@ -4,7 +4,7 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { PHASE_REQUIREMENTS, canAdvanceToNextPhase, getCertificationProgress } from "./certification-workflow";
+import { PHASE_REQUIREMENTS, canAdvanceToNextPhase, getCertificationProgress, type CertificationPhase } from "./certification-workflow";
 import { calculateStandardScore, INTERNATIONAL_STANDARDS } from "./international-standards";
 
 export function registerCertificationEndpoints(app: Express, storage: any, requireAuth: any, requireRole: any) {
@@ -22,11 +22,12 @@ export function registerCertificationEndpoints(app: Express, storage: any, requi
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
 
-      const progress = getCertificationProgress(cert.currentPhase);
-      const currentPhaseReqs = PHASE_REQUIREMENTS[cert.currentPhase];
+      const currentPhase = cert.currentPhase as CertificationPhase;
+      const progress = getCertificationProgress(currentPhase);
+      const currentPhaseReqs = PHASE_REQUIREMENTS[currentPhase];
 
       const validation = canAdvanceToNextPhase(
-        cert.currentPhase,
+        currentPhase,
         cert.isPaid || false,
         cert.uploadedDocuments || [],
         cert.completedChecklist || []
@@ -152,9 +153,9 @@ export function registerCertificationEndpoints(app: Express, storage: any, requi
       });
 
       // Verificar si se completaron todos los documentos requeridos
-      const phaseReqs = PHASE_REQUIREMENTS[cert.currentPhase];
+      const phaseReqs = PHASE_REQUIREMENTS[cert.currentPhase as CertificationPhase];
       const missingDocs = phaseReqs.requiredDocuments.filter(
-        doc => !uploadedDocuments.includes(doc)
+        (doc: string) => !uploadedDocuments.includes(doc)
       );
 
       res.json({
@@ -194,7 +195,7 @@ export function registerCertificationEndpoints(app: Express, storage: any, requi
       });
 
       // Verificar progreso
-      const phaseReqs = PHASE_REQUIREMENTS[cert.currentPhase];
+      const phaseReqs = PHASE_REQUIREMENTS[cert.currentPhase as CertificationPhase];
       const totalItems = phaseReqs.checklist.length;
       const completedItems = completedChecklist.length;
       const progressPercentage = Math.round((completedItems / totalItems) * 100);
@@ -227,9 +228,10 @@ export function registerCertificationEndpoints(app: Express, storage: any, requi
         return res.status(404).json({ message: "Certificación no encontrada" });
       }
 
-      const phaseReqs = PHASE_REQUIREMENTS[cert.currentPhase];
+      const currentPhase = cert.currentPhase as CertificationPhase;
+      const phaseReqs = PHASE_REQUIREMENTS[currentPhase];
       const validation = canAdvanceToNextPhase(
-        cert.currentPhase,
+        currentPhase,
         cert.isPaid || false,
         cert.uploadedDocuments || [],
         cert.completedChecklist || []
@@ -312,7 +314,7 @@ export function registerCertificationEndpoints(app: Express, storage: any, requi
           success: true,
           message: `Avanzado a fase: ${nextPhase}`,
           certification: updatedCert,
-          nextPhaseRequirements: PHASE_REQUIREMENTS[nextPhase],
+          nextPhaseRequirements: PHASE_REQUIREMENTS[nextPhase as CertificationPhase],
         });
       } catch (error: any) {
         res.status(500).json({ message: error.message });

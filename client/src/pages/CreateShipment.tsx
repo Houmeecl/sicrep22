@@ -22,7 +22,7 @@ import {
   Save,
   AlertCircle,
 } from "lucide-react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 
@@ -53,7 +53,8 @@ const materials = [
 
 export default function CreateShipment() {
   const { user } = useAuth();
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
+  const navigate = setLocation;
   const { toast } = useToast();
   const queryClient = useQueryClient();
 

@@ -23,7 +23,8 @@ export type PanelId =
   | 'validate-qr'
   | 'validate-nfc'
   | 'monitoreo'
-  | 'control';
+  | 'control'
+  | 'agent';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -56,6 +57,14 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     path: '/reports',
     icon: 'BarChart',
     description: 'Informes gráficos y reportes REP',
+    category: 'inicio',
+  },
+  {
+    id: 'agent',
+    name: 'Asistente IA',
+    path: '/agent',
+    icon: 'Bot',
+    description: 'Asistente inteligente con IA Claude',
     category: 'inicio',
   },
   {
@@ -216,13 +225,15 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
 export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   super_admin: [
     'dashboard',
+    'agent',
+    'reports',
+    'monitoreo',
     'certifications',
     'cps',
     'providers',
     'providers-directory',
     'traceability',
     'esg',
-    'reports',
     'manual',
     'procedimientos',
     'packaging',
@@ -233,18 +244,19 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'solicitudes',
     'validate-qr',
     'validate-nfc',
-    'monitoreo',
     'control',
   ],
   admin: [
     'dashboard',
+    'agent',
+    'reports',
+    'monitoreo',
     'certifications',
     'cps',
     'providers',
     'providers-directory',
     'traceability',
     'esg',
-    'reports',
     'manual',
     'procedimientos',
     'packaging',
@@ -255,7 +267,6 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'solicitudes',
     'validate-qr',
     'validate-nfc',
-    'monitoreo',
     'control',
   ],
   gerente_general: [

@@ -10,7 +10,7 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { 
+import {
   LayoutDashboard,
   Award,
   Package,
@@ -28,6 +28,7 @@ import {
   Settings,
   BarChart,
   Activity,
+  Bot,
   type LucideIcon
 } from "lucide-react";
 import {
@@ -58,6 +59,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   BarChart,
   ClipboardCheck,
   Activity,
+  Bot,
 };
 
 const CATEGORY_LABELS: Record<PanelCategory, string> = {

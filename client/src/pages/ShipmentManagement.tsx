@@ -23,7 +23,7 @@ import {
   Download,
   Eye,
 } from "lucide-react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 
 interface Shipment {
@@ -41,7 +41,8 @@ interface Shipment {
 
 export default function ShipmentManagement() {
   const { user } = useAuth();
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
+  const navigate = setLocation;
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: shipments = [], isLoading } = useQuery<Shipment[]>({

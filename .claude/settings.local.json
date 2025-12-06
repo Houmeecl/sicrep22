@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run check:*)"
+      "Bash(npm run check:*)",
+      "Bash(cat:*)",
+      "Bash(npm run check:types:*)"
     ],
     "deny": [],
     "ask": []
