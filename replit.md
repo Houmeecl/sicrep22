@@ -16,11 +16,12 @@ SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibilit
   - Incluye alineación con ODS (Objetivos de Desarrollo Sostenible)
   - Firma digital integrada cuando disponible
   - Endpoint: GET /api/certifications/:id/pdf
-- ✅ **NEW: Integración Resend para Emails** - Emails transaccionales reales
-  - Configurado via Replit Connector (gestión automática de API keys)
-  - Emails automáticos al aprobar/rechazar solicitudes de certificación
-  - Templates HTML profesionales con branding SICREP
-  - Fallback a modo consola si Resend no está disponible
+- ✅ **NEW: Integraciones Conectadas** - Resend, Notion y HubSpot
+  - **Resend**: Emails transaccionales automáticos al aprobar/rechazar solicitudes
+  - **Notion**: Organización de tareas y documentos
+  - **HubSpot**: CRM para gestión de prospectos y emails de ventas
+  - Sincronización automática: Al aprobar solicitud → crea empresa, contacto y deal en HubSpot
+  - Endpoint: GET /api/integrations/status para verificar estado
 - ✅ **NEW: Sistema de Logging Centralizado** - `server/logger.ts`
   - Logger unificado reemplazando todos los console.log
   - Modo desarrollo: logs coloridos con timestamps

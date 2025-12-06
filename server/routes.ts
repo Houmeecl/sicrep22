@@ -40,6 +40,8 @@ import { generateGreenBondCertificate } from "./green-bond-certificate-generator
 import { blockchainService } from "./services/blockchainService";
 import { notificationService } from "./services/notificationService";
 import { firmaGobService } from "./services/firmaGobService";
+import { hubspotService } from "./services/hubspotService";
+import { notionService } from "./services/notionService";
 import { savePDF } from "./utils/pdfStorage";
 import { setupAgentRoutes } from "./agent";
 
@@ -169,6 +171,33 @@ export function registerRoutes(app: Express): Server {
       return res.status(401).json({ message: "No autenticado" });
     }
     res.json(req.session.user);
+  });
+
+  // Integration status endpoint
+  app.get("/api/integrations/status", requireAuth, async (_req: Request, res: Response) => {
+    try {
+      const [hubspotConnected, notionConnected] = await Promise.all([
+        hubspotService.isConnected(),
+        notionService.isConnected()
+      ]);
+
+      res.json({
+        hubspot: {
+          connected: hubspotConnected,
+          description: "CRM y emails de ventas"
+        },
+        notion: {
+          connected: notionConnected,
+          description: "Organización y tareas"
+        },
+        resend: {
+          connected: true,
+          description: "Emails transaccionales automáticos"
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Error verificando integraciones" });
+    }
   });
 
   // Alias para componentes que consumen /api/user
