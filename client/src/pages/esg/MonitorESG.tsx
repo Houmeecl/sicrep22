@@ -141,7 +141,7 @@ export default function MonitorESG() {
             <CardContent>
               <div className="space-y-3">
                 {[
-                  { time: "Hace 5 min", text: "Nueva certificación aprobada - Proveedor XYZ", type: "success" },
+                  { time: "Hace 5 min", text: "Nueva acreditación aprobada - Proveedor XYZ", type: "success" },
                   { time: "Hace 15 min", text: "Actualización de huella de carbono", type: "info" },
                   { time: "Hace 1 hora", text: "Reporte ESG generado automáticamente", type: "info" },
                   { time: "Hace 2 horas", text: "Meta de reciclabilidad alcanzada: 75%", type: "success" },

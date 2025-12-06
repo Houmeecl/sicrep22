@@ -230,9 +230,9 @@ export default function Solicitudes() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold mb-2">Solicitudes de Certificación</h1>
+        <h1 className="text-3xl font-bold mb-2">Solicitudes de Acreditación</h1>
         <p className="text-muted-foreground">
-          Revise y gestione las solicitudes de certificación REP
+          Revise y gestione las solicitudes de acreditación REP
         </p>
       </div>
 
@@ -513,7 +513,7 @@ export default function Solicitudes() {
               <ul className="list-disc list-inside mt-2 space-y-1">
                 <li>Un nuevo proveedor en el sistema</li>
                 <li>Un usuario con credenciales temporales</li>
-                <li>Una certificación inicial en estado "solicitud_inicial"</li>
+                <li>Una acreditación inicial en estado "solicitud_inicial"</li>
               </ul>
               <p className="mt-3">
                 El contacto recibirá un correo con las credenciales de acceso.

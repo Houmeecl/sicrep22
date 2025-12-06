@@ -83,7 +83,7 @@ export default function ValidateQR() {
           </div>
           <h1 className="text-4xl font-bold mb-2">Certificado Válido</h1>
           <p className="text-lg text-muted-foreground">
-            Sistema Integrado de Certificación REP - Chile
+            Sistema Integrado de Acreditación REP - Chile
           </p>
         </div>
 
@@ -118,7 +118,7 @@ export default function ValidateQR() {
               </div>
 
               <div>
-                <p className="text-sm text-muted-foreground">Fecha de Certificación</p>
+                <p className="text-sm text-muted-foreground">Fecha de Acreditación</p>
                 <p className="text-sm flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
                   {shipment.certifiedAt

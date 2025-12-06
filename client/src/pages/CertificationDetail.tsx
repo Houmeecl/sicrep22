@@ -31,10 +31,10 @@ const WORKFLOW_PHASES = [
   { key: "visita_terreno", name: "Visita en Terreno", sla: "1-2 días + viaje", responsible: "Auditor de Campo" },
   { key: "analisis_cumplimiento", name: "Análisis de Cumplimiento", sla: "2-3 días", responsible: "Analista Senior" },
   { key: "dictamen_tecnico", name: "Dictamen Técnico", sla: "2 días", responsible: "Jefe Técnico" },
-  { key: "aprobacion_comite", name: "Aprobación Comité", sla: "3-5 días", responsible: "Comité de Certificación" },
+  { key: "aprobacion_comite", name: "Aprobación Comité", sla: "3-5 días", responsible: "Comité de Acreditación" },
   { key: "emision_certificado", name: "Emisión de Certificado", sla: "1 día", responsible: "Sistema/Administrador" },
   { key: "publicacion", name: "Publicación", sla: "1 día", responsible: "Sistema" },
-  { key: "seguimiento", name: "Seguimiento Post-Certificación", sla: "Continuo (12 meses)", responsible: "Sistema/Área de Calidad" },
+  { key: "seguimiento", name: "Seguimiento Post-Acreditación", sla: "Continuo (12 meses)", responsible: "Sistema/Área de Calidad" },
 ];
 
 const PHASE_REQUIREMENTS: Record<string, {
@@ -46,7 +46,7 @@ const PHASE_REQUIREMENTS: Record<string, {
 }> = {
   "solicitud_inicial": {
     title: "Fase 1: Solicitud Inicial",
-    description: "Cliente envía solicitud y sistema crea proyecto de certificación",
+    description: "Cliente envía solicitud y sistema crea proyecto de acreditación",
     checklist: [
       "Formulario de solicitud completado",
       "Datos empresariales válidos (RUT, nombre, industria)",
@@ -58,7 +58,7 @@ const PHASE_REQUIREMENTS: Record<string, {
     ],
     actions: [
       "Crear proyecto en sistema",
-      "Asignar ID único de certificación",
+      "Asignar ID único de acreditación",
       "Notificar al cliente sobre inicio del proceso",
       "Asignar analista documental responsable"
     ]
@@ -190,16 +190,16 @@ const PHASE_REQUIREMENTS: Record<string, {
       "Elaborar informe técnico completo",
       "Redactar recomendaciones específicas",
       "Definir plan de acción (si aplica)",
-      "Preparar presentación para Comité de Certificación",
+      "Preparar presentación para Comité de Acreditación",
       "Adjuntar todas las evidencias documentales y fotográficas",
       "Enviar a Comité para revisión"
     ]
   },
   "aprobacion_comite": {
     title: "Fase 7: Aprobación Comité",
-    description: "Revisión y votación del Comité de Certificación",
+    description: "Revisión y votación del Comité de Acreditación",
     checklist: [
-      "Caso presentado al Comité de Certificación",
+      "Caso presentado al Comité de Acreditación",
       "Quórum mínimo alcanzado (3 de 5 miembros)",
       "Deliberación completada",
       "Votación realizada",
@@ -213,7 +213,7 @@ const PHASE_REQUIREMENTS: Record<string, {
       "Resolución firmada"
     ],
     actions: [
-      "Presentar caso al Comité de Certificación",
+      "Presentar caso al Comité de Acreditación",
       "Deliberar y votar (quórum: 3 de 5 miembros)",
       "Resolver observaciones si las hay",
       "Emitir resolución: APROBADO / APROBADO CON CONDICIONES / RECHAZADO / DIFERIDO",
@@ -262,14 +262,14 @@ const PHASE_REQUIREMENTS: Record<string, {
       "Notificar al cliente (email + SMS)",
       "Actualizar dashboard y estadísticas",
       "Generar comunicado de prensa (opcional)",
-      "Avanzar a Fase 10: Seguimiento Post-Certificación"
+      "Avanzar a Fase 10: Seguimiento Post-Acreditación"
     ]
   },
   "seguimiento": {
-    title: "Fase 10: Seguimiento Post-Certificación",
+    title: "Fase 10: Seguimiento Post-Acreditación",
     description: "Monitoreo continuo y alertas de renovación (12 meses)",
     checklist: [
-      "Certificación activa y válida",
+      "Acreditación activa y válida",
       "Monitoreo de vigencia activo",
       "Sistema de alertas configurado",
       "Sin reportes de incidencias críticas",
@@ -283,7 +283,7 @@ const PHASE_REQUIREMENTS: Record<string, {
       "  • 60 días antes: Email + SMS",
       "  • 30 días antes: Email + SMS + Llamada",
       "Realizar auditorías aleatorias de seguimiento",
-      "Verificar mantenimiento de condiciones de certificación",
+      "Verificar mantenimiento de condiciones de acreditación",
       "Si vencido sin renovación: Suspensión automática del certificado"
     ]
   }
@@ -343,7 +343,7 @@ export default function CertificationDetail() {
     onSuccess: () => {
       toast({
         title: "Fase avanzada",
-        description: "La certificación ha avanzado a la siguiente fase",
+        description: "La acreditación ha avanzado a la siguiente fase",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/certifications"] });
       queryClient.invalidateQueries({ queryKey: [`/api/certifications/${id}/workflow-history`] });
@@ -353,7 +353,7 @@ export default function CertificationDetail() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.message || "No se pudo avanzar la certificación",
+        description: error.message || "No se pudo avanzar la acreditación",
       });
     },
   });
@@ -441,9 +441,9 @@ export default function CertificationDetail() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="text-muted-foreground">Certificación no encontrada</div>
+          <div className="text-muted-foreground">Acreditación no encontrada</div>
           <Button onClick={() => navigate("/certifications")} className="mt-4" data-testid="button-back-to-list">
-            Volver a Certificaciones
+            Volver a Acreditaciones
           </Button>
         </div>
       </div>
@@ -460,7 +460,7 @@ export default function CertificationDetail() {
             Volver
           </Button>
           <div>
-            <h1 className="text-3xl font-bold">Detalle de Certificación</h1>
+            <h1 className="text-3xl font-bold">Detalle de Acreditación</h1>
             <p className="text-muted-foreground">Información completa y gestión de workflow</p>
           </div>
         </div>
@@ -751,7 +751,7 @@ export default function CertificationDetail() {
         <CardHeader>
           <CardTitle>Historial de Workflow</CardTitle>
           <CardDescription>
-            Progreso a través de las 10 fases de certificación
+            Progreso a través de las 10 fases de acreditación
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -819,7 +819,7 @@ export default function CertificationDetail() {
         <CardContent>
           {documents.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              No hay documentos adjuntos para esta certificación
+              No hay documentos adjuntos para esta acreditación
             </div>
           ) : (
             <div className="space-y-2">
@@ -939,7 +939,7 @@ export default function CertificationDetail() {
                   Estándares Internacionales No Disponibles
                 </h3>
                 <p className="text-muted-foreground text-sm">
-                  La evaluación de estándares internacionales estará disponible cuando la certificación avance a fases posteriores
+                  La evaluación de estándares internacionales estará disponible cuando la acreditación avance a fases posteriores
                 </p>
               </CardContent>
             </Card>
@@ -951,9 +951,9 @@ export default function CertificationDetail() {
       <Dialog open={showAdvanceDialog} onOpenChange={setShowAdvanceDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Avanzar Fase de Certificación</DialogTitle>
+            <DialogTitle>Avanzar Fase de Acreditación</DialogTitle>
             <DialogDescription>
-              ¿Está seguro de avanzar esta certificación a la siguiente fase?
+              ¿Está seguro de avanzar esta acreditación a la siguiente fase?
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">

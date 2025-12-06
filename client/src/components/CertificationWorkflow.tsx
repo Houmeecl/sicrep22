@@ -22,7 +22,7 @@ const WORKFLOW_PHASES = [
   { id: "4", key: "visita_terreno", name: "Visita en Terreno", sla: "1-2 días", responsible: "Auditor de Campo" },
   { id: "5", key: "analisis_cumplimiento", name: "Análisis Cumplimiento", sla: "2-3 días", responsible: "Analista Senior" },
   { id: "6", key: "dictamen_tecnico", name: "Dictamen Técnico", sla: "2 días", responsible: "Jefe Técnico" },
-  { id: "7", key: "aprobacion_comite", name: "Aprobación Comité", sla: "3-5 días", responsible: "Comité Certificación" },
+  { id: "7", key: "aprobacion_comite", name: "Aprobación Comité", sla: "3-5 días", responsible: "Comité Acreditación" },
   { id: "8", key: "emision_certificado", name: "Emisión Certificado", sla: "1 día", responsible: "Sistema/Admin" },
   { id: "9", key: "publicacion", name: "Publicación", sla: "1 día", responsible: "Sistema" },
   { id: "10", key: "seguimiento", name: "Seguimiento", sla: "12 meses", responsible: "Área Calidad" },
@@ -72,7 +72,7 @@ export default function CertificationWorkflow() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Flujo de Certificación (10 Fases)</CardTitle>
+        <CardTitle>Flujo de Acreditación (10 Fases)</CardTitle>
         <CardDescription>
           Sistema de 100 puntos: Documentales 40pts • Operativos 40pts • Valor Agregado 20pts
         </CardDescription>
@@ -105,7 +105,7 @@ export default function CertificationWorkflow() {
               </div>
               
               <Badge variant={getStatusBadge(phase.status)}>
-                {phase.count && phase.count > 0 ? `${phase.count} Activas` : "Sin Certificaciones"}
+                {phase.count && phase.count > 0 ? `${phase.count} Activas` : "Sin Acreditaciones"}
               </Badge>
             </div>
           ))}
@@ -114,7 +114,7 @@ export default function CertificationWorkflow() {
         <div className="flex gap-2 mt-4 pt-4 border-t">
           <Link href="/certifications">
             <Button size="sm" data-testid="button-view-certifications">
-              Ver Todas las Certificaciones
+              Ver Todas las Acreditaciones
             </Button>
           </Link>
         </div>

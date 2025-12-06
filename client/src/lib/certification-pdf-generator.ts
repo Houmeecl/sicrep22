@@ -50,7 +50,7 @@ export function generateCertificationPDF(
   
   doc.setFontSize(14);
   doc.setFont("helvetica", "normal");
-  doc.text("Sistema Integral de Certificación", 105, 23, { align: "center" });
+  doc.text("Sistema Integral de Acreditación", 105, 23, { align: "center" });
   doc.text("Ley 20.920 - Marco para la Gestión de Residuos", 105, 29, { align: "center" });
   
   // Certificate seal
@@ -94,7 +94,7 @@ export function generateCertificationPDF(
   
   yPos += 7;
   doc.setFont("helvetica", "normal");
-  doc.text("Fecha de Certificación:", 20, yPos);
+  doc.text("Fecha de Acreditación:", 20, yPos);
   doc.text(certification.certificationDate, 75, yPos);
   
   yPos += 7;
@@ -240,7 +240,7 @@ export function generateCertificationPDF(
     doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100, 100, 100);
-    doc.text("SICREP - Sistema Integral de Certificación REP", 105, 285, { align: "center" });
+    doc.text("SICREP - Sistema Integral de Acreditación REP", 105, 285, { align: "center" });
     doc.text("Ley 20.920 - Marco para la Gestión de Residuos, Responsabilidad Extendida del Productor", 105, 290, { align: "center" });
     doc.text(`Página ${i} de ${pageCount}`, 190, 290, { align: "right" });
   }

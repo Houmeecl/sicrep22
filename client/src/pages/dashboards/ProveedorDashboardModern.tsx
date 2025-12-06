@@ -123,13 +123,13 @@ export default function ProveedorDashboardModern() {
       .slice(0, 3)
       .map((cert: any, index: number) => ({
         id: cert.id,
-        title: `Pago Certificación ${cert.code}`,
+        title: `Pago Acreditación ${cert.code}`,
         amount: "$250.000",
         dueDate: new Date(Date.now() + (7 + index * 3) * 24 * 60 * 60 * 1000).toLocaleDateString(
           "es-CL"
         ),
         status: "pending",
-        description: `Certificación REP pendiente de pago`,
+        description: `Acreditación REP pendiente de pago`,
       }));
   }, [certifications]);
 
@@ -165,7 +165,7 @@ export default function ProveedorDashboardModern() {
             <div className="text-5xl font-bold mb-1">{metrics.esgScore}</div>
             <div className="text-sm text-primary-foreground/80">Score ESG Total</div>
             <Badge className="mt-2 bg-green-500">
-              {metrics.certificationCount > 0 ? "Certificado Activo" : "Sin Certificaciones"}
+              {metrics.certificationCount > 0 ? "Acreditado" : "Sin Acreditaciones"}
             </Badge>
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function ProveedorDashboardModern() {
             <p className="text-xs text-muted-foreground mt-1">Este año</p>
             <div className="mt-2 flex items-center text-xs text-green-600">
               <TrendingUp className="h-3 w-3 mr-1" />
-              Basado en {certifications.length} certificaciones
+              Basado en {certifications.length} acreditaciones
             </div>
           </CardContent>
         </Card>
@@ -274,7 +274,7 @@ export default function ProveedorDashboardModern() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Certificaciones
+                Acreditaciones
               </CardTitle>
               <CheckCircle className="h-4 w-4 text-indigo-500" />
             </div>

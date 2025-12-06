@@ -484,7 +484,7 @@ export default function NFCScanner() {
               <div className="space-y-3 pt-3 border-t">
                 <h4 className="font-semibold flex items-center gap-2">
                   <Shield className="h-4 w-4 text-primary" />
-                  Certificación REP
+                  Acreditación REP
                 </h4>
                 <div className="grid gap-2">
                   <div className="flex items-center justify-between text-sm">

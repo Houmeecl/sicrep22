@@ -43,7 +43,7 @@ export default function DashboardStats() {
 
   const statsData = [
     {
-      title: "Certificaciones Activas",
+      title: "Acreditaciones Activas",
       value: stats?.activeCertifications?.toString() || "0",
       change: "+12 este mes",
       trend: "up" as const,

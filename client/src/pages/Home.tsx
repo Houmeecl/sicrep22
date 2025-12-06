@@ -30,7 +30,7 @@ export default function Home() {
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold mb-4">¿Por qué SICREP?</h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            La plataforma más completa para certificación REP bajo Ley 20.920, 
+            La plataforma más completa para acreditación REP bajo Ley 20.920, 
             especializada en la industria minera y energía chilena.
           </p>
         </div>
@@ -39,7 +39,7 @@ export default function Home() {
           <Card>
             <CardHeader>
               <Shield className="w-10 h-10 text-primary mb-2" />
-              <CardTitle>Certificación Legal</CardTitle>
+              <CardTitle>Acreditación Legal</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
@@ -67,7 +67,7 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Workflow completo para todos los actores del proceso de certificación
+                Workflow completo para todos los actores del proceso de acreditación
               </p>
             </CardContent>
           </Card>
@@ -110,7 +110,7 @@ export default function Home() {
         
         <Card className="mb-12">
           <CardHeader>
-            <CardTitle>Flujo de Certificación en 10 Fases</CardTitle>
+            <CardTitle>Flujo de Acreditación en 10 Fases</CardTitle>
             <CardDescription>
               Proceso completo desde solicitud hasta monitoreo continuo con SLA definidos
             </CardDescription>
@@ -145,7 +145,7 @@ export default function Home() {
           <div className="grid gap-6 md:grid-cols-2 max-w-2xl mx-auto mb-6">
             <div className="p-6 rounded-lg bg-primary/5 border border-primary/20">
               <div className="text-4xl font-bold text-primary mb-2">15 UF</div>
-              <div className="font-medium mb-2">Certificación Inicial</div>
+              <div className="font-medium mb-2">Acreditación Inicial</div>
               <div className="text-sm text-muted-foreground">Pago único por certificado</div>
             </div>
             <div className="p-6 rounded-lg bg-chart-2/5 border border-chart-2/20">
@@ -157,7 +157,7 @@ export default function Home() {
           <div className="flex gap-3 justify-center">
             <Link href="/solicitar-certificacion">
               <Button size="lg" data-testid="button-start-certification">
-                Iniciar Certificación
+                Iniciar Acreditación
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
@@ -262,7 +262,7 @@ export default function Home() {
                 {isUnder300 && (
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5 flex-shrink-0" />
-                    <span><strong>Certificación para clientes mineros</strong> - The Copper Mark 2026</span>
+                    <span><strong>Acreditación para clientes mineros</strong> - The Copper Mark 2026</span>
                   </li>
                 )}
               </ul>
@@ -279,7 +279,7 @@ export default function Home() {
               <Link href="/certifications">
                 <Button size="lg" data-testid="button-start-from-calculator">
                   <Award className="w-4 h-4 mr-2" />
-                  Certificarme con SICREP
+                  Acreditarme con SICREP
                 </Button>
               </Link>
             </div>
@@ -294,7 +294,7 @@ export default function Home() {
             </div>
             <CardTitle className="text-2xl">Demo Trazabilidad NFC/QR</CardTitle>
             <CardDescription>
-              Simula el flujo completo de certificación digital de tus despachos
+              Simula el flujo completo de acreditación digital de tus despachos
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -563,7 +563,7 @@ export default function Home() {
               <CardHeader>
                 <Award className="w-10 h-10 text-primary mb-2" />
                 <CardTitle className="text-lg">Certificado REP Oficial</CardTitle>
-                <CardDescription>Certificación oficial según Ley 20.920</CardDescription>
+                <CardDescription>Acreditación oficial según Ley 20.920</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="text-sm space-y-1 text-muted-foreground">
@@ -778,7 +778,7 @@ export default function Home() {
 
       <footer className="border-t mt-16 py-8">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm text-muted-foreground">
-          <p>© 2025 SICREP - Sistema de Certificación REP | Ley 20.920 - República de Chile</p>
+          <p>© 2025 SICREP - Sistema de Acreditación REP | Ley 20.920 - República de Chile</p>
           <p className="mt-2">Especializado en Industria Minera y Energía • Trazabilidad NFC • Métricas ESG</p>
         </div>
       </footer>

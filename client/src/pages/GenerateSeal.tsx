@@ -137,7 +137,7 @@ export default function GenerateSeal() {
 
         toast({
           title: "✅ Tag NFC escrito exitosamente",
-          description: `Certificación ${selectedCert.code} grabada en el tag`,
+          description: `Acreditación ${selectedCert.code} grabada en el tag`,
         });
 
         // Update certification with NFC tag if not already set
@@ -178,7 +178,7 @@ export default function GenerateSeal() {
           toast({
             title: "✅ Tag NFC leído exitosamente",
             description: certCode
-              ? `Certificación encontrada: ${certCode}`
+              ? `Acreditación encontrada: ${certCode}`
               : `Serial: ${tag.serialNumber} | ${tagInfo.totalRecords} records`,
           });
         },
@@ -224,20 +224,20 @@ export default function GenerateSeal() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Search className="h-5 w-5" />
-                Seleccionar Certificación
+                Seleccionar Acreditación
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Certificación</Label>
+                <Label>Acreditación</Label>
                 <Select value={selectedCertId} onValueChange={setSelectedCertId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione una certificación" />
+                    <SelectValue placeholder="Seleccione una acreditación" />
                   </SelectTrigger>
                   <SelectContent>
                     {publishedCerts.length === 0 ? (
                       <div className="p-4 text-center text-sm text-muted-foreground">
-                        No hay certificaciones publicadas
+                        No hay acreditaciones publicadas
                       </div>
                     ) : (
                       publishedCerts.map((cert: any) => (
@@ -301,8 +301,8 @@ export default function GenerateSeal() {
               {!canGenerateSeal && selectedCertId && (
                 <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
                   <p className="text-sm text-orange-800">
-                    ⚠️ Esta certificación aún no ha sido emitida. Solo se pueden
-                    generar sellos para certificaciones publicadas.
+                    ⚠️ Esta acreditación aún no ha sido emitida. Solo se pueden
+                    generar sellos para acreditaciones publicadas.
                   </p>
                 </div>
               )}
@@ -310,7 +310,7 @@ export default function GenerateSeal() {
               {!selectedCertId && (
                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-sm text-blue-800">
-                    ℹ️ Selecciona una certificación para generar su sello oficial SICREP
+                    ℹ️ Selecciona una acreditación para generar su sello oficial SICREP
                   </p>
                 </div>
               )}
@@ -328,7 +328,7 @@ export default function GenerateSeal() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Graba los datos de la certificación directamente en un tag NFC
+                  Graba los datos de la acreditación directamente en un tag NFC
                   para trazabilidad y validación instantánea.
                 </p>
 
@@ -375,7 +375,7 @@ export default function GenerateSeal() {
                 <div className="p-3 bg-muted/50 rounded-lg text-xs space-y-1">
                   <p className="font-semibold">💡 Información del Tag:</p>
                   <ul className="space-y-0.5 text-muted-foreground ml-4">
-                    <li>• Código de certificación</li>
+                    <li>• Código de acreditación</li>
                     <li>• Datos del proveedor</li>
                     <li>• URL de validación</li>
                     <li>• Score y blockchain hash</li>
@@ -478,7 +478,7 @@ export default function GenerateSeal() {
                   <div className="text-center text-muted-foreground">
                     <Award className="h-16 w-16 mx-auto mb-4 opacity-50" />
                     <p className="font-medium">
-                      Selecciona una certificación para generar el sello
+                      Selecciona una acreditación para generar el sello
                     </p>
                   </div>
                 </div>

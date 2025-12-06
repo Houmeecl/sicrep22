@@ -72,7 +72,7 @@ export default function Certifications() {
           fileData, // Base64 encoded file
           providerId,
           category: 'technical',
-          description: 'Documento técnico de certificación',
+          description: 'Documento técnico de acreditación',
         }),
       });
 
@@ -129,12 +129,12 @@ export default function Certifications() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `SICREP_Certificaciones_${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `SICREP_Acreditaciones_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
     
     toast({
       title: "Exportación exitosa",
-      description: "Certificaciones exportadas a CSV",
+      description: "Acreditaciones exportadas a CSV",
     });
   };
 
@@ -157,7 +157,7 @@ export default function Certifications() {
             Volver
           </Button>
           <div>
-            <h1 className="text-3xl font-bold">Certificaciones REP</h1>
+            <h1 className="text-3xl font-bold">Acreditaciones REP</h1>
             <p className="text-muted-foreground">Gestión completa de certificados bajo Ley 20.920</p>
           </div>
         </div>
@@ -168,7 +168,7 @@ export default function Certifications() {
           </Button>
           <Button onClick={() => setShowNewCertDialog(true)} data-testid="button-new-certification">
             <Plus className="w-4 h-4 mr-2" />
-            Nueva Certificación
+            Nueva Acreditación
           </Button>
         </div>
       </div>
@@ -233,7 +233,7 @@ export default function Certifications() {
           
           {filteredCerts.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
-              {searchTerm ? `No se encontraron certificaciones para "${searchTerm}"` : "No hay certificaciones registradas"}
+              {searchTerm ? `No se encontraron acreditaciones para "${searchTerm}"` : "No hay acreditaciones registradas"}
             </div>
           )}
         </CardContent>
@@ -245,9 +245,9 @@ export default function Certifications() {
       <Dialog open={showNewCertDialog} onOpenChange={setShowNewCertDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nueva Certificación REP</DialogTitle>
+            <DialogTitle>Nueva Acreditación REP</DialogTitle>
             <DialogDescription>
-              Crear una nueva certificación bajo Ley 20.920
+              Crear una nueva acreditación bajo Ley 20.920
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -267,11 +267,11 @@ export default function Certifications() {
               <Button onClick={() => {
                 toast({
                   title: "Funcionalidad en desarrollo",
-                  description: "La creación de certificaciones estará disponible próximamente",
+                  description: "La creación de acreditaciones estará disponible próximamente",
                 });
                 setShowNewCertDialog(false);
               }}>
-                Crear Certificación
+                Crear Acreditación
               </Button>
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function Certifications() {
       <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cargar Documentos de Certificación</DialogTitle>
+            <DialogTitle>Cargar Documentos de Acreditación</DialogTitle>
             <DialogDescription>
               Suba documentos técnicos, fichas de productos o certificados para el proceso REP
             </DialogDescription>

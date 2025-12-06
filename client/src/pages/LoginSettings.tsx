@@ -23,7 +23,7 @@ export default function LoginSettings() {
   useEffect(() => {
     if (config) {
       setImageUrl(config.imageUrl || "");
-      setTitle(config.title || "Sistema de Certificación REP");
+      setTitle(config.title || "Sistema de Acreditación REP");
       setSubtitle(config.subtitle || "Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental según Ley 20.920");
     }
   }, [config]);
@@ -103,7 +103,7 @@ export default function LoginSettings() {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/5 backdrop-blur-[2px]" />
                     <div className="relative z-10 flex flex-col justify-center items-start p-8 text-white h-full">
                       <h1 className="text-2xl font-bold mb-2 drop-shadow-lg">
-                        {title || "Sistema de Certificación REP"}
+                        {title || "Sistema de Acreditación REP"}
                       </h1>
                       <p className="text-sm text-white/90 drop-shadow-md">
                         {subtitle || "Plataforma profesional de trazabilidad"}
@@ -174,7 +174,7 @@ export default function LoginSettings() {
                 <Input
                   id="title"
                   type="text"
-                  placeholder="Sistema de Certificación REP"
+                  placeholder="Sistema de Acreditación REP"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   data-testid="input-title"
@@ -208,7 +208,7 @@ export default function LoginSettings() {
                   variant="outline"
                   onClick={() => {
                     setImageUrl(config?.imageUrl || "");
-                    setTitle(config?.title || "Sistema de Certificación REP");
+                    setTitle(config?.title || "Sistema de Acreditación REP");
                     setSubtitle(config?.subtitle || "Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental según Ley 20.920");
                   }}
                   data-testid="button-reset"

@@ -64,7 +64,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 const CATEGORY_LABELS: Record<PanelCategory, string> = {
   inicio: '🏠 Inicio & Seguimiento',
-  certificacion: '📋 Certificación REP',
+  certificacion: '📋 Acreditación REP',
   cumplimiento: '✅ Cumplimiento & Validación',
   administracion: '⚙️ Administración',
 };
@@ -107,7 +107,7 @@ export function AppSidebar() {
           </div>
           <div>
             <h2 className="font-bold text-lg">SICREP</h2>
-            <p className="text-xs text-muted-foreground">Certificación REP</p>
+            <p className="text-xs text-muted-foreground">Acreditación REP</p>
           </div>
         </div>
       </SidebarHeader>

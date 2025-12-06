@@ -16,7 +16,7 @@ function SicrepLogo() {
       </div>
       <div className="text-left">
         <h2 className="text-2xl font-bold text-white tracking-tight">SICREP</h2>
-        <p className="text-xs text-white/70 uppercase tracking-widest">Sistema Integral de Certificación REP</p>
+        <p className="text-xs text-white/70 uppercase tracking-widest">Sistema Integral de Acreditación REP</p>
       </div>
     </div>
   );
@@ -39,7 +39,7 @@ export default function LandingHero() {
         
         <div className="inline-flex items-center gap-2 bg-primary/20 backdrop-blur-sm border border-primary/30 rounded-full px-4 py-2 mb-6">
           <Shield className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-white">Certificación bajo Ley 20.920</span>
+          <span className="text-sm font-medium text-white">Acreditación bajo Ley 20.920</span>
         </div>
         
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
@@ -85,7 +85,7 @@ export default function LandingHero() {
           </Link>
           <Link href="/solicitar-certificacion">
             <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20" data-testid="button-start-certification">
-              Iniciar Certificación
+              Iniciar Acreditación
             </Button>
           </Link>
           <Link href="/login">
@@ -99,7 +99,7 @@ export default function LandingHero() {
         <div className="flex flex-wrap gap-8 justify-center text-white/90 mb-10">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-primary" />
-            <span>15 UF Certificación Inicial</span>
+            <span>15 UF Acreditación Inicial</span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-primary" />

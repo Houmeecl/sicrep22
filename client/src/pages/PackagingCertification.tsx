@@ -280,9 +280,9 @@ export default function PackagingCertification() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">Certificación de Embalajes</h1>
+        <h1 className="text-3xl font-semibold">Acreditación de Embalajes</h1>
         <p className="text-muted-foreground mt-2">
-          Sistema de certificación REP con cálculo algorítmico de peso y reciclabilidad
+          Sistema de acreditación REP con cálculo algorítmico de peso y reciclabilidad
         </p>
       </div>
 

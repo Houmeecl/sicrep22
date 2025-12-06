@@ -143,7 +143,7 @@ export default function SolicitarCertificacion() {
             </div>
             <CardTitle className="text-2xl">Solicitud Recibida</CardTitle>
             <CardDescription>
-              Su solicitud de certificación REP ha sido enviada exitosamente
+              Su solicitud de acreditación REP ha sido enviada exitosamente
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -160,7 +160,7 @@ export default function SolicitarCertificacion() {
                 <li>Nuestro equipo revisará su solicitud en las próximas 48 horas</li>
                 <li>Recibirá un correo electrónico con el estado de su solicitud</li>
                 <li>Si es aprobada, recibirá credenciales de acceso a la plataforma</li>
-                <li>Podrá iniciar el proceso de certificación completo</li>
+                <li>Podrá iniciar el proceso de acreditación completo</li>
               </ol>
             </div>
 
@@ -195,9 +195,9 @@ export default function SolicitarCertificacion() {
     <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">Solicitar Certificación REP</h1>
+          <h1 className="text-3xl font-bold mb-2">Solicitar Acreditación REP</h1>
           <p className="text-muted-foreground">
-            Complete el formulario para iniciar el proceso de certificación de su empresa
+            Complete el formulario para iniciar el proceso de acreditación de su empresa
           </p>
         </div>
 
@@ -227,7 +227,7 @@ export default function SolicitarCertificacion() {
                 <CardHeader>
                   <CardTitle>Datos de la Empresa</CardTitle>
                   <CardDescription>
-                    Información básica de la empresa que solicita la certificación
+                    Información básica de la empresa que solicita la acreditación
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -338,7 +338,7 @@ export default function SolicitarCertificacion() {
                 <CardHeader>
                   <CardTitle>Datos de Contacto</CardTitle>
                   <CardDescription>
-                    Persona responsable que coordinará el proceso de certificación
+                    Persona responsable que coordinará el proceso de acreditación
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -421,7 +421,7 @@ export default function SolicitarCertificacion() {
                         <p className="font-semibold">Manual de Evaluación REP</p>
                         <p className="text-sm">
                           Antes de continuar, descargue y revise el Manual de Evaluación que detalla 
-                          los requisitos y el proceso de certificación.
+                          los requisitos y el proceso de acreditación.
                         </p>
                         <Link href="/manual">
                           <Button 
@@ -446,7 +446,7 @@ export default function SolicitarCertificacion() {
                       onCheckedChange={(checked) => form.setValue("manualConfirmed", checked as boolean)}
                     />
                     <Label htmlFor="manualConfirmed" className="text-sm leading-relaxed cursor-pointer">
-                      He descargado y revisado el Manual de Evaluación REP y comprendo los requisitos de certificación *
+                      He descargado y revisado el Manual de Evaluación REP y comprendo los requisitos de acreditación *
                     </Label>
                   </div>
                   {form.formState.errors.manualConfirmed && (
@@ -564,7 +564,7 @@ export default function SolicitarCertificacion() {
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription className="text-sm">
                       Al enviar esta solicitud, confirma que toda la información proporcionada es correcta 
-                      y está de acuerdo con iniciar el proceso de certificación REP.
+                      y está de acuerdo con iniciar el proceso de acreditación REP.
                     </AlertDescription>
                   </Alert>
 

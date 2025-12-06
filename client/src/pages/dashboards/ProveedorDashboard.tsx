@@ -41,7 +41,7 @@ export default function ProveedorDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Panel de Proveedor</h1>
-        <p className="text-muted-foreground">Gestión de certificaciones y despachos</p>
+        <p className="text-muted-foreground">Gestión de acreditaciones y despachos</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-4">
@@ -74,7 +74,7 @@ export default function ProveedorDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{recyclabilityAvg}/100</div>
-            <p className="text-xs text-muted-foreground">Promedio certificaciones</p>
+            <p className="text-xs text-muted-foreground">Promedio acreditaciones</p>
           </CardContent>
         </Card>
 
@@ -111,7 +111,7 @@ export default function ProveedorDashboard() {
             <Link href="/certifications">
               <Button className="w-full justify-start" variant="outline" data-testid="button-my-certifications">
                 <FileCheck className="h-4 w-4 mr-2" />
-                Mis Certificaciones
+                Mis Acreditaciones
               </Button>
             </Link>
           </CardContent>
@@ -119,7 +119,7 @@ export default function ProveedorDashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Últimas Certificaciones</CardTitle>
+            <CardTitle>Últimas Acreditaciones</CardTitle>
           </CardHeader>
           <CardContent>
             {myCertifications.length > 0 ? (
@@ -145,10 +145,10 @@ export default function ProveedorDashboard() {
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
-                <p>No tienes certificaciones aún</p>
+                <p>No tienes acreditaciones aún</p>
                 <Link href="/packaging">
                   <Button size="sm" className="mt-4">
-                    Crear Primera Certificación
+                    Crear Primera Acreditación
                   </Button>
                 </Link>
               </div>

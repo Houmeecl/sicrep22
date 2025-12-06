@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Fases del proceso de certificación estilo ISO
+// Fases del proceso de acreditación estilo ISO
 const CERTIFICATION_PHASES = [
   {
     id: "solicitud_inicial",
@@ -25,7 +25,7 @@ const CERTIFICATION_PHASES = [
   },
   {
     id: "pago_pendiente",
-    name: "Pago de Certificación",
+    name: "Pago de Acreditación",
     description: "Pago requerido: $250.000 CLP",
     requiresPayment: true,
     paymentAmount: 250000,
@@ -69,7 +69,7 @@ const CERTIFICATION_PHASES = [
   {
     id: "aprobacion_comite",
     name: "Aprobación Comité",
-    description: "Revisión del comité de certificación",
+    description: "Revisión del comité de acreditación",
     requiresPayment: false,
     estimatedDays: 7,
   },
@@ -138,7 +138,7 @@ export default function CertificationProgress({
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-2xl">Proceso de Certificación REP</CardTitle>
+              <CardTitle className="text-2xl">Proceso de Acreditación REP</CardTitle>
               <p className="text-muted-foreground mt-1">Estilo ISO 9001/14001</p>
             </div>
             <div className="text-right">

@@ -50,7 +50,7 @@ export default function AnalistaDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">+24%</div>
-            <p className="text-xs text-muted-foreground">Certificaciones vs año anterior</p>
+            <p className="text-xs text-muted-foreground">Acreditaciones vs año anterior</p>
           </CardContent>
         </Card>
       </div>

@@ -41,22 +41,22 @@ export default function Presentacion() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-4xl mx-auto">
             <Badge variant="default" className="mb-4">
-              Plataforma SaaS de Certificación REP
+              Plataforma SaaS de Acreditación REP
             </Badge>
             <h1 className="text-5xl font-bold mb-6">
               SICREP
             </h1>
             <p className="text-xl text-muted-foreground mb-4">
-              Sistema Integral de Certificación REP para Chile
+              Sistema Integral de Acreditación REP para Chile
             </p>
             <p className="text-lg text-muted-foreground mb-8">
-              Plataforma completa de certificación bajo Ley 20.920 para la industria minera y energética,
+              Plataforma completa de acreditación bajo Ley 20.920 para la industria minera y energética,
               con trazabilidad NFC, blockchain, métricas ESG y gestión integral de cumplimiento ambiental.
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
               <Link href="/solicitar-certificacion">
                 <Button size="lg">
-                  Solicitar Certificación
+                  Solicitar Acreditación
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -84,7 +84,7 @@ export default function Presentacion() {
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold mb-4">Funcionalidades Principales</h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            Sistema completo que cubre todas las necesidades de certificación REP
+            Sistema completo que cubre todas las necesidades de acreditación REP
           </p>
         </div>
 
@@ -92,11 +92,11 @@ export default function Presentacion() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <Shield className="w-12 h-12 text-primary mb-3" />
-              <CardTitle>Certificación REP Legal</CardTitle>
+              <CardTitle>Acreditación REP Legal</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                Sistema 100% alineado con Ley 20.920 y normativa MMA. Proceso de certificación
+                Sistema 100% alineado con Ley 20.920 y normativa MMA. Proceso de acreditación
                 en 10 fases con evaluación de 100 puntos (40 documentales + 40 operativos + 20 valor agregado).
               </p>
               <ul className="text-sm space-y-1">
@@ -173,7 +173,7 @@ export default function Presentacion() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <PackageCheck className="w-12 h-12 text-primary mb-3" />
-              <CardTitle>Certificación de Embalajes</CardTitle>
+              <CardTitle>Acreditación de Embalajes</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
@@ -328,7 +328,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Acceso a todas las certificaciones y proveedores</span>
+                      <span>Acceso a todas las acreditaciones y proveedores</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -336,7 +336,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Aprobación/rechazo de solicitudes de certificación</span>
+                      <span>Aprobación/rechazo de solicitudes de acreditación</span>
                     </div>
                   </div>
                 </CardContent>
@@ -364,7 +364,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Vista de todas las certificaciones y proveedores</span>
+                      <span>Vista de todas las acreditaciones y proveedores</span>
                     </div>
                   </div>
                 </CardContent>
@@ -388,7 +388,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Gestión de certificaciones, embalajes y despachos</span>
+                      <span>Gestión de acreditaciones, embalajes y despachos</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -406,7 +406,7 @@ export default function Presentacion() {
                     <ClipboardCheck className="w-8 h-8 text-primary" />
                     <div>
                       <CardTitle>Evaluador</CardTitle>
-                      <CardDescription>Evaluación técnica de certificaciones</CardDescription>
+                      <CardDescription>Evaluación técnica de acreditaciones</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
@@ -414,7 +414,7 @@ export default function Presentacion() {
                   <div className="grid gap-3 text-sm">
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Dashboard de certificaciones pendientes de evaluación</span>
+                      <span>Dashboard de acreditaciones pendientes de evaluación</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -422,7 +422,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Avanzar fases del workflow de certificación</span>
+                      <span>Avanzar fases del workflow de acreditación</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -446,7 +446,7 @@ export default function Presentacion() {
                   <div className="grid gap-3 text-sm">
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Dashboard de auditoría con todas las certificaciones</span>
+                      <span>Dashboard de auditoría con todas las acreditaciones</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -494,7 +494,7 @@ export default function Presentacion() {
                     <Award className="w-8 h-8 text-chart-3" />
                     <div>
                       <CardTitle>Certificador CPS</CardTitle>
-                      <CardDescription>Certificación de Productos y Servicios</CardDescription>
+                      <CardDescription>Acreditación de Productos y Servicios</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
@@ -510,7 +510,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Certificación de embalajes específicos</span>
+                      <span>Acreditación de embalajes específicos</span>
                     </div>
                   </div>
                 </CardContent>
@@ -523,7 +523,7 @@ export default function Presentacion() {
                   <div className="flex items-center gap-3">
                     <PackageCheck className="w-8 h-8 text-primary" />
                     <div>
-                      <CardTitle>Proveedor Certificado</CardTitle>
+                      <CardTitle>Proveedor Acreditado</CardTitle>
                       <CardDescription>Empresas proveedoras de embalajes</CardDescription>
                     </div>
                   </div>
@@ -532,7 +532,7 @@ export default function Presentacion() {
                   <div className="grid gap-3 text-sm">
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Dashboard de proveedor con sus certificaciones</span>
+                      <span>Dashboard de proveedor con sus acreditaciones</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -572,7 +572,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Directorio de proveedores certificados</span>
+                      <span>Directorio de proveedores acreditados</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -634,7 +634,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Certificaciones técnicas</span>
+                      <span>Evaluaciones técnicas</span>
                     </div>
                   </div>
                 </CardContent>
@@ -658,7 +658,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Certificaciones para inspección en campo</span>
+                      <span>Acreditaciones para inspección en campo</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -682,7 +682,7 @@ export default function Presentacion() {
                   <div className="grid gap-3 text-sm">
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Supervisión de procesos de certificación</span>
+                      <span>Supervisión de procesos de acreditación</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
@@ -690,7 +690,7 @@ export default function Presentacion() {
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Revisión de certificaciones asignadas</span>
+                      <span>Revisión de acreditaciones asignadas</span>
                     </div>
                   </div>
                 </CardContent>
@@ -728,10 +728,10 @@ export default function Presentacion() {
         </div>
       </section>
 
-      {/* Flujo de Certificación */}
+      {/* Flujo de Acreditación */}
       <section className="max-w-7xl mx-auto px-6 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4">Flujo de Certificación en 10 Fases</h2>
+          <h2 className="text-3xl font-bold mb-4">Flujo de Acreditación en 10 Fases</h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
             Proceso completo desde solicitud inicial hasta monitoreo continuo
           </p>
@@ -744,7 +744,7 @@ export default function Presentacion() {
               name: "Solicitud Inicial",
               sla: "Inmediato",
               responsible: "Sistema",
-              description: "Empresa solicita certificación completando formulario público con datos legales y documentación (e-RUT, Certificado RETC, Certificado SMA). Carga opcional de documentos.",
+              description: "Empresa solicita acreditación completando formulario público con datos legales y documentación (e-RUT, Certificado RETC, Certificado SMA). Carga opcional de documentos.",
               deliverables: "Solicitud registrada, documentos cargados (opcional)"
             },
             {
@@ -792,7 +792,7 @@ export default function Presentacion() {
               name: "Aprobación Comité",
               sla: "5 días hábiles",
               responsible: "Comité de Evaluación",
-              description: "Revisión por comité multidisciplinario. Aprobación final de certificación. Puede requerir información adicional o solicitar correcciones.",
+              description: "Revisión por comité multidisciplinario. Aprobación final de acreditación. Puede requerir información adicional o solicitar correcciones.",
               deliverables: "Acta de comité con aprobación/rechazo/solicitud de información"
             },
             {
@@ -922,11 +922,11 @@ export default function Presentacion() {
                   <ol className="text-sm space-y-2">
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">1.</span>
-                      <span>Solicita certificación completando formulario con datos legales y documentos</span>
+                      <span>Solicita acreditación completando formulario con datos legales y documentos</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">2.</span>
-                      <span>Admin revisa solicitud y aprueba. Sistema crea automáticamente cuenta de usuario y certificación inicial.</span>
+                      <span>Admin revisa solicitud y aprueba. Sistema crea automáticamente cuenta de usuario y acreditación inicial.</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">3.</span>
@@ -938,7 +938,7 @@ export default function Presentacion() {
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">5.</span>
-                      <span>Comité aprueba certificación. Sistema genera Certificado Oficial REP con QR y registra en blockchain</span>
+                      <span>Comité aprueba acreditación. Sistema genera Certificado Oficial REP con QR y registra en blockchain</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">6.</span>
@@ -946,7 +946,7 @@ export default function Presentacion() {
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">7.</span>
-                      <span>Clientes mineros escanean QR al recibir embalajes y validan certificación en tiempo real</span>
+                      <span>Clientes mineros escanean QR al recibir embalajes y validan acreditación en tiempo real</span>
                     </li>
                   </ol>
                 </div>
@@ -1018,7 +1018,7 @@ export default function Presentacion() {
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-chart-1">4.</span>
-                      <span>Sistema valida certificación en tiempo real mostrando: proveedor, RUT, materiales, peso, certificado SICREP, hash blockchain</span>
+                      <span>Sistema valida acreditación en tiempo real mostrando: proveedor, RUT, materiales, peso, certificado SICREP, hash blockchain</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-chart-1">5.</span>
@@ -1073,7 +1073,7 @@ export default function Presentacion() {
                 {
                   icon: Award,
                   title: "Certificado REP Oficial",
-                  description: "Certificación oficial Ley 20.920 con timbre MMA, QR, NFC y blockchain",
+                  description: "Acreditación oficial Ley 20.920 con timbre MMA, QR, NFC y blockchain",
                   file: "01-certificado-rep-oficial.pdf",
                   color: "text-primary"
                 },
@@ -1152,15 +1152,15 @@ export default function Presentacion() {
       <section className="max-w-7xl mx-auto px-6 py-16">
         <Card className="bg-gradient-to-br from-primary/20 via-chart-2/15 to-chart-3/15 border-primary">
           <CardContent className="p-12 text-center">
-            <h2 className="text-3xl font-bold mb-4">Comienza tu Certificación Hoy</h2>
+            <h2 className="text-3xl font-bold mb-4">Comienza tu Acreditación Hoy</h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
               Únete a las empresas que ya están certificadas y cumpliendo con la Ley 20.920.
-              Sistema completo de certificación REP con trazabilidad blockchain y métricas ESG.
+              Sistema completo de acreditación REP con trazabilidad blockchain y métricas ESG.
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
               <Link href="/solicitar-certificacion">
                 <Button size="lg" className="text-lg px-8">
-                  Solicitar Certificación
+                  Solicitar Acreditación
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>
@@ -1179,7 +1179,7 @@ export default function Presentacion() {
               <div className="flex items-start gap-3">
                 <CheckCircle className="w-6 h-6 text-chart-2 flex-shrink-0 mt-1" />
                 <div>
-                  <h4 className="font-semibold mb-1">15 UF Certificación Inicial</h4>
+                  <h4 className="font-semibold mb-1">15 UF Acreditación Inicial</h4>
                   <p className="text-sm text-muted-foreground">Pago único por certificado</p>
                 </div>
               </div>
@@ -1205,7 +1205,7 @@ export default function Presentacion() {
       {/* Footer */}
       <footer className="border-t py-8">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm text-muted-foreground">
-          <p className="font-semibold mb-2">SICREP - Sistema Integral de Certificación REP</p>
+          <p className="font-semibold mb-2">SICREP - Sistema Integral de Acreditación REP</p>
           <p>Ley 20.920 - República de Chile</p>
           <p className="mt-2">Especializado en Industria Minera y Energía</p>
           <p className="mt-4">Trazabilidad NFC + Blockchain • Métricas ESG • Copper Mark</p>

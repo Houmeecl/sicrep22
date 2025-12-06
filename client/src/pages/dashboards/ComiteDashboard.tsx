@@ -7,7 +7,7 @@ export default function ComiteDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Panel de Comité</h1>
-        <p className="text-muted-foreground">Revisión y aprobación de certificaciones</p>
+        <p className="text-muted-foreground">Revisión y aprobación de acreditaciones</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-4">

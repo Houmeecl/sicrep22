@@ -68,14 +68,14 @@ export default function GerenteGeneralDashboard() {
           <div className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div>
-                <p className="font-medium">Certificaciones Emitidas</p>
+                <p className="font-medium">Acreditaciones Emitidas</p>
                 <p className="text-sm text-muted-foreground">Este mes</p>
               </div>
               <div className="text-2xl font-bold">32</div>
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div>
-                <p className="font-medium">Tiempo Promedio de Certificación</p>
+                <p className="font-medium">Tiempo Promedio de Acreditación</p>
                 <p className="text-sm text-muted-foreground">Últimos 30 días</p>
               </div>
               <div className="text-2xl font-bold">7d</div>

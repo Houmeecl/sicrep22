@@ -328,7 +328,7 @@ export class NFCRFIDManager {
   }
 
   /**
-   * Extrae el código de certificación de un tag
+   * Extrae el código de acreditación de un tag
    */
   public extractCertificationCode(tag: NFCTag): string | null {
     for (const record of tag.records) {
