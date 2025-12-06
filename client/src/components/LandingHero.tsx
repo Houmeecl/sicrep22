@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Shield, CheckCircle, Leaf, LogIn, Search } from "lucide-react";
+import { Shield, CheckCircle, Leaf, LogIn, Search, Presentation } from "lucide-react";
 import heroImage from "@assets/generated_images/Mining_trucks_with_wind_turbines_2fe45c1a.png";
 import { Link } from "wouter";
 
@@ -30,8 +30,14 @@ export default function LandingHero() {
         </p>
         
         <div className="flex flex-wrap gap-4 justify-center mb-12">
+          <Link href="/presentacion">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white border border-primary" data-testid="button-view-presentation">
+              <Presentation className="w-4 h-4 mr-2" />
+              Ver Presentación
+            </Button>
+          </Link>
           <Link href="/verify">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white border border-primary" data-testid="button-verify-traceability">
+            <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20" data-testid="button-verify-traceability">
               <Search className="w-4 h-4 mr-2" />
               Verificar Trazabilidad
             </Button>
@@ -65,6 +71,21 @@ export default function LandingHero() {
         </div>
         
         <div className="mt-12 pt-8 border-t border-white/20" data-testid="brand-attribution">
+          <p className="text-white/60 text-xs uppercase tracking-wider mb-4">Con el apoyo de</p>
+          <div className="flex flex-wrap gap-6 justify-center items-center mb-6" data-testid="support-logos">
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-4 py-2 flex items-center gap-2" data-testid="logo-mma">
+              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
+                <span className="text-white text-xs font-bold">MMA</span>
+              </div>
+              <span className="text-white/90 text-sm font-medium">Ministerio del Medio Ambiente</span>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-4 py-2 flex items-center gap-2" data-testid="logo-sma">
+              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                <span className="text-white text-xs font-bold">SMA</span>
+              </div>
+              <span className="text-white/90 text-sm font-medium">Superintendencia del Medio Ambiente</span>
+            </div>
+          </div>
           <p className="text-white/70 text-sm">
             Una empresa de <span className="font-semibold text-white" data-testid="text-regira-brand">ReGira Innovación</span>
           </p>

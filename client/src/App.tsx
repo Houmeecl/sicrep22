@@ -39,6 +39,7 @@ import Manual from "@/pages/Manual";
 import Procedimientos from "@/pages/Procedimientos";
 import SolicitarCertificacion from "@/pages/SolicitarCertificacion";
 import AutoEvaluacion from "@/pages/AutoEvaluacion";
+import Presentacion from "@/pages/Presentacion";
 import Solicitudes from "@/pages/admin/Solicitudes";
 import Agent from "@/pages/Agent";
 import NotFound from "@/pages/not-found";
@@ -70,6 +71,7 @@ function Router() {
       <Route path="/verify" component={TraceabilityLanding} />
       <Route path="/solicitar-certificacion" component={SolicitarCertificacion} />
       <Route path="/auto-evaluacion" component={AutoEvaluacion} />
+      <Route path="/presentacion" component={Presentacion} />
       <Route path="/dashboard">
         <ProtectedRoute>
           <Dashboard />
@@ -265,7 +267,7 @@ function Router() {
 
 export default function App() {
   const [location] = useLocation();
-  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location.startsWith("/validate/") || location === "/validate-nfc" || location === "/nfc-scanner" || location === "/nfc-traceability";
+  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location === "/auto-evaluacion" || location === "/presentacion" || location.startsWith("/validate/") || location === "/validate-nfc" || location === "/nfc-scanner" || location === "/nfc-traceability";
   
   const style = {
     "--sidebar-width": "16rem",

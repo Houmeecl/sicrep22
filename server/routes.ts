@@ -3017,6 +3017,24 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Download presentation document
+  app.get("/api/download/presentacion", async (req: Request, res: Response) => {
+    try {
+      const fs = await import('fs/promises');
+      const path = await import('path');
+      const filePath = path.join(process.cwd(), 'docs', 'PRESENTACION_SICREP.md');
+
+      const fileContent = await fs.readFile(filePath, 'utf-8');
+
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="PRESENTACION_SICREP.md"');
+      res.send(fileContent);
+    } catch (error: any) {
+      console.error("Error downloading presentation:", error);
+      res.status(500).json({ message: "Error al descargar la presentación", error: error.message });
+    }
+  });
+
   // Register agent routes
   setupAgentRoutes(app);
 
