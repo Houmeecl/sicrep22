@@ -44,7 +44,7 @@ export default function Providers() {
         <div>
           <h1 className="text-3xl font-bold">Proveedores</h1>
           <p className="text-muted-foreground">
-            Gestión de capacidad y cumplimiento de proveedores certificados
+            Gestión de capacidad y cumplimiento de proveedores acreditados
           </p>
         </div>
       </div>

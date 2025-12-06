@@ -503,7 +503,7 @@ export default function CertificationDetail() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <FileCheck className="w-6 h-6" />
-                Certificación {certification.code}
+                Acreditación {certification.code}
               </CardTitle>
               <CardDescription>
                 Creada el {new Date(certification.createdAt).toLocaleDateString('es-CL')}
@@ -581,7 +581,7 @@ export default function CertificationDetail() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-green-800 dark:text-green-200">
-                    Certificación Acreditada
+                    Acreditación Aprobada
                   </h3>
                   <p className="text-sm text-green-700 dark:text-green-300">
                     El certificado oficial REP está disponible para descarga. Este documento acredita el cumplimiento de la Ley 20.920.

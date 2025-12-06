@@ -8,6 +8,24 @@ SICREP is a comprehensive SaaS platform designed for REP (Extended Producer Resp
 
 Preferred communication style: Simple, everyday language.
 
+## Terminology Standard
+
+**CRITICAL: SICREP Terminology Rules (enforced across all UI)**
+
+| Context | Term to Use | Example |
+|---------|-------------|---------|
+| SICREP verification process | **Acreditación** | "Proceso de acreditación REP" |
+| Provider status after approval | **Acreditado** | "Proveedor acreditado" |
+| Official PDF document issued | **Certificado** | "Certificado Oficial REP", "Descargar Certificado" |
+| External third-party certs | **Certificación** | "Certificación Copper Mark", "ISO 14001" |
+| External documents | **Certificado** | "Certificado SII", "Certificado RETC" |
+
+**Key Distinctions:**
+- The SICREP **service** provides "acreditación" (accreditation/verification)
+- The **document** generated after approval is called "certificado" (certificate)
+- External standards like Copper Mark, ISO 14001 use "certificación"
+- Database field names (certificationCode, etc.) remain unchanged for compatibility
+
 ## System Architecture
 
 ### Frontend Architecture

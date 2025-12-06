@@ -20,7 +20,7 @@ export const ROUTE_METADATA: Record<string, RouteMetadata> = {
   '/certifications/:id': { label: 'Detalle Acreditación', parent: '/certifications' },
   '/cps': { label: 'Sistemas CPS', parent: '/dashboard' },
   '/providers': { label: 'Proveedores', parent: '/dashboard' },
-  '/providers-directory': { label: 'Directorio Certificados', parent: '/dashboard' },
+  '/providers-directory': { label: 'Directorio Acreditados', parent: '/dashboard' },
   '/traceability': { label: 'Trazabilidad', parent: '/dashboard' },
   '/esg': { label: 'ESG', parent: '/dashboard' },
   '/reports': { label: 'Informes', parent: '/dashboard' },

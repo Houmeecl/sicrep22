@@ -14,7 +14,7 @@ export default function ClienteMineriaDashboard() {
       <div className="grid gap-6 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Proveedores Certificados</CardTitle>
+            <CardTitle className="text-sm font-medium">Proveedores Acreditados</CardTitle>
             <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -71,7 +71,7 @@ export default function ClienteMineriaDashboard() {
           <Link href="/providers">
             <Button className="w-full justify-start" variant="outline" data-testid="button-view-providers">
               <Shield className="h-4 w-4 mr-2" />
-              Ver Proveedores Certificados
+              Ver Proveedores Acreditados
             </Button>
           </Link>
           <Link href="/esg">
