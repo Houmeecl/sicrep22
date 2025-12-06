@@ -16,6 +16,11 @@ SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibilit
   - Incluye alineación con ODS (Objetivos de Desarrollo Sostenible)
   - Firma digital integrada cuando disponible
   - Endpoint: GET /api/certifications/:id/pdf
+- ✅ **NEW: Integración Resend para Emails** - Emails transaccionales reales
+  - Configurado via Replit Connector (gestión automática de API keys)
+  - Emails automáticos al aprobar/rechazar solicitudes de certificación
+  - Templates HTML profesionales con branding SICREP
+  - Fallback a modo consola si Resend no está disponible
 - ✅ **NEW: Sistema de Logging Centralizado** - `server/logger.ts`
   - Logger unificado reemplazando todos los console.log
   - Modo desarrollo: logs coloridos con timestamps
@@ -79,10 +84,9 @@ SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibilit
   - Botones de aprobación/rechazo con confirmación
   - Aprobación automática crea: provider + user + certification (transaccional)
   - Generación de credenciales temporales con bcrypt
-  - **Email Service configurado** - Envía credenciales automáticamente al aprobar solicitudes
-    - Modo actual: Console (emails se muestran en logs del servidor)
-    - Para activar envío real: Configurar `EMAIL_API_KEY` y `EMAIL_SERVICE=resend` o `EMAIL_SERVICE=sendgrid`
-    - Soporta: SendGrid, Resend, o Console (desarrollo)
+  - **Email Service con Resend** - Envía credenciales automáticamente al aprobar solicitudes
+    - Integración Resend activa via Replit Connector
+    - Emails reales enviados a proveedores al aprobar/rechazar solicitudes
 - ✅ **NEW: Tablas de DB** - `certificationRequests` y `requestDocuments` con field `documentsProvided`
 - ✅ Fully functional document upload system with base64 storage in PostgreSQL
 - ✅ CSV export functionality for reports and certifications

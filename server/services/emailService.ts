@@ -1,8 +1,9 @@
 /**
- * Email Service - Integrates with SendGrid, Resend, or console logging
- * Supports production email providers with fallback to console for development
+ * Email Service - Uses Replit's Resend integration for transactional emails
+ * Automatically manages API keys via Replit connector
  */
 
+import { Resend } from 'resend';
 import { logger } from '../logger';
 
 const log = logger.service('email');
@@ -13,102 +14,86 @@ export interface EmailPayload {
   body: string;
 }
 
-type EmailProvider = 'sendgrid' | 'resend' | 'console';
+let connectionSettings: any;
+
+async function getResendCredentials() {
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY 
+    ? 'repl ' + process.env.REPL_IDENTITY 
+    : process.env.WEB_REPL_RENEWAL 
+    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+    : null;
+
+  if (!xReplitToken || !hostname) {
+    log.warn('Replit connector no disponible, usando modo consola');
+    return null;
+  }
+
+  try {
+    connectionSettings = await fetch(
+      'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
+      {
+        headers: {
+          'Accept': 'application/json',
+          'X_REPLIT_TOKEN': xReplitToken
+        }
+      }
+    ).then(res => res.json()).then(data => data.items?.[0]);
+
+    if (!connectionSettings || !connectionSettings.settings?.api_key) {
+      log.warn('Resend no conectado, usando modo consola');
+      return null;
+    }
+
+    return {
+      apiKey: connectionSettings.settings.api_key,
+      fromEmail: connectionSettings.settings.from_email || 'onboarding@resend.dev'
+    };
+  } catch (error) {
+    log.error('Error obteniendo credenciales de Resend', error);
+    return null;
+  }
+}
+
+async function getResendClient() {
+  const credentials = await getResendCredentials();
+  if (!credentials) {
+    return null;
+  }
+  return {
+    client: new Resend(credentials.apiKey),
+    fromEmail: credentials.fromEmail
+  };
+}
 
 export class EmailService {
-  private provider: EmailProvider;
-  private apiKey?: string;
-  private fromEmail: string;
   private fromName: string;
 
   constructor() {
-    this.provider = (process.env.EMAIL_SERVICE as EmailProvider) || 'console';
-    this.apiKey = process.env.EMAIL_API_KEY;
-    this.fromEmail = process.env.EMAIL_FROM || 'noreply@sicrep.cl';
     this.fromName = process.env.EMAIL_FROM_NAME || 'SICREP';
-
-    if (process.env.NODE_ENV === 'production') {
-      if (this.provider !== 'console' && !this.apiKey) {
-        log.warn('Email service configurado sin API key');
-      }
-    }
-  }
-
-  private async sendViaProvider(to: string, subject: string, html: string): Promise<boolean> {
-    switch (this.provider) {
-      case 'sendgrid':
-        return await this.sendViaSendGrid(to, subject, html);
-      case 'resend':
-        return await this.sendViaResend(to, subject, html);
-      case 'console':
-      default:
-        return this.logToConsole(to, subject, html);
-    }
-  }
-
-  private async sendViaSendGrid(to: string, subject: string, html: string): Promise<boolean> {
-    if (!this.apiKey) {
-      log.error('SendGrid API key no configurada');
-      return false;
-    }
-
-    try {
-      const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          personalizations: [{ to: [{ email: to }] }],
-          from: { email: this.fromEmail, name: this.fromName },
-          subject,
-          content: [{ type: 'text/html', value: html }]
-        })
-      });
-
-      if (!response.ok) {
-        const error = await response.text();
-        log.error('Error en SendGrid', new Error(error));
-        return false;
-      }
-
-      log.info('Email enviado via SendGrid', { to, subject });
-      return true;
-    } catch (error) {
-      log.error('Error enviando email via SendGrid', error);
-      return false;
-    }
   }
 
   private async sendViaResend(to: string, subject: string, html: string): Promise<boolean> {
-    if (!this.apiKey) {
-      log.error('Resend API key no configurada');
-      return false;
+    const resend = await getResendClient();
+    
+    if (!resend) {
+      return this.logToConsole(to, subject, html);
     }
 
     try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: `${this.fromName} <${this.fromEmail}>`,
-          to: [to],
-          subject,
-          html
-        })
+      const result = await resend.client.emails.send({
+        from: `${this.fromName} <${resend.fromEmail}>`,
+        to: [to],
+        subject,
+        html
       });
 
-      if (!response.ok) {
-        const error = await response.text();
-        log.error('Error en Resend', new Error(error));
+      if (result.error) {
+        log.error('Error en Resend', new Error(result.error.message));
         return false;
       }
 
-      log.info('Email enviado via Resend', { to, subject });
+      log.info('Email enviado via Resend', { to, subject, id: result.data?.id });
       return true;
     } catch (error) {
       log.error('Error enviando email via Resend', error);
@@ -117,18 +102,23 @@ export class EmailService {
   }
 
   private logToConsole(to: string, subject: string, html: string): boolean {
-    log.debug('Email (modo consola)', { to, subject, htmlLength: html.length });
+    log.info('Email (modo consola)', { to, subject });
+    log.debug('Contenido del email', { htmlLength: html.length });
+    console.log('\n========== EMAIL SIMULADO ==========');
+    console.log(`Para: ${to}`);
+    console.log(`Asunto: ${subject}`);
+    console.log('=====================================\n');
     return true;
   }
 
   async sendEmail(payload: EmailPayload): Promise<void> {
     const html = payload.body.replace(/\n/g, '<br>');
-    await this.sendViaProvider(payload.to, payload.subject, html);
+    await this.sendViaResend(payload.to, payload.subject, html);
   }
 
   async sendCredentials(email: string, username: string, password: string, companyName: string): Promise<void> {
     const subject = 'Bienvenido a SICREP - Credenciales de Acceso';
-    const appUrl = process.env.APP_URL || 'https://sicrep.cl';
+    const appUrl = process.env.APP_URL || 'https://sicrep.replit.app';
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -164,12 +154,12 @@ export class EmailService {
       </div>
     `;
 
-    await this.sendViaProvider(email, subject, html);
+    await this.sendViaResend(email, subject, html);
   }
 
   async sendRejectionNotice(email: string, companyName: string, reason: string): Promise<void> {
     const subject = 'SICREP - Solicitud de Certificación Rechazada';
-    const appUrl = process.env.APP_URL || 'https://sicrep.cl';
+    const appUrl = process.env.APP_URL || 'https://sicrep.replit.app';
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -198,7 +188,7 @@ export class EmailService {
       </div>
     `;
 
-    await this.sendViaProvider(email, subject, html);
+    await this.sendViaResend(email, subject, html);
   }
 }
 
