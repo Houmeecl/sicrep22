@@ -4,9 +4,12 @@
  */
 
 import { Client } from '@hubspot/api-client';
-import { FilterOperatorEnum } from '@hubspot/api-client/lib/codegen/crm/companies';
-import { AssociationSpecAssociationCategoryEnum } from '@hubspot/api-client/lib/codegen/crm/associations/v4';
 import { logger } from '../logger';
+
+// Use string literals instead of enum imports to avoid ES module directory import issues in production
+// These values match the actual enum values from HubSpot API
+const FILTER_OPERATOR_EQ = 'EQ' as any;
+const ASSOCIATION_CATEGORY_HUBSPOT_DEFINED = 'HUBSPOT_DEFINED' as any;
 
 const log = logger.service('hubspot');
 
@@ -86,7 +89,7 @@ export class HubSpotService {
         filterGroups: [{
           filters: [{
             propertyName: 'name',
-            operator: FilterOperatorEnum.Eq,
+            operator: FILTER_OPERATOR_EQ,
             value: companyName
           }]
         }],
@@ -136,7 +139,7 @@ export class HubSpotService {
         filterGroups: [{
           filters: [{
             propertyName: 'email',
-            operator: FilterOperatorEnum.Eq,
+            operator: FILTER_OPERATOR_EQ,
             value: email
           }]
         }],
@@ -165,7 +168,7 @@ export class HubSpotService {
           response.id,
           'companies',
           companyId,
-          [{ associationCategory: AssociationSpecAssociationCategoryEnum.HubspotDefined, associationTypeId: 1 }]
+          [{ associationCategory: ASSOCIATION_CATEGORY_HUBSPOT_DEFINED, associationTypeId: 1 }]
         );
       }
 
@@ -206,7 +209,7 @@ export class HubSpotService {
           response.id,
           'companies',
           companyId,
-          [{ associationCategory: AssociationSpecAssociationCategoryEnum.HubspotDefined, associationTypeId: 5 }]
+          [{ associationCategory: ASSOCIATION_CATEGORY_HUBSPOT_DEFINED, associationTypeId: 5 }]
         );
       }
 
@@ -216,7 +219,7 @@ export class HubSpotService {
           response.id,
           'contacts',
           contactId,
-          [{ associationCategory: AssociationSpecAssociationCategoryEnum.HubspotDefined, associationTypeId: 3 }]
+          [{ associationCategory: ASSOCIATION_CATEGORY_HUBSPOT_DEFINED, associationTypeId: 3 }]
         );
       }
 
