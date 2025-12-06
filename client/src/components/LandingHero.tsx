@@ -19,9 +19,9 @@ export default function LandingHero() {
           <span className="text-sm font-medium text-white">Certificado bajo Ley 20.920</span>
         </div>
         
-        <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
-          Certificación REP para la
-          <span className="block text-primary mt-2">Industria Minera</span>
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+          Acreditación Obligada Ley REP
+          <span className="block text-primary mt-2">y Sostenibilidad para la Gran Industria y Minera</span>
         </h1>
         
         <p className="text-xl text-white/90 max-w-3xl mx-auto mb-8">
@@ -62,6 +62,12 @@ export default function LandingHero() {
             <Leaf className="w-5 h-5 text-primary" />
             <span>Trazabilidad NFC</span>
           </div>
+        </div>
+        
+        <div className="mt-12 pt-8 border-t border-white/20" data-testid="brand-attribution">
+          <p className="text-white/70 text-sm">
+            Una empresa de <span className="font-semibold text-white" data-testid="text-regira-brand">ReGira Innovación</span>
+          </p>
         </div>
       </div>
     </div>
