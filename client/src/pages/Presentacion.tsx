@@ -922,7 +922,7 @@ export default function Presentacion() {
                   <ol className="text-sm space-y-2">
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">1.</span>
-                      <span>Solicita certificación en <code>/solicitar-certificacion</code> completando formulario con datos legales y documentos</span>
+                      <span>Solicita certificación completando formulario con datos legales y documentos</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-primary">2.</span>
@@ -1010,7 +1010,7 @@ export default function Presentacion() {
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-chart-1">2.</span>
-                      <span>Consulta directorio de proveedores certificados en <code>/providers-directory</code></span>
+                      <span>Consulta directorio de proveedores certificados</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-chart-1">3.</span>
