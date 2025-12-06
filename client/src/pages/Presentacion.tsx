@@ -906,11 +906,11 @@ export default function Presentacion() {
                 <div className="bg-muted/50 rounded-lg p-4">
                   <h4 className="font-semibold mb-2">Perfil (ejemplo ilustrativo)</h4>
                   <ul className="text-sm space-y-1 text-muted-foreground">
-                    <li>• Empresa: [Nombre de empresa]</li>
-                    <li>• RUT: XX.XXX.XXX-X</li>
+                    <li>• Empresa: Envases del Norte S.A.</li>
+                    <li>• RUT: 76.543.210-K</li>
                     <li>• Productos: Cajas de cartón, film stretch, pallets</li>
-                    <li>• Clientes: Empresas mineras certificadas</li>
-                    <li>• Volumen: &lt;300 kg/año embalajes</li>
+                    <li>• Clientes: BHP, Codelco, Anglo American</li>
+                    <li>• Volumen: 245 kg/año embalajes</li>
                   </ul>
                 </div>
 
