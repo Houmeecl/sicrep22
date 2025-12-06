@@ -312,9 +312,19 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
  * Si el usuario tiene paneles personalizados, usa esos; si no, usa los paneles por defecto de su rol
  */
 export function getUserPanels(user: { role: string; customPanels?: string[] | null }): PanelId[] {
+  const defaultPanels = DEFAULT_PANELS_BY_ROLE[user.role] || ['dashboard'];
+
+  // Super Admins and Admins get all admin panels plus their default panels
+  if (user.role === 'super_admin' || user.role === 'admin') {
+    const adminPanels = AVAILABLE_PANELS.filter(p => p.isAdmin).map(p => p.id);
+    // Combine and remove duplicates
+    return Array.from(new Set([...defaultPanels, ...adminPanels]));
+  }
+
+  // For other users, use custom panels if they exist, otherwise default
   return user.customPanels && user.customPanels.length > 0
     ? user.customPanels as PanelId[]
-    : DEFAULT_PANELS_BY_ROLE[user.role] || ['dashboard'];
+    : defaultPanels;
 }
 
 /**

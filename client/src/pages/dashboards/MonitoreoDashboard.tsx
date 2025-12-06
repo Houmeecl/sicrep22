@@ -94,6 +94,11 @@ function formatCurrency(value: number): string {
   }).format(value);
 }
 
+interface SolarAnalysis {
+  status: string;
+  issues: string[];
+}
+
 export default function MonitoreoDashboard() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -111,7 +116,7 @@ export default function MonitoreoDashboard() {
   });
 
   // Análisis de paneles solares
-  const { data: solarAnalysis } = useQuery({
+  const { data: solarAnalysis } = useQuery<SolarAnalysis>({
     queryKey: ["/api/monitoring/solar-analysis"],
     refetchInterval: 30000, // Actualizar cada 30 segundos
   });
