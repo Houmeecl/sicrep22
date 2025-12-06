@@ -301,7 +301,7 @@ export default function Home() {
             <Tabs defaultValue="generate" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="generate" data-testid="tab-generate-qr">
-                  1. Generar QR
+                  1. Muestra QR
                 </TabsTrigger>
                 <TabsTrigger value="label" disabled={!qrGenerated} data-testid="tab-view-label">
                   2. Ver Etiqueta
@@ -370,7 +370,7 @@ export default function Home() {
                   data-testid="button-generate-qr"
                 >
                   <PackageCheck className="w-4 h-4 mr-2" />
-                  Generar Código QR
+                  Ver Muestra de Código QR
                 </Button>
               </TabsContent>
 

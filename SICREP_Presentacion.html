@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICREP - Presentación de la Plataforma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #f9fafb;
+        }
+
+        .presentation {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+        }
+
+        .slide {
+            min-height: 100vh;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            page-break-after: always;
+            border-bottom: 4px solid #e5e7eb;
+        }
+
+        .slide.title-slide {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .slide.title-slide h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .slide.title-slide .subtitle {
+            font-size: 1.8rem;
+            opacity: 0.9;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: #1e3a8a;
+            margin-bottom: 1rem;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .content.with-image {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            padding: 0.8rem 0;
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.1rem;
+        }
+
+        ul li:before {
+            content: "●";
+            color: #3b82f6;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .screenshot {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid #e5e7eb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .badge.public {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.protected {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #3b82f6;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .tech-item {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding-top: 2rem;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        @media print {
+            .slide {
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide">
+            <h1>SICREP</h1>
+            <div class="subtitle">Sistema Integral de Certificación REP</div>
+            <div class="footer" style="color: rgba(255,255,255,0.7); margin-top: 3rem;">
+                Plataforma de Certificación para Minería y Energías Renovables
+            </div>
+        </div>
+
+        <!-- Slide 2: Executive Summary -->
+        <div class="slide">
+            <h2>Resumen Ejecutivo</h2>
+            <div class="content">
+                <ul>
+                    <li>Plataforma SaaS profesional para certificación REP bajo Ley 20.920 de Chile</li>
+                    <li>Especializada en industrias de minería y energías renovables</li>
+                    <li>Trazabilidad completa con tecnología Blockchain y NFC</li>
+                    <li>Reportes ESG automatizados con 32 indicadores de sostenibilidad</li>
+                    <li>Workflow de certificación estandarizado en 10 fases</li>
+                    <li>Cumplimiento RETC y preparación para The Copper Mark 2026</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: Technology Stack -->
+        <div class="slide">
+            <h2>Stack Tecnológico</h2>
+            <h3>Tecnologías de vanguardia</h3>
+            <div class="tech-stack">
+                <div class="tech-item"><strong>Frontend:</strong> React 18.3 + TypeScript + TailwindCSS</div>
+                <div class="tech-item"><strong>Backend:</strong> Express.js + Node.js + PostgreSQL</div>
+                <div class="tech-item"><strong>ORM:</strong> Drizzle ORM + Zod validation</div>
+                <div class="tech-item"><strong>Búsqueda:</strong> Elasticsearch 9.2</div>
+                <div class="tech-item"><strong>Blockchain:</strong> Ethers.js</div>
+                <div class="tech-item"><strong>Trazabilidad:</strong> QR Codes + NFC Tags</div>
+                <div class="tech-item"><strong>UI:</strong> Radix UI (30+ components)</div>
+                <div class="tech-item"><strong>Integraciones:</strong> HubSpot, Notion, Claude AI</div>
+            </div>
+        </div>
+
+        <!-- Slide: Landing Page - Página principal de SICREP -->
+        <div class="slide">
+            <h2>Landing Page - Página principal de SICREP</h2>
+            <h3>Ruta: /</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Hero section con llamado a la acción</li><li>Resumen de servicios principales</li><li>Información sobre certificación REP</li><li>Diseño responsive y moderno</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Login Page - Autenticación de usuarios -->
+        <div class="slide">
+            <h2>Login Page - Autenticación de usuarios</h2>
+            <h3>Ruta: /login</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Autenticación segura con Passport.js</li><li>Sesiones almacenadas en PostgreSQL</li><li>Soporte OAuth configurable</li><li>Validación de formularios con Zod</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Presentation Page - Información sobre la plataforma -->
+        <div class="slide">
+            <h2>Presentation Page - Información sobre la plataforma</h2>
+            <h3>Ruta: /presentacion</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Información detallada de la plataforma</li><li>Casos de uso y beneficios</li><li>Proceso de certificación explicado</li><li>Información de contacto</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Auto-evaluación REP - Herramienta de evaluación -->
+        <div class="slide">
+            <h2>Auto-evaluación REP - Herramienta de evaluación</h2>
+            <h3>Ruta: /auto-evaluacion</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Cuestionario interactivo de cumplimiento</li><li>Evaluación automática REP</li><li>Recomendaciones personalizadas</li><li>Exportación de resultados</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Solicitar Certificación - Formulario público -->
+        <div class="slide">
+            <h2>Solicitar Certificación - Formulario público</h2>
+            <h3>Ruta: /solicitar-certificacion</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Formulario público de solicitud</li><li>Validación en tiempo real</li><li>Upload de documentos requeridos</li><li>Proceso de aprobación administrativo</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: QR/NFC Validation - Landing de validación -->
+        <div class="slide">
+            <h2>QR/NFC Validation - Landing de validación</h2>
+            <h3>Ruta: /verify</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Validación de códigos QR</li><li>Lectura de tags NFC</li><li>Verificación de autenticidad</li><li>Historial de trazabilidad completo</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Dashboard Principal -->
+        <div class="slide">
+            <h2>Dashboard Principal</h2>
+            <h3>Ruta: /dashboard</h3>
+            <span class="badge protected">
+                🔒 Requiere autenticación
+            </span>
+            <div class="content ">
+                <ul><li>KPIs personalizados por rol (15 roles)</li><li>Gráficos en tiempo real</li><li>Notificaciones contextuales</li><li>Accesos directos a tareas pendientes</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Certificaciones REP - Lista de certificaciones -->
+        <div class="slide">
+            <h2>Certificaciones REP - Lista de certificaciones</h2>
+            <h3>Ruta: /certifications</h3>
+            <span class="badge protected">
+                🔒 Requiere autenticación
+            </span>
+            <div class="content ">
+                <ul><li>Gestión de ciclo completo de certificaciones</li><li>Workflow de 10 fases con SLAs</li><li>Generación de PDF oficial</li><li>Trazabilidad y historial completo</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Proveedores - Gestión de proveedores -->
+        <div class="slide">
+            <h2>Proveedores - Gestión de proveedores</h2>
+            <h3>Ruta: /providers</h3>
+            <span class="badge protected">
+                🔒 Requiere autenticación
+            </span>
+            <div class="content ">
+                <ul><li>Administración de proveedores certificados</li><li>Evaluación de cumplimiento REP</li><li>Métricas ESG por proveedor</li><li>Integración con HubSpot CRM</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: Trazabilidad - Seguimiento de materiales -->
+        <div class="slide">
+            <h2>Trazabilidad - Seguimiento de materiales</h2>
+            <h3>Ruta: /traceability</h3>
+            <span class="badge protected">
+                🔒 Requiere autenticación
+            </span>
+            <div class="content ">
+                <ul><li>Tracking completo de envíos</li><li>Registro en blockchain inmutable</li><li>QR codes y NFC tags únicos</li><li>Historial de eventos detallado</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: ESG Metrics - Métricas de sostenibilidad -->
+        <div class="slide">
+            <h2>ESG Metrics - Métricas de sostenibilidad</h2>
+            <h3>Ruta: /esg</h3>
+            <span class="badge protected">
+                🔒 Requiere autenticación
+            </span>
+            <div class="content ">
+                <ul><li>32 indicadores de sostenibilidad</li><li>Reportes Environmental, Social, Governance</li><li>Comparativas y evolución temporal</li><li>Exportación a PDF/Excel</li></ul>
+                
+            </div>
+        </div>
+<!-- Slide: NFC Scanner - Escáner NFC -->
+        <div class="slide">
+            <h2>NFC Scanner - Escáner NFC</h2>
+            <h3>Ruta: /nfc-scanner</h3>
+            <span class="badge public">
+                🌐 Acceso público
+            </span>
+            <div class="content ">
+                <ul><li>Progressive Web App (PWA)</li><li>Lectura NFC en dispositivos móviles</li><li>Modo offline con sincronización</li><li>Registro de eventos de escaneo</li></ul>
+                
+            </div>
+        </div>
+
+        <!-- Slide: Architecture -->
+        <div class="slide">
+            <h2>Arquitectura del Sistema</h2>
+            <div class="content">
+                <ul>
+                    <li>Frontend React con 75+ componentes modulares y reutilizables</li>
+                    <li>Backend Express con 60+ endpoints RESTful</li>
+                    <li>Base de datos PostgreSQL con 22+ tablas optimizadas</li>
+                    <li>Elasticsearch para búsqueda avanzada y autocomplete</li>
+                    <li>WebSockets para actualizaciones en tiempo real</li>
+                    <li>Blockchain Ethereum para registros inmutables</li>
+                    <li>Microservicios especializados (Email, PDF, ESG, Blockchain)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide: Features -->
+        <div class="slide">
+            <h2>Características Principales</h2>
+            <div class="content">
+                <ul>
+                    <li>✅ Certificación REP en 10 fases estandarizadas con SLAs</li>
+                    <li>✅ 15 roles de usuario con dashboards especializados</li>
+                    <li>✅ Generación automática de certificados PDF oficiales</li>
+                    <li>✅ Sistema de notificaciones en tiempo real</li>
+                    <li>✅ Trazabilidad completa con QR/NFC</li>
+                    <li>✅ Reportes ESG automatizados y personalizables</li>
+                    <li>✅ Búsqueda avanzada con Elasticsearch</li>
+                    <li>✅ Integraciones empresariales (HubSpot, Notion)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide: Statistics -->
+        <div class="slide">
+            <h2>Estadísticas del Proyecto</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number">55+</div>
+                    <div class="label">Páginas y Rutas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">75+</div>
+                    <div class="label">Componentes React</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">60+</div>
+                    <div class="label">Endpoints API</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">22+</div>
+                    <div class="label">Tablas DB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">15</div>
+                    <div class="label">Roles de Usuario</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">10</div>
+                    <div class="label">Fases Workflow</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">32</div>
+                    <div class="label">Métricas ESG</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">15K+</div>
+                    <div class="label">Líneas de Código</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Slide -->
+        <div class="slide title-slide">
+            <h1>¿Preguntas?</h1>
+            <div class="subtitle">Gracias por su atención</div>
+            <div class="footer" style="color: rgba(255,255,255,0.7); margin-top: 3rem;">
+                SICREP - Sistema Integral de Certificación REP<br>
+                06-12-2025
+            </div>
+        </div>
+    </div>
+</body>
+</html>
