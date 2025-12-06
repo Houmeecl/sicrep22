@@ -475,13 +475,25 @@ export default function CertificationDetail() {
             Avanzar Fase
           </Button>
         )}
-        <Button 
-          onClick={() => window.open(`/api/green-bonds/${id}/certificate`, '_blank')}
-          variant="outline"
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Descargar Certificado de Bono Verde
-        </Button>
+        <div className="flex items-center gap-2">
+          {certification.issuedAt && (
+            <Button 
+              onClick={() => window.open(`/api/certifications/${id}/pdf`, '_blank')}
+              className="bg-green-600 hover:bg-green-700"
+              data-testid="button-download-official-certificate"
+            >
+              <Award className="w-4 h-4 mr-2" />
+              Descargar Certificado Oficial REP
+            </Button>
+          )}
+          <Button 
+            onClick={() => window.open(`/api/green-bonds/${id}/certificate`, '_blank')}
+            variant="outline"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Descargar Bono Verde
+          </Button>
+        </div>
       </div>
 
       {/* Summary Card */}
@@ -557,6 +569,45 @@ export default function CertificationDetail() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Certificado Oficial Disponible - Alert destacado */}
+      {certification.issuedAt && (certification.status === "publicado" || certification.status === "certified") && (
+        <Card className="border-green-500 bg-green-50 dark:bg-green-950/20">
+          <CardContent className="py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/40">
+                  <Award className="w-8 h-8 text-green-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-green-800 dark:text-green-200">
+                    Certificación Acreditada
+                  </h3>
+                  <p className="text-sm text-green-700 dark:text-green-300">
+                    El certificado oficial REP está disponible para descarga. Este documento acredita el cumplimiento de la Ley 20.920.
+                  </p>
+                  <div className="flex items-center gap-4 mt-2 text-xs text-green-600 dark:text-green-400">
+                    <span>Emitido: {new Date(certification.issuedAt).toLocaleDateString('es-CL')}</span>
+                    {certification.expiresAt && (
+                      <span>Válido hasta: {new Date(certification.expiresAt).toLocaleDateString('es-CL')}</span>
+                    )}
+                    {certification.nfcTag && <span>NFC: {certification.nfcTag}</span>}
+                  </div>
+                </div>
+              </div>
+              <Button 
+                onClick={() => window.open(`/api/certifications/${id}/pdf`, '_blank')}
+                className="bg-green-600 hover:bg-green-700"
+                size="lg"
+                data-testid="button-download-certificate-alert"
+              >
+                <Download className="w-5 h-5 mr-2" />
+                Descargar Certificado
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Tabs for different views */}
       <Tabs defaultValue="iso-progress" className="space-y-6">
