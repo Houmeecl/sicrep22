@@ -769,8 +769,8 @@ export default function Procedimientos() {
                     <div className="bg-muted p-3 rounded-md">
                       <p className="font-semibold text-sm mb-2">Datos Desplegados al Validar:</p>
                       <ul className="text-sm space-y-1">
-                        <li>✓ Nombre del proveedor certificado</li>
-                        <li>✓ Tipo de envase y peso certificado</li>
+                        <li>✓ Nombre del proveedor acreditado</li>
+                        <li>✓ Tipo de envase y peso acreditado</li>
                         <li>✓ Fecha de acreditación y vigencia</li>
                         <li>✓ Score ESG y cumplimiento REP</li>
                         <li>✓ Hash de blockchain para verificación</li>

@@ -46,7 +46,7 @@ export default function ProvidersDirectory() {
     
     const matchesStatus =
       statusFilter === "all" ||
-      (statusFilter === "certified" &&
+      (statusFilter === "acreditado" &&
         certifications.some((cert: any) => 
           cert.providerId === provider.id && 
           (cert.status === "publicado" || cert.status === "monitoreo_continuo")
@@ -165,7 +165,7 @@ export default function ProvidersDirectory() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos los Estados</SelectItem>
-                <SelectItem value="certified">Acreditados</SelectItem>
+                <SelectItem value="acreditado">Acreditados</SelectItem>
                 <SelectItem value="pending">En Proceso</SelectItem>
               </SelectContent>
             </Select>

@@ -83,9 +83,9 @@ export default function Reports() {
       const month = new Date(cert.createdAt).toLocaleDateString('es-CL', { month: 'short', year: '2-digit' });
       const existing = acc.find(d => d.month === month);
       if (existing) {
-        existing.certificaciones += 1;
+        existing.acreditaciones += 1;
       } else {
-        acc.push({ month, certificaciones: 1 });
+        acc.push({ month, acreditaciones: 1 });
       }
       return acc;
     }, [])
@@ -126,7 +126,7 @@ export default function Reports() {
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(26);
     doc.setFont("helvetica", "bold");
-    doc.text("INFORME DE CERTIFICACIÓN SICREP", 105, 18, { align: "center" });
+    doc.text("INFORME DE ACREDITACIÓN SICREP", 105, 18, { align: "center" });
     
     doc.setFontSize(12);
     doc.setFont("helvetica", "normal");
@@ -139,7 +139,7 @@ export default function Reports() {
     // Código de Certificación
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text(`Certificación: ${cert.certificationCode}`, 20, yPos);
+    doc.text(`Acreditación: ${cert.certificationCode}`, 20, yPos);
     
     yPos += 8;
     doc.setFontSize(10);
@@ -213,7 +213,7 @@ export default function Reports() {
     doc.rect(15, yPos - 5, 180, 8, "F");
     doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
-    doc.text("3. FLUJO DE CERTIFICACIÓN - 10 FASES", 20, yPos);
+    doc.text("3. FLUJO DE ACREDITACIÓN - 10 FASES", 20, yPos);
     
     yPos += 10;
     doc.setFontSize(9);
@@ -362,11 +362,11 @@ export default function Reports() {
       doc.text("SICREP - Sistema Integral de Acreditación REP", 105, 285, { align: "center" });
       doc.text("Documento oficial de acreditación conforme a Ley 20.920", 105, 290, { align: "center" });
       doc.text(`Página ${i} de ${pageCount}`, 190, 290, { align: "right" });
-      doc.text(`Certificación: ${cert.certificationCode}`, 20, 290);
+      doc.text(`Acreditación: ${cert.certificationCode}`, 20, 290);
     }
     
     // Guardar
-    const fileName = `SICREP_Certificacion_${cert.certificationCode}_${new Date().toISOString().split('T')[0]}.pdf`;
+    const fileName = `SICREP_Acreditacion_${cert.certificationCode}_${new Date().toISOString().split('T')[0]}.pdf`;
     doc.save(fileName);
     
     toast({
@@ -718,7 +718,7 @@ export default function Reports() {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Line type="monotone" dataKey="certificaciones" stroke="#22c55e" strokeWidth={2} />
+                    <Line type="monotone" dataKey="acreditaciones" stroke="#22c55e" strokeWidth={2} name="Acreditaciones" />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>

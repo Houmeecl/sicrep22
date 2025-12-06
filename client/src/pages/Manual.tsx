@@ -27,7 +27,7 @@ export default function Manual() {
     doc.setFont('helvetica', 'bold');
 
     if (tipo === 'proveedor') {
-      doc.text('INFORME DE CERTIFICACIÓN PROVEEDOR REP', 20, 55);
+      doc.text('INFORME DE ACREDITACIÓN PROVEEDOR REP', 20, 55);
       
       doc.setFontSize(11);
       doc.setFont('helvetica', 'normal');
@@ -36,7 +36,7 @@ export default function Manual() {
       doc.text('Fecha: ________________________________', 20, 90);
       
       doc.setFont('helvetica', 'bold');
-      doc.text('1. DATOS DE CERTIFICACIÓN', 20, 105);
+      doc.text('1. DATOS DE ACREDITACIÓN', 20, 105);
       doc.setFont('helvetica', 'normal');
       doc.text('Código CPS: ________________________________', 25, 115);
       doc.text('Material: ________________________________', 25, 125);
@@ -76,7 +76,7 @@ export default function Manual() {
       doc.setFont('helvetica', 'bold');
       doc.text('BENEFICIOS PARA MINERAS', 20, 100);
       doc.setFont('helvetica', 'normal');
-      doc.text('• Validación instantánea de proveedores certificados vía NFC/QR', 25, 110);
+      doc.text('• Validación instantánea de proveedores acreditados vía NFC/QR', 25, 110);
       doc.text('• Cumplimiento automático de reportes RETC', 25, 118);
       doc.text('• Trazabilidad blockchain inmutable para auditorías', 25, 126);
       doc.text('• Métricas ESG cuantificables (CO₂, reciclaje, agua)', 25, 134);
@@ -87,7 +87,7 @@ export default function Manual() {
       doc.setFont('helvetica', 'normal');
       doc.text('• Acreditación individual por tipo de embalaje', 25, 165);
       doc.text('• Diferenciación competitiva con sello SICREP', 25, 173);
-      doc.text('• Acceso a directorio de proveedores certificados', 25, 181);
+      doc.text('• Acceso a directorio de proveedores acreditados', 25, 181);
       doc.text('• Dashboard de capacidad (límite 300kg)', 25, 189);
       
       doc.setFont('helvetica', 'bold');
@@ -116,7 +116,7 @@ export default function Manual() {
       doc.text('Período: ________________________________', 25, 100);
       
       doc.setFont('helvetica', 'bold');
-      doc.text('2. VERIFICACIÓN DE CERTIFICACIONES', 20, 115);
+      doc.text('2. VERIFICACIÓN DE ACREDITACIONES', 20, 115);
       doc.setFont('helvetica', 'normal');
       doc.text('Total Acreditaciones Emitidas: ___________', 25, 125);
       doc.text('Acreditaciones Vigentes: ___________', 25, 135);

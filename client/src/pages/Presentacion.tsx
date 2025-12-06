@@ -808,7 +808,7 @@ export default function Presentacion() {
               name: "Publicación",
               sla: "1 día hábil",
               responsible: "Sistema",
-              description: "Publicación en directorio público de proveedores certificados. Sincronización automática con HubSpot (CRM) creando: empresa, contacto y deal. Registro inmutable en blockchain (Polygon Mumbai).",
+              description: "Publicación en directorio público de proveedores acreditados. Sincronización automática con HubSpot (CRM) creando: empresa, contacto y deal. Registro inmutable en blockchain (Polygon Mumbai).",
               deliverables: "Proveedor visible en directorio público, transacción blockchain confirmada"
             },
             {
@@ -900,7 +900,7 @@ export default function Presentacion() {
               <CardHeader>
                 <Building2 className="w-12 h-12 text-primary mb-3" />
                 <CardTitle className="text-2xl">Caso: Proveedor de Embalajes para Minería</CardTitle>
-                <CardDescription className="text-base">Empresa proveedora de cajas de cartón certificadas</CardDescription>
+                <CardDescription className="text-base">Empresa proveedora de cajas de cartón acreditadas</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="bg-muted/50 rounded-lg p-4">
@@ -993,7 +993,7 @@ export default function Presentacion() {
                     <li>• Empresa: BHP Escondida</li>
                     <li>• Sector: Minería de cobre</li>
                     <li>• Objetivo: Cumplir con Copper Mark 2026</li>
-                    <li>• Requisito: Proveedores certificados REP</li>
+                    <li>• Requisito: Proveedores acreditados REP</li>
                     <li>• Despachos recibidos: 1,200 al año</li>
                   </ul>
                 </div>
@@ -1010,7 +1010,7 @@ export default function Presentacion() {
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-chart-1">2.</span>
-                      <span>Consulta directorio de proveedores certificados</span>
+                      <span>Consulta directorio de proveedores acreditados</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="font-semibold text-chart-1">3.</span>

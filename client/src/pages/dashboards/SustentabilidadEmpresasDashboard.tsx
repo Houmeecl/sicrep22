@@ -32,7 +32,7 @@ const CLIENT_COMPANY = {
   type: "Cliente Minería / Sustentabilidad",
 };
 
-// Proveedores certificados que trabajan con este cliente
+// Proveedores acreditados que trabajan con este cliente
 const CERTIFIED_PROVIDERS = [
   {
     id: "1",
@@ -134,7 +134,7 @@ export default function SustentabilidadEmpresasDashboard() {
             </Badge>
           </div>
           <div className="text-right">
-            <div className="text-sm text-teal-100 mb-1">Proveedores Certificados</div>
+            <div className="text-sm text-teal-100 mb-1">Proveedores Acreditados</div>
             <div className="text-5xl font-bold">{CERTIFIED_PROVIDERS.length}</div>
           </div>
         </div>
@@ -258,13 +258,13 @@ export default function SustentabilidadEmpresasDashboard() {
         </CardContent>
       </Card>
 
-      {/* Proveedores Certificados */}
+      {/* Proveedores Acreditados */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <Building2 className="h-5 w-5" />
-              Proveedores Certificados
+              Proveedores Acreditados
             </CardTitle>
             <div className="flex items-center gap-2">
               <Input

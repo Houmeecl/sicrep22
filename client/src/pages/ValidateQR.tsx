@@ -183,7 +183,7 @@ export default function ValidateQR() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Building2 className="h-5 w-5" />
-              Proveedor Certificado
+              Proveedor Acreditado
             </CardTitle>
           </CardHeader>
           <CardContent>
