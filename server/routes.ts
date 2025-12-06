@@ -3035,6 +3035,82 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Sample PDFs endpoints for demo
+  app.get("/api/sample-pdfs/generate", async (_req: Request, res: Response) => {
+    try {
+      const fs = await import('fs/promises');
+      const path = await import('path');
+      const PDFDocument = (await import('pdfkit')).default;
+      
+      const pruebaDir = path.join(process.cwd(), 'public', 'prueba');
+      await fs.mkdir(pruebaDir, { recursive: true });
+      
+      const samplePDFs = [
+        { name: "01-certificado-rep-oficial.pdf", title: "Certificado REP Oficial - EJEMPLO", subtitle: "Certificación según Ley 20.920" },
+        { name: "02-certificado-bono-verde.pdf", title: "Certificado Bono Verde - EJEMPLO", subtitle: "Green Bond Certificate ICMA" },
+        { name: "03-informe-esg-huella-carbono.pdf", title: "Informe ESG - EJEMPLO", subtitle: "Métricas Ambientales y Copper Mark" },
+        { name: "04-certificado-iso-auditoria.pdf", title: "Certificado ISO - EJEMPLO", subtitle: "Conformidad ISO 9001/14001" },
+        { name: "05-certificado-embalaje.pdf", title: "Certificado de Embalaje - EJEMPLO", subtitle: "Validación Packaging Sostenible" },
+        { name: "06a-sello-sicrep-pequeno.pdf", title: "Sello SICREP Pequeño - EJEMPLO", subtitle: "Etiqueta Adhesiva QR" },
+        { name: "06b-sello-sicrep-mediano.pdf", title: "Hoja de Sellos - EJEMPLO", subtitle: "30 Sellos por Hoja A4" },
+        { name: "07-reporte-evaluacion.pdf", title: "Reporte de Evaluación - EJEMPLO", subtitle: "Informe Técnico Detallado" },
+      ];
+      
+      for (const sample of samplePDFs) {
+        const doc = new PDFDocument({ margin: 50 });
+        const filePath = path.join(pruebaDir, sample.name);
+        const writeStream = (await import('fs')).createWriteStream(filePath);
+        
+        doc.pipe(writeStream);
+        
+        doc.fontSize(12).fillColor('#22c55e').text('SICREP', 50, 50);
+        doc.fontSize(8).fillColor('#666').text('Sistema Integral de Certificación REP', 50, 65);
+        
+        doc.moveTo(50, 90).lineTo(545, 90).strokeColor('#e5e5e5').stroke();
+        
+        doc.fontSize(24).fillColor('#1a1a1a').text(sample.title, 50, 120, { align: 'center' });
+        doc.fontSize(14).fillColor('#666').text(sample.subtitle, 50, 160, { align: 'center' });
+        
+        doc.roundedRect(50, 200, 495, 80, 8).fillColor('#f0fdf4').fill();
+        doc.fontSize(10).fillColor('#166534').text('DOCUMENTO DE DEMOSTRACIÓN', 70, 220);
+        doc.fontSize(9).fillColor('#166534').text('Este es un documento de ejemplo generado automáticamente por SICREP.', 70, 240);
+        doc.text('Los datos mostrados son ilustrativos y no representan una certificación real.', 70, 255);
+        
+        doc.roundedRect(50, 300, 495, 200, 8).strokeColor('#e5e5e5').stroke();
+        
+        doc.fontSize(11).fillColor('#1a1a1a').text('Información de Ejemplo', 70, 320);
+        doc.fontSize(9).fillColor('#666');
+        doc.text('Empresa: Envases del Norte S.A.', 70, 345);
+        doc.text('RUT: 76.543.210-K', 70, 360);
+        doc.text('Código: SICREP-CL-2025-000001', 70, 375);
+        doc.text('Fecha: ' + new Date().toLocaleDateString('es-CL'), 70, 390);
+        doc.text('Estado: EJEMPLO - NO VÁLIDO', 70, 405);
+        doc.text('Hash: 0x' + Array(40).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join(''), 70, 420);
+        doc.text('Vigencia: 12 meses desde emisión', 70, 435);
+        doc.text('Categoría: Verde (≥85 pts)', 70, 450);
+        
+        doc.fontSize(8).fillColor('#999').text('Una empresa de ReGira Innovación', 50, 750, { align: 'center' });
+        doc.text('www.sicrep.cl | contacto@sicrep.cl', 50, 762, { align: 'center' });
+        
+        doc.end();
+        
+        await new Promise<void>((resolve, reject) => {
+          writeStream.on('finish', () => resolve());
+          writeStream.on('error', reject);
+        });
+      }
+      
+      res.json({ 
+        success: true, 
+        message: `${samplePDFs.length} PDFs de ejemplo generados correctamente`,
+        files: samplePDFs.map(p => `/prueba/${p.name}`)
+      });
+    } catch (error: any) {
+      console.error("Error generating sample PDFs:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Register agent routes
   setupAgentRoutes(app);
 
