@@ -5,6 +5,7 @@ import { validateChileanRUT, generateUsername } from "../utils/rut";
 import { generateSecurePassword } from "../utils/password";
 import { emailService } from "./emailService";
 import { notificationService } from "./notificationService";
+import { hubspotService } from "./hubspotService";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
@@ -182,6 +183,39 @@ export class CertificationRequestService {
         );
       } catch (notifError) {
         console.error("Failed to send approval notification:", notifError);
+      }
+
+      // 12. Sync to HubSpot CRM (non-blocking)
+      try {
+        const nameParts = request.contactName.split(' ');
+        const firstName = nameParts[0] || '';
+        const lastName = nameParts.slice(1).join(' ') || '';
+        
+        const companyId = await hubspotService.createOrUpdateCompany(
+          request.companyName,
+          request.companyRut,
+          'Mining / Minería',
+          request.companyPhone || undefined
+        );
+        
+        await hubspotService.createContact(
+          request.contactEmail,
+          firstName,
+          lastName,
+          request.contactPhone || undefined,
+          companyId || undefined
+        );
+        
+        if (companyId) {
+          await hubspotService.createDeal(
+            `Certificación REP - ${request.companyName}`,
+            0,
+            'closedwon',
+            companyId
+          );
+        }
+      } catch (hubspotError) {
+        console.error("Failed to sync to HubSpot:", hubspotError);
       }
 
       return {
