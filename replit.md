@@ -5,6 +5,10 @@
 SICREP is a comprehensive SaaS platform for REP (Extended Producer Responsibility) compliance certification in Chile, targeting the mining industry and its suppliers. The system facilitates end-to-end certification for packaging materials under Law 20.920, with specialized features for providers handling less than 300kg annually. It addresses the legal requirement for accurate weight/materiality data reporting to RETC, mitigating potential fines.
 
 **Latest Updates (December 2025):**
+- ✅ **FIX: Sesiones Persistentes en PostgreSQL** - Sesiones ya no se pierden al reiniciar servidor
+  - Configurado connect-pg-simple para almacenar sesiones en tabla `session` de PostgreSQL
+  - Las sesiones persisten entre reinicios del servidor
+  - Duración de sesión: 24 horas
 - ✅ **NEW: Descarga de Certificado Oficial REP** - Disponible en página de detalle de certificación
   - Botón "Descargar Certificado Oficial REP" visible cuando certificación está acreditada
   - Card verde destacada con información de acreditación y botón de descarga
