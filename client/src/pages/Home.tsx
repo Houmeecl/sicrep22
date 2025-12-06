@@ -573,7 +573,7 @@ export default function Home() {
                   <li>• Vigencia 1 año</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Certificado REP Oficial')}&content=${encodeURIComponent('Documento oficial de certificación REP')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/01-certificado-rep-oficial.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -595,7 +595,7 @@ export default function Home() {
                   <li>• Trazabilidad completa</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Reporte de Evaluación')}&content=${encodeURIComponent('Informe técnico detallado con scores de cumplimiento documentales, operativos y valor agregado.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/07-reporte-evaluacion.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -617,7 +617,7 @@ export default function Home() {
                   <li>• Gráficos de impacto</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Reporte ESG Corporativo')}&content=${encodeURIComponent('Métricas ambientales y sostenibilidad. Incluye huella de carbono, reciclabilidad y cumplimiento Copper Mark.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/03-informe-esg-huella-carbono.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -639,7 +639,7 @@ export default function Home() {
                   <li>• Plan de mejora</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Certificado ISO 9001/14001')}&content=${encodeURIComponent('Certificado de conformidad con estándares internacionales ISO para gestión de calidad y medio ambiente.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/04-certificado-iso-auditoria.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -661,7 +661,7 @@ export default function Home() {
                   <li>• Reporte anual</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Green Bond Certificate')}&content=${encodeURIComponent('Certificado de bonos verdes con validación ICMA y reporte de impacto ambiental de proyectos sostenibles.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/02-certificado-bono-verde.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -683,7 +683,7 @@ export default function Home() {
                   <li>• Código de despacho</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Certificado de Embalaje REP')}&content=${encodeURIComponent('Certificación de embalaje sostenible con composición de materiales, porcentaje de reciclabilidad y trazabilidad completa.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/05-certificado-embalaje.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -705,7 +705,7 @@ export default function Home() {
                   <li>• Listo para imprimir</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Sello SICREP Oficial')}&content=${encodeURIComponent('Etiqueta adhesiva oficial con código QR de validación. Disponible en tamaños pequeño, mediano y grande.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/06a-sello-sicrep-pequeno.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>
@@ -727,7 +727,7 @@ export default function Home() {
                   <li>• Optimizado para adhesivo</li>
                 </ul>
                 <Button variant="outline" size="sm" className="w-full mt-4" asChild>
-                  <a href={`/api/test/pdf/full?title=${encodeURIComponent('Hoja de Sellos SICREP')}&content=${encodeURIComponent('Planilla con 30 sellos oficiales listos para imprimir en formato A4. Incluye guías de corte y optimización para papel adhesivo.')}`} target="_blank" rel="noopener noreferrer">
+                  <a href="/prueba/06b-sello-sicrep-mediano.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Ver Ejemplo
                   </a>

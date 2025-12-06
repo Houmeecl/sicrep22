@@ -42,7 +42,7 @@ import { notificationService } from "./services/notificationService";
 import { firmaGobService } from "./services/firmaGobService";
 import { savePDF } from "./utils/pdfStorage";
 import { setupAgentRoutes } from "./agent";
-import { generateTestPDF, generateSimpleTestPDF } from "./test-pdf-generator";
+
 import {
   generateGreenBondFromTraceability,
   generateAggregatedGreenBond,
@@ -2806,50 +2806,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Test PDF routes
-  app.get("/api/test/pdf/simple", async (_req: Request, res: Response) => {
-    try {
-      const pdfBuffer = await generateSimpleTestPDF();
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", 'inline; filename="test-simple.pdf"');
-      res.send(pdfBuffer);
-    } catch (error: any) {
-      console.error("Error generating simple test PDF:", error);
-      res.status(500).json({ message: error.message });
-    }
-  });
 
-  app.get("/api/test/pdf/full", async (req: Request, res: Response) => {
-    try {
-      const { title, content, qr } = req.query;
-
-      const pdfBuffer = await generateTestPDF({
-        title: title as string,
-        content: content as string,
-        includeQR: qr !== 'false',
-        qrData: (req.query.qrData as string) || `https://sicrep.cl/verify/${Date.now()}`
-      });
-
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", 'inline; filename="test-full.pdf"');
-      res.send(pdfBuffer);
-    } catch (error: any) {
-      console.error("Error generating full test PDF:", error);
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.post("/api/test/pdf/custom", async (req: Request, res: Response) => {
-    try {
-      const pdfBuffer = await generateTestPDF(req.body);
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", 'inline; filename="test-custom.pdf"');
-      res.send(pdfBuffer);
-    } catch (error: any) {
-      console.error("Error generating custom test PDF:", error);
-      res.status(500).json({ message: error.message });
-    }
-  });
 
   // ========== MONITOREO ESG EN TIEMPO REAL ==========
 
