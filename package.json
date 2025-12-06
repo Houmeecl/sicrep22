@@ -8,7 +8,14 @@
     "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
     "start": "NODE_ENV=production node dist/index.js",
     "check": "tsc",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "screenshots": "tsx screenshot-agent.ts",
+    "screenshots:video": "tsx screenshot-agent.ts http://localhost:5000 ./screenshots --video",
+    "presentation": "tsx generate-presentation.ts",
+    "export:pptx": "tsx export-presentation.ts pptx",
+    "export:html": "tsx export-presentation.ts html",
+    "export:all": "tsx export-presentation.ts all",
+    "capture:all": "npm run screenshots && npm run export:all"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.1.55",
@@ -97,6 +104,7 @@
     "zod-validation-error": "^3.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@replit/vite-plugin-cartographer": "^0.4.2",
     "@replit/vite-plugin-dev-banner": "^0.1.1",
     "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
@@ -115,7 +123,9 @@
     "autoprefixer": "^10.4.20",
     "drizzle-kit": "^0.31.4",
     "esbuild": "^0.25.0",
+    "playwright": "^1.57.0",
     "postcss": "^8.4.47",
+    "pptxgenjs": "^4.0.1",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.20.5",
     "typescript": "5.6.3",
