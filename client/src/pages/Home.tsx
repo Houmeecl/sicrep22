@@ -436,11 +436,11 @@ export default function Home() {
                       <div className="grid gap-3 text-sm">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Proveedor:</span>
-                          <span className="font-medium">Envases del Norte S.A.</span>
+                          <span className="font-medium">[Proveedor Certificado]</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">RUT:</span>
-                          <span className="font-medium">76.543.210-K</span>
+                          <span className="font-medium">XX.XXX.XXX-X</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Cliente:</span>
