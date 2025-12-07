@@ -111,6 +111,34 @@ ODS 17 - Alianzas para los Objetivos:
 • Colaboración público-privada para cumplimiento ambiental
 
 SICREP alinea cada certificación con los ODS, generando reportes ESG que demuestran contribución a metas globales.`
+  },
+  gransic: {
+    title: "GRANSIC - Sistemas de Gestión Colectiva",
+    url: "https://mma.gob.cl/ley-rep-lanzan-nueva-plataforma-para-que-sistemas-de-gestion-informen-el-cumplimiento-de-metas/",
+    extract: `Sistemas de Gestión Colectiva (GRANSIC) - Ley REP
+
+¿Qué son los GRANSIC?
+Grandes Sistemas de Gestión Colectiva: organizaciones integradas por 20+ productores que cumplen metas de recolección y valorización de forma conjunta.
+
+SISTEMAS ACTIVOS EN CHILE:
+
+Para Envases y Embalajes:
+• ReSimple - Primer GRANSIC aprobado (AB-Chile)
+• GIRO - New Hope Ecotech, 150+ empresas
+• ProREP - Envases industriales/comerciales
+• CampoLimpio - Envases sector agrícola
+
+Para Neumáticos:
+• Econeu SPA - 26 empresas, modelo europeo
+
+INTEGRACIÓN CON SICREP:
+Tu informe de trazabilidad SICREP se entrega directamente al GRANSIC de tu cliente minero, facilitando:
+• Reporte automático de kg de embalaje
+• Trazabilidad verificable por QR/NFC
+• Cumplimiento de metas del sistema colectivo
+• Datos listos para plataforma REP-SG del MMA
+
+BENEFICIO: El cliente minero recibe datos validados para su declaración al sistema de gestión colectivo.`
   }
 };
 
@@ -341,6 +369,32 @@ export default function LandingHero() {
                   rel="noopener noreferrer"
                   className="text-xs text-white/60 hover:text-white underline flex items-center gap-1"
                   data-testid="link-ods"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Fuente
+                </a>
+              </div>
+            </div>
+
+            {/* GRANSIC */}
+            <div className="bg-primary/20 rounded-lg px-4 py-2 border border-primary/30 text-center" data-testid="card-gransic">
+              <span className="text-white font-bold text-sm">GRANSIC</span>
+              <p className="text-white/60 text-xs">Entregamos tu informe</p>
+              <div className="flex gap-1 mt-2 justify-center">
+                <button 
+                  onClick={() => openExtract('gransic')}
+                  className="text-xs text-primary hover:text-primary/80 underline flex items-center gap-1"
+                  data-testid="button-extract-gransic"
+                >
+                  <FileText className="w-3 h-3" />
+                  Ver extracto
+                </button>
+                <a 
+                  href="https://mma.gob.cl/ley-rep-lanzan-nueva-plataforma-para-que-sistemas-de-gestion-informen-el-cumplimiento-de-metas/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-white/60 hover:text-white underline flex items-center gap-1"
+                  data-testid="link-gransic"
                 >
                   <ExternalLink className="w-3 h-3" />
                   Fuente
