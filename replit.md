@@ -2,15 +2,34 @@
 
 ## Overview
 
-SICREP is a comprehensive SaaS platform designed for REP (Extended Producer Responsibility) compliance accreditation in Chile, specifically targeting the mining industry and its suppliers. Its primary purpose is to facilitate end-to-end accreditation for packaging materials under Law 20.920, including specialized features for providers handling less than 300kg annually. The platform aims to ensure accurate weight/materiality data reporting to RETC, thereby mitigating potential fines and transforming compliance into a competitive advantage. Key capabilities include individual packaging accreditation, NFC + QR technology for instant validation, immutable blockchain traceability, ESG analytics, automated RETC reporting, professional PDF report generation, and an interactive REP Compliance Calculator. The project has ambitions to expand into the energy sector.
+SICREP is a comprehensive SaaS platform designed for REP (Extended Producer Responsibility) compliance accreditation in Chile and Peru, specifically targeting the mining industry and its suppliers. The platform now supports dual-country operation with country selector on app opening. When users first access the application, they select between Chile (Ley 20.920) or Peru (Sistema de Acreditación Peruana). The system adapts automatically - terminology, pricing, regulations, and UI language change based on selection. For Chile: individual packaging accreditation, NFC + QR technology, blockchain traceability, ESG analytics, automated RETC reporting, and PDF generation. Peru system includes similar capabilities adapted to Peruvian regulations. Key capabilities include individual packaging accreditation, NFC + QR technology for instant validation, immutable blockchain traceability, ESG analytics, automated RETC reporting, professional PDF report generation, and an interactive REP Compliance Calculator.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
 **Pricing Model:**
-- 15 UF - Acreditación inicial (one-time)
-- 5 UF/mes - Suscripción plataforma (monthly)
+- **CHILE:** 15 UF initial + 5 UF/month
+- **PERU:** 500 PEN initial + 150 PEN/month
+
+## Recent Features Added
+
+**✅ Country Selector (Dec 2025):**
+- Landing page with Peru 🇵🇪 and Chile 🇨🇱 flag selection on app opening
+- Persists selection in localStorage across sessions
+- SVG flags rendered for accuracy
+- System fully adapts to selected country: terminology, pricing, regulations, language
+
+**✅ Calendar Management (Dec 2025):**
+- Evaluation scheduling system integrated with Google Calendar
+- Supports: initial, follow-up, and recertification evaluations
+- Email notifications to evaluators and providers via Resend
+- Admin/evaluator panel at `/admin/calendar`
+
+**✅ Email & Calendar Integration (Dec 2025):**
+- Resend configured for acreditacion@sicrep.com
+- Google Calendar integration for appointment management
+- Automated email reminders for expirations and approvals
 
 ## Terminology Standard
 

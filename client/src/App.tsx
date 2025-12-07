@@ -1,4 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
+import { useState, useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { AuthProvider } from "./lib/auth";
@@ -11,7 +12,9 @@ import ThemeToggle from "@/components/ThemeToggle";
 import NotificationBell from "@/components/NotificationBell";
 import UserMenu from "@/components/UserMenu";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { getSelectedCountry } from "./lib/countryContext";
 
+import CountrySelector from "@/pages/CountrySelector";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
@@ -65,6 +68,29 @@ import MonitoreoDashboard from "@/pages/dashboards/MonitoreoDashboard";
 import ControlDashboard from "@/pages/dashboards/ControlDashboard";
 
 function Router() {
+  const [location] = useLocation();
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+
+  useEffect(() => {
+    const country = getSelectedCountry();
+    setSelectedCountry(country);
+  }, []);
+
+  // Show country selector on first visit
+  if (selectedCountry === null) {
+    return (
+      <Switch>
+        <Route path="/" component={CountrySelector} />
+        <Route component={CountrySelector} />
+      </Switch>
+    );
+  }
+
+  // If no country is selected and not on root, redirect to root
+  if (!selectedCountry && location !== "/") {
+    return <CountrySelector />;
+  }
+
   return (
     <Switch>
       <Route path="/" component={Home} />

@@ -8,6 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/lib/auth";
 import { getDashboardForRole } from "@/lib/role-routing";
 import { useQuery } from "@tanstack/react-query";
+import { getSelectedCountry, getCountryConfig } from "@/lib/countryContext";
+import { getTranslations } from "@/lib/translations";
 import logoUrl from "@assets/ChatGPT Image 3 nov 2025, 03_29_38 p.m._1762631913336.png";
 import miningEnergyImage from "@assets/generated_images/Mining_and_renewable_energy_scene_d4f6ed8e.png";
 
@@ -19,6 +21,9 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const { login, isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
+  const country = getSelectedCountry();
+  const countryConfig = getCountryConfig(country);
+  const translations = getTranslations(country);
 
   // Obtener configuración de login personalizada
   const { data: loginConfig } = useQuery<any>({
@@ -69,10 +74,10 @@ export default function Login() {
             className="h-24 w-auto mb-8 drop-shadow-2xl"
           />
           <h1 className="text-5xl font-bold mb-4 drop-shadow-2xl">
-            {loginConfig?.title || "Sistema de Acreditación REP"}
+            {loginConfig?.title || translations.systemFull}
           </h1>
           <p className="text-xl text-white/95 max-w-md drop-shadow-lg font-medium">
-            {loginConfig?.subtitle || "Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental según Ley 20.920"}
+            {loginConfig?.subtitle || `Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental según ${countryConfig.law}`}
           </p>
           <div className="mt-8 flex gap-4">
             <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg border border-white/20">
