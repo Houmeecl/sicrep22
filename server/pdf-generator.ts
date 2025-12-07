@@ -92,12 +92,12 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
 
       let yPos = 50;
 
-      // HEADER - REPUBLIC OF CHILE
+      // HEADER - SICREP
       doc.fillColor(colors.primary).font('Helvetica-Bold').fontSize(11);
-      doc.text('REPÚBLICA DE CHILE', 0, yPos, { align: 'center', width: pageWidth });
+      doc.text('SICREP - SISTEMA INTEGRAL DE ACREDITACIÓN REP', 0, yPos, { align: 'center', width: pageWidth });
       yPos += 16;
       doc.fontSize(10).font('Helvetica');
-      doc.text('MINISTERIO DEL MEDIO AMBIENTE', 0, yPos, { align: 'center', width: pageWidth });
+      doc.text('Acreditación de Proveedores bajo Ley 20.920', 0, yPos, { align: 'center', width: pageWidth });
       yPos += 30;
 
       // GOLD DIVIDER LINE
