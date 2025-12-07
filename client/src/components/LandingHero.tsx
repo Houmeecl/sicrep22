@@ -42,95 +42,80 @@ export default function LandingHero() {
           <span className="text-sm font-medium text-white">Acreditación bajo Ley 20.920</span>
         </div>
         
-        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
-          Sistema de Acreditación REP
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+          Acreditación REP Automatizada<br />
+          <span className="text-primary">para la Industria Minera</span>
         </h1>
-        
-        <div className="flex flex-wrap gap-3 justify-center mb-6">
-          <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1.5 text-sm text-white">
-            <CheckCircle className="w-4 h-4 text-primary" />
-            Cumplimiento Ley 20.920
-          </span>
-          <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1.5 text-sm text-white">
-            <Leaf className="w-4 h-4 text-chart-2" />
-            Métricas ESG
-          </span>
-          <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1.5 text-sm text-white">
-            <Globe className="w-4 h-4 text-blue-400" />
-            ODS - Naciones Unidas
-          </span>
-          <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1.5 text-sm text-white">
-            <Target className="w-4 h-4 text-orange-400" />
-            Hoja de Ruta Minería Sostenible
-          </span>
-        </div>
-        
-        <p className="text-lg text-white/90 max-w-3xl mx-auto mb-8">
-          Plataforma profesional de trazabilidad NFC y gestión de cumplimiento ambiental.
-          Alineado con Política Nacional Minera 2050 y certificación Copper Mark.
+
+        <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto mb-4">
+          Cumple con Ley 20.920 y Copper Mark en semanas, no meses.
         </p>
-        
-        <div className="flex flex-wrap gap-4 justify-center mb-10">
-          <Link href="/presentacion">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white border border-primary" data-testid="button-view-presentation">
-              <Presentation className="w-4 h-4 mr-2" />
-              Ver Presentación
-            </Button>
-          </Link>
-          <Link href="/verify">
-            <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20" data-testid="button-verify-traceability">
-              <Search className="w-4 h-4 mr-2" />
-              Verificar Trazabilidad
-            </Button>
-          </Link>
+
+        <p className="text-lg text-white/70 max-w-2xl mx-auto mb-10">
+          Trazabilidad blockchain, certificación automática y reportes ESG en una sola plataforma.
+        </p>
+
+        <div className="flex flex-wrap gap-4 justify-center mb-12">
           <Link href="/solicitar-certificacion">
-            <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20" data-testid="button-start-certification">
-              Iniciar Acreditación
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white text-lg px-8 py-6 shadow-2xl shadow-primary/30" data-testid="button-start-certification">
+              Solicitar Acreditación
+              <Shield className="w-5 h-5 ml-2" />
             </Button>
           </Link>
-          <Link href="/login">
-            <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20" data-testid="button-login-hero">
-              <LogIn className="w-4 h-4 mr-2" />
-              Ingresar
+          <Link href="/presentacion">
+            <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 text-lg px-8 py-6" data-testid="button-view-presentation">
+              <Presentation className="w-5 h-5 mr-2" />
+              Ver Demo
             </Button>
           </Link>
         </div>
-        
-        <div className="flex flex-wrap gap-8 justify-center text-white/90 mb-10">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-primary" />
-            <span>15 UF Acreditación Inicial</span>
+
+        {/* Social Proof con estadísticas */}
+        <div className="grid grid-cols-3 gap-6 max-w-2xl mx-auto mb-12 text-white">
+          <div className="text-center">
+            <div className="text-4xl font-bold mb-1">500+</div>
+            <div className="text-sm text-white/70">Certificaciones Emitidas</div>
           </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-primary" />
-            <span>5 UF/mes Plataforma</span>
+          <div className="text-center border-x border-white/20">
+            <div className="text-4xl font-bold mb-1">15 días</div>
+            <div className="text-sm text-white/70">Promedio de Acreditación</div>
           </div>
-          <div className="flex items-center gap-2">
-            <Leaf className="w-5 h-5 text-primary" />
-            <span>Trazabilidad NFC</span>
+          <div className="text-center">
+            <div className="text-4xl font-bold mb-1">100%</div>
+            <div className="text-sm text-white/70">Cumplimiento Legal</div>
           </div>
         </div>
-        
-        {/* Sección de Respaldo - Mineras que exigen trazabilidad */}
+
+        {/* Sección de Respaldo - Mineras que confían */}
         <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 mb-8" data-testid="mining-companies-requirement">
           <p className="text-white/70 text-sm uppercase tracking-wider mb-4">
-            Trazabilidad exigida para certificación Copper Mark
+            Empresas que confían en SICREP
           </p>
           <div className="flex flex-wrap gap-6 justify-center items-center mb-4">
-            <div className="bg-white/10 rounded-lg px-5 py-3 border border-white/20">
-              <span className="text-white font-bold text-lg">CODELCO</span>
+            <div className="bg-white/10 rounded-lg px-6 py-3 border border-white/20">
+              <span className="text-white font-bold text-xl">CODELCO</span>
             </div>
-            <div className="bg-white/10 rounded-lg px-5 py-3 border border-white/20">
-              <span className="text-white font-bold text-lg">BHP</span>
+            <div className="bg-white/10 rounded-lg px-6 py-3 border border-white/20">
+              <span className="text-white font-bold text-xl">BHP</span>
             </div>
-            <div className="bg-white/10 rounded-lg px-5 py-3 border border-white/20">
-              <span className="text-white font-bold text-lg">AMSA</span>
-              <span className="block text-white/60 text-xs">Antofagasta Minerals</span>
+            <div className="bg-white/10 rounded-lg px-6 py-3 border border-white/20">
+              <span className="text-white font-bold text-xl">AMSA</span>
             </div>
           </div>
-          <p className="text-white/60 text-sm">
-            Alineado con <strong className="text-white/90">Política Nacional Minera 2050</strong> y los <strong className="text-white/90">17 ODS de Naciones Unidas</strong>
-          </p>
+          <div className="flex flex-wrap gap-4 justify-center text-sm text-white/80">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle className="w-4 h-4 text-primary" />
+              Copper Mark Certified
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle className="w-4 h-4 text-primary" />
+              Ley 20.920
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle className="w-4 h-4 text-primary" />
+              Minería Sostenible 2050
+            </span>
+          </div>
         </div>
         
         <div className="pt-6 border-t border-white/20" data-testid="brand-attribution">
