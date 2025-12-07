@@ -59,6 +59,24 @@ Preferred communication style: Simple, everyday language.
 - SICREP-AUDIT-XXXX (Auditoría)
 - SICREP-SEAL-YYYY-XXXX (Sello PDF)
 
+**✅ Monitor-Sicrep Integration (December 2025):**
+Sistema de monitoreo en tiempo real integrado con:
+- **Centro de Control** (`/monitor`) - Dashboard principal con métricas en tiempo real
+- **Paneles Solares** (`/monitor/solar`) - Monitoreo de generación solar, eficiencia y temperatura
+- **Cámaras en Vivo** (`/monitor/cameras`) - Sistema de videovigilancia con feeds en tiempo real
+- **Indicadores ESG** (`/monitor/esg`) - Métricas ambientales, sociales y de gobernanza
+- **Huella de Carbono** (`/monitor/carbon`) - Tracking de emisiones y compensaciones CO2
+- **Trazabilidad** (`/monitor/traceability`) - Seguimiento de procesos y ciclo de vida
+- **Blockchain** (`/monitor/blockchain`) - Monitoreo de red de créditos de carbono en Polygon
+
+**Características del Monitor:**
+- Widgets independientes con soporte fullscreen
+- Ventanas standalone para configuraciones multi-pantalla (`/standalone/*`)
+- Acceso restringido por rol (admin, super_admin, gerente_general, manager_operaciones)
+- MonitorLayout con navegación propia y sidebar dedicado
+- Gráficos en tiempo real con Recharts
+- Control de cámaras CCTV
+
 ---
 
 ## Terminology Standard

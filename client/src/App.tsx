@@ -51,6 +51,20 @@ import CoursesPage from "@/pages/CoursesPage";
 import CourseDetailPage from "@/pages/CourseDetailPage";
 import NotFound from "@/pages/not-found";
 
+// Monitor-Sicrep Pages
+import MonitorDashboard from "@/pages/monitor/MonitorDashboard";
+import MonitorESG from "@/pages/monitor/MonitorESG";
+import MonitorCarbon from "@/pages/monitor/MonitorCarbon";
+import MonitorTraceability from "@/pages/monitor/MonitorTraceability";
+import MonitorSolar from "@/pages/monitor/MonitorSolar";
+import MonitorCameras from "@/pages/monitor/MonitorCameras";
+import MonitorBlockchain from "@/pages/monitor/MonitorBlockchain";
+
+// Standalone Widget Pages
+import SolarStandalone from "@/pages/standalone/SolarStandalone";
+import CamerasStandalone from "@/pages/standalone/CamerasStandalone";
+import BlockchainStandalone from "@/pages/standalone/BlockchainStandalone";
+
 // Role-specific dashboards
 import AdminDashboard from "@/pages/dashboards/AdminDashboard";
 import GerenteGeneralDashboard from "@/pages/dashboards/GerenteGeneralDashboard";
@@ -312,6 +326,60 @@ function Router() {
         </ProtectedRoute>
       </Route>
 
+      {/* Monitor-Sicrep Pages */}
+      <Route path="/monitor">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/monitor/solar">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorSolar />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/monitor/cameras">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorCameras />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/monitor/blockchain">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorBlockchain />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/monitor/esg">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorESG />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/monitor/carbon">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorCarbon />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/monitor/traceability">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <MonitorTraceability />
+        </ProtectedRoute>
+      </Route>
+
+      {/* Standalone Widget Windows */}
+      <Route path="/standalone/solar">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <SolarStandalone />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/standalone/cameras">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <CamerasStandalone />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/standalone/blockchain">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'gerente_general', 'manager_operaciones']}>
+          <BlockchainStandalone />
+        </ProtectedRoute>
+      </Route>
+
       <Route component={NotFound} />
     </Switch>
   );
@@ -319,7 +387,7 @@ function Router() {
 
 export default function App() {
   const [location] = useLocation();
-  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location === "/auto-evaluacion" || location === "/presentacion" || location.startsWith("/validate/") || location === "/validate-nfc" || location === "/nfc-scanner" || location === "/nfc-traceability";
+  const isPublicRoute = location === "/" || location === "/login" || location === "/verify" || location === "/solicitar-certificacion" || location === "/auto-evaluacion" || location === "/presentacion" || location.startsWith("/validate/") || location === "/validate-nfc" || location === "/nfc-scanner" || location === "/nfc-traceability" || location.startsWith("/standalone/") || location.startsWith("/monitor");
   
   const style = {
     "--sidebar-width": "16rem",
