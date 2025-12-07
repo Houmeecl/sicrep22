@@ -25,7 +25,8 @@ export type PanelId =
   | 'validate-nfc'
   | 'monitoreo'
   | 'control'
-  | 'agent';
+  | 'agent'
+  | 'admin-panel';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -227,6 +228,15 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     category: 'administracion',
     isAdmin: true,
   },
+  {
+    id: 'admin-panel',
+    name: 'Panel Admin',
+    path: '/admin/panel',
+    icon: 'LayoutDashboard',
+    description: 'Panel de administración central con acceso a todos los módulos',
+    category: 'administracion',
+    isAdmin: true,
+  },
 ];
 
 /**
@@ -235,6 +245,7 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
 export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   super_admin: [
     'dashboard',
+    'admin-panel',
     'agent',
     'reports',
     'monitoreo',
@@ -259,6 +270,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   ],
   admin: [
     'dashboard',
+    'admin-panel',
     'agent',
     'reports',
     'monitoreo',

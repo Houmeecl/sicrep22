@@ -1556,7 +1556,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Activity Log routes
-  app.get("/api/activity", requireAuth, async (req: Request, res: Response) => {
+  app.get("/api/activity", requireRole('admin', 'super_admin', 'gerente_general', 'manager_operaciones'), async (req: Request, res: Response) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
       const activities = await storage.getRecentActivity(limit);
