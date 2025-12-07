@@ -8,6 +8,10 @@ SICREP is a comprehensive SaaS platform designed for REP (Extended Producer Resp
 
 Preferred communication style: Simple, everyday language.
 
+**Pricing Model:**
+- 15 UF - Acreditación inicial (one-time)
+- 5 UF/mes - Suscripción plataforma (monthly)
+
 ## Terminology Standard
 
 **CRITICAL: SICREP Terminology Rules (enforced across all UI)**

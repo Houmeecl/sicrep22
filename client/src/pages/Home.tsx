@@ -404,7 +404,7 @@ export default function Home() {
               Inversión que se paga sola
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Un solo pago. Todo incluido. Evita multas de hasta $2.5B CLP.
+              Modelo transparente. Evita multas de hasta $2.5B CLP.
             </p>
           </div>
 
@@ -417,9 +417,17 @@ export default function Home() {
                 <CardTitle className="text-3xl mb-3">Servicio de Acreditación SICREP</CardTitle>
                 <CardDescription className="text-base">Certificación completa + Monitoreo + Sellos NFC</CardDescription>
                 <div className="mt-6">
-                  <div className="text-6xl font-bold text-primary mb-2">5 UF</div>
-                  <div className="text-lg text-muted-foreground">pago único</div>
-                  <div className="text-sm text-muted-foreground mt-1">~$200.000 CLP aprox</div>
+                  <div className="flex items-center justify-center gap-4">
+                    <div className="text-center">
+                      <div className="text-5xl font-bold text-primary">15 UF</div>
+                      <div className="text-sm text-muted-foreground">Acreditación inicial</div>
+                    </div>
+                    <div className="text-3xl text-muted-foreground">+</div>
+                    <div className="text-center">
+                      <div className="text-5xl font-bold text-primary">5 UF</div>
+                      <div className="text-sm text-muted-foreground">mensual</div>
+                    </div>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-6 px-8 pb-8">
@@ -544,8 +552,8 @@ export default function Home() {
                     (~$2.500.000.000 CLP)</strong> por incumplimiento de Ley 20.920 o información falsa en RETC.
                   </p>
                   <p className="text-sm">
-                    <strong className="text-primary">Con SICREP pagas solo 5 UF</strong> y obtienes certificación completa,
-                    monitoreo anual y sellos NFC. La inversión se recupera evitando una sola multa.
+                    <strong className="text-primary">Con SICREP pagas 15 UF de acreditación + 5 UF/mes</strong> y obtienes certificación completa,
+                    monitoreo continuo y sellos NFC. La inversión se recupera evitando una sola multa.
                   </p>
                 </div>
               </div>
@@ -632,7 +640,7 @@ export default function Home() {
                   </div>
                   <h3 className="font-bold text-lg">Pago y Emisión</h3>
                   <p className="text-sm text-muted-foreground">
-                    Una vez aprobado, realiza el pago de 5 UF y recibe tu certificado digital inmediatamente.
+                    Una vez aprobado, realiza el pago de 15 UF (acreditación inicial) y recibe tu certificado digital.
                   </p>
                   <div className="bg-muted/50 rounded-lg p-3 text-xs text-left">
                     <div className="font-semibold mb-2">Métodos de pago:</div>
