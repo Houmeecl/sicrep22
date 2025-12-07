@@ -673,8 +673,8 @@ export default function Presentacion() {
                   <div className="flex items-center gap-3">
                     <Users className="w-8 h-8 text-chart-3" />
                     <div>
-                      <CardTitle>Supervisor / Coordinador / Comité</CardTitle>
-                      <CardDescription>Roles de coordinación y supervisión</CardDescription>
+                      <CardTitle>Supervisor</CardTitle>
+                      <CardDescription>Supervisión de equipos operativos</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
@@ -682,15 +682,15 @@ export default function Presentacion() {
                   <div className="grid gap-3 text-sm">
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Supervisión de procesos de acreditación</span>
+                      <span>Supervisión de técnicos e inspectores</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Coordinación entre equipos</span>
+                      <span>Validación de trabajos en terreno</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Revisión de acreditaciones asignadas</span>
+                      <span>Escalamiento de incidencias</span>
                     </div>
                   </div>
                 </CardContent>
@@ -699,10 +699,10 @@ export default function Presentacion() {
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-3">
-                    <Eye className="w-8 h-8 text-chart-1" />
+                    <Users className="w-8 h-8 text-chart-1" />
                     <div>
-                      <CardTitle>Viewer (Solo Lectura)</CardTitle>
-                      <CardDescription>Acceso de observación sin modificaciones</CardDescription>
+                      <CardTitle>Coordinador</CardTitle>
+                      <CardDescription>Coordinación inter-áreas</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
@@ -710,19 +710,48 @@ export default function Presentacion() {
                   <div className="grid gap-3 text-sm">
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Dashboard básico de solo lectura</span>
+                      <span>Coordinación entre equipos de evaluación</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Directorio de proveedores (sin modificar)</span>
+                      <span>Seguimiento de acreditaciones asignadas</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
-                      <span>Validación de QR/NFC públicos</span>
+                      <span>Gestión de calendarios y plazos</span>
                     </div>
                   </div>
                 </CardContent>
               </Card>
+
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <Shield className="w-8 h-8 text-primary" />
+                    <div>
+                      <CardTitle>Comité REP</CardTitle>
+                      <CardDescription>Comité de aprobación final</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid gap-3 text-sm">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
+                      <span>Aprobación final de acreditaciones</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
+                      <span>Revisión de casos especiales</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5" />
+                      <span>Decisiones sobre apelaciones</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
             </TabsContent>
           </Tabs>
         </div>
