@@ -629,3 +629,123 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
+
+// ============================================
+// SISTEMA DE CLASES ONLINE - AUDITORES INTERNOS
+// ============================================
+
+export const courseCategoryEnum = pgEnum("course_category", [
+  "auditoria_interna",
+  "normativa_rep",
+  "sostenibilidad",
+  "gestion_residuos",
+  "certificaciones",
+  "seguridad_laboral"
+]);
+
+export const courseLevelEnum = pgEnum("course_level", [
+  "basico",
+  "intermedio",
+  "avanzado"
+]);
+
+export const lessonTypeEnum = pgEnum("lesson_type", [
+  "video",
+  "documento",
+  "quiz",
+  "tarea"
+]);
+
+// Courses table - Cursos de capacitación
+export const courses = pgTable("courses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: courseCategoryEnum("category").notNull(),
+  level: courseLevelEnum("level").notNull().default("basico"),
+  thumbnailUrl: text("thumbnail_url"),
+  durationMinutes: integer("duration_minutes").notNull().default(0),
+  totalLessons: integer("total_lessons").notNull().default(0),
+  isPublished: boolean("is_published").notNull().default(false),
+  isMandatory: boolean("is_mandatory").notNull().default(false),
+  requiredForRoles: text("required_for_roles").array(),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Lessons table - Lecciones de cada curso
+export const lessons = pgTable("lessons", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  courseId: varchar("course_id").notNull().references(() => courses.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  type: lessonTypeEnum("type").notNull().default("video"),
+  orderIndex: integer("order_index").notNull().default(0),
+  videoUrl: text("video_url"),
+  documentUrl: text("document_url"),
+  content: text("content"),
+  durationMinutes: integer("duration_minutes").notNull().default(0),
+  isPublished: boolean("is_published").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// User Course Enrollment - Inscripción y progreso general
+export const userCourseEnrollments = pgTable("user_course_enrollments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: varchar("course_id").notNull().references(() => courses.id),
+  enrolledAt: timestamp("enrolled_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+  progressPercent: integer("progress_percent").notNull().default(0),
+  lessonsCompleted: integer("lessons_completed").notNull().default(0),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  certificateIssued: boolean("certificate_issued").notNull().default(false),
+});
+
+// Lesson Progress - Progreso por lección
+export const lessonProgress = pgTable("lesson_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  lessonId: varchar("lesson_id").notNull().references(() => lessons.id),
+  courseId: varchar("course_id").notNull().references(() => courses.id),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  watchedSeconds: integer("watched_seconds").notNull().default(0),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Insert schemas
+export const insertCourseSchema = createInsertSchema(courses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLessonSchema = createInsertSchema(lessons).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserCourseEnrollmentSchema = createInsertSchema(userCourseEnrollments).omit({
+  id: true,
+  enrolledAt: true,
+});
+
+export const insertLessonProgressSchema = createInsertSchema(lessonProgress).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type Course = typeof courses.$inferSelect;
+
+export type InsertLesson = z.infer<typeof insertLessonSchema>;
+export type Lesson = typeof lessons.$inferSelect;
+
+export type InsertUserCourseEnrollment = z.infer<typeof insertUserCourseEnrollmentSchema>;
+export type UserCourseEnrollment = typeof userCourseEnrollments.$inferSelect;
+
+export type InsertLessonProgress = z.infer<typeof insertLessonProgressSchema>;
+export type LessonProgress = typeof lessonProgress.$inferSelect;
