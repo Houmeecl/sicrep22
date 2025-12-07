@@ -43,6 +43,7 @@ import Procedimientos from "@/pages/Procedimientos";
 import SolicitarCertificacion from "@/pages/SolicitarCertificacion";
 import AutoEvaluacion from "@/pages/AutoEvaluacion";
 import Presentacion from "@/pages/Presentacion";
+import DocumentosEjemplo from "@/pages/DocumentosEjemplo";
 import Solicitudes from "@/pages/admin/Solicitudes";
 import CalendarManagement from "@/pages/admin/CalendarManagement";
 import AdminPanel from "@/pages/admin/AdminPanel";
@@ -116,6 +117,7 @@ function Router() {
       <Route path="/solicitar-certificacion" component={SolicitarCertificacion} />
       <Route path="/auto-evaluacion" component={AutoEvaluacion} />
       <Route path="/presentacion" component={Presentacion} />
+      <Route path="/documentos-ejemplo" component={DocumentosEjemplo} />
       <Route path="/dashboard">
         <ProtectedRoute>
           <Dashboard />
