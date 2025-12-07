@@ -111,28 +111,6 @@ ODS 17 - Alianzas para los Objetivos:
 • Colaboración público-privada para cumplimiento ambiental
 
 SICREP alinea cada certificación con los ODS, generando reportes ESG que demuestran contribución a metas globales.`
-  },
-  nivelar: {
-    title: "Nivelar - Plataforma Pública de Cumplimiento REP",
-    url: "https://nivelar.cl/",
-    extract: `Nivelar - Sistema de Gestión Colectiva REP
-
-¿Qué es Nivelar?
-Plataforma pública que permite a productores cumplir con sus obligaciones REP de forma colectiva, facilitando:
-• Registro de productores
-• Declaración de productos
-• Gestión de metas de reciclaje
-
-Sistema de Gestión Colectiva:
-Permite que múltiples productores se agrupen para cumplir metas de recolección y valorización de forma conjunta, reduciendo costos individuales.
-
-Consulta Pública:
-Cualquier persona puede verificar si un productor está registrado y cumpliendo con sus obligaciones REP.
-
-COMPLEMENTO CON SICREP:
-• SICREP: Acreditación individual de proveedores
-• Nivelar: Gestión colectiva de metas
-• Juntos aseguran cumplimiento total de Ley 20.920`
   }
 };
 
@@ -370,31 +348,6 @@ export default function LandingHero() {
               </div>
             </div>
 
-            {/* Nivelar */}
-            <div className="bg-white/10 rounded-lg px-4 py-2 border border-white/20 text-center" data-testid="card-nivelar">
-              <span className="text-white font-bold text-sm">Nivelar</span>
-              <p className="text-white/60 text-xs">Plataforma pública REP</p>
-              <div className="flex gap-1 mt-2 justify-center">
-                <button 
-                  onClick={() => openExtract('nivelar')}
-                  className="text-xs text-primary hover:text-primary/80 underline flex items-center gap-1"
-                  data-testid="button-extract-nivelar"
-                >
-                  <FileText className="w-3 h-3" />
-                  Ver extracto
-                </button>
-                <a 
-                  href="https://nivelar.cl/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-white/60 hover:text-white underline flex items-center gap-1"
-                  data-testid="link-nivelar"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  Fuente
-                </a>
-              </div>
-            </div>
           </div>
         </div>
         
