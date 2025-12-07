@@ -3207,6 +3207,395 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // ============================================
+  // COURSES - Sistema de Clases Online
+  // ============================================
+
+  // Get all courses (published only for non-admin)
+  app.get("/api/courses", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const user = req.session.user;
+      let allCourses;
+      
+      if (isAdminRole(user?.role)) {
+        allCourses = await storage.getAllCourses();
+      } else {
+        allCourses = await storage.getPublishedCourses();
+      }
+      
+      // Get user enrollments to include progress
+      const enrollments = user ? await storage.getUserEnrollments(user.id) : [];
+      const enrollmentMap = new Map(enrollments.map(e => [e.courseId, e]));
+      
+      const coursesWithProgress = allCourses.map(course => ({
+        ...course,
+        enrollment: enrollmentMap.get(course.id) || null
+      }));
+      
+      res.json(coursesWithProgress);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get single course with lessons
+  app.get("/api/courses/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const course = await storage.getCourse(id);
+      
+      if (!course) {
+        return res.status(404).json({ message: "Curso no encontrado" });
+      }
+      
+      const lessons = await storage.getLessonsByCourse(id);
+      const user = req.session.user;
+      
+      let enrollment = null;
+      let lessonProgressList: any[] = [];
+      
+      if (user) {
+        enrollment = await storage.getEnrollment(user.id, id);
+        lessonProgressList = await storage.getUserLessonProgress(user.id, id);
+      }
+      
+      const progressMap = new Map(lessonProgressList.map(p => [p.lessonId, p]));
+      
+      const lessonsWithProgress = lessons.map(lesson => ({
+        ...lesson,
+        progress: progressMap.get(lesson.id) || null
+      }));
+      
+      res.json({
+        ...course,
+        lessons: lessonsWithProgress,
+        enrollment
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Create course (admin only)
+  app.post("/api/courses", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const courseData = {
+        ...req.body,
+        createdBy: req.session.user?.id
+      };
+      
+      const course = await storage.createCourse(courseData);
+      res.status(201).json(course);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Update course (admin only)
+  app.patch("/api/courses/:id", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const course = await storage.updateCourse(id, req.body);
+      
+      if (!course) {
+        return res.status(404).json({ message: "Curso no encontrado" });
+      }
+      
+      res.json(course);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Delete course (admin only)
+  app.delete("/api/courses/:id", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteCourse(id);
+      
+      if (success) {
+        res.json({ success: true, message: "Curso eliminado" });
+      } else {
+        res.status(404).json({ message: "Curso no encontrado" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Create lesson (admin only)
+  app.post("/api/courses/:courseId/lessons", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+      const course = await storage.getCourse(courseId);
+      
+      if (!course) {
+        return res.status(404).json({ message: "Curso no encontrado" });
+      }
+      
+      const lessonData = {
+        ...req.body,
+        courseId
+      };
+      
+      const lesson = await storage.createLesson(lessonData);
+      
+      // Update course total lessons
+      const lessons = await storage.getLessonsByCourse(courseId);
+      const totalDuration = lessons.reduce((sum, l) => sum + (l.durationMinutes || 0), 0);
+      await storage.updateCourse(courseId, {
+        totalLessons: lessons.length,
+        durationMinutes: totalDuration
+      });
+      
+      res.status(201).json(lesson);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Update lesson (admin only)
+  app.patch("/api/lessons/:id", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const lesson = await storage.updateLesson(id, req.body);
+      
+      if (!lesson) {
+        return res.status(404).json({ message: "Lección no encontrada" });
+      }
+      
+      res.json(lesson);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Delete lesson (admin only)
+  app.delete("/api/lessons/:id", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const lesson = await storage.getLesson(id);
+      
+      if (!lesson) {
+        return res.status(404).json({ message: "Lección no encontrada" });
+      }
+      
+      const success = await storage.deleteLesson(id);
+      
+      if (success) {
+        // Update course total lessons
+        const lessons = await storage.getLessonsByCourse(lesson.courseId);
+        const totalDuration = lessons.reduce((sum, l) => sum + (l.durationMinutes || 0), 0);
+        await storage.updateCourse(lesson.courseId, {
+          totalLessons: lessons.length,
+          durationMinutes: totalDuration
+        });
+        
+        res.json({ success: true, message: "Lección eliminada" });
+      } else {
+        res.status(500).json({ message: "Error al eliminar lección" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Enroll in course
+  app.post("/api/courses/:courseId/enroll", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+      const userId = req.session.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "No autenticado" });
+      }
+      
+      const course = await storage.getCourse(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Curso no encontrado" });
+      }
+      
+      // Check if already enrolled
+      const existing = await storage.getEnrollment(userId, courseId);
+      if (existing) {
+        return res.status(400).json({ message: "Ya estás inscrito en este curso" });
+      }
+      
+      const enrollment = await storage.createEnrollment({
+        userId,
+        courseId,
+        progressPercent: 0,
+        lessonsCompleted: 0,
+        certificateIssued: false
+      });
+      
+      res.status(201).json(enrollment);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Update lesson progress
+  app.post("/api/lessons/:lessonId/progress", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { lessonId } = req.params;
+      const userId = req.session.user?.id;
+      const { isCompleted, watchedSeconds } = req.body;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "No autenticado" });
+      }
+      
+      const lesson = await storage.getLesson(lessonId);
+      if (!lesson) {
+        return res.status(404).json({ message: "Lección no encontrada" });
+      }
+      
+      // Check enrollment
+      const enrollment = await storage.getEnrollment(userId, lesson.courseId);
+      if (!enrollment) {
+        return res.status(400).json({ message: "No estás inscrito en este curso" });
+      }
+      
+      // Get or create progress
+      let progress = await storage.getLessonProgress(userId, lessonId);
+      
+      if (progress) {
+        progress = await storage.updateLessonProgress(progress.id, {
+          isCompleted: isCompleted ?? progress.isCompleted,
+          watchedSeconds: watchedSeconds ?? progress.watchedSeconds,
+          completedAt: isCompleted ? new Date() : progress.completedAt
+        });
+      } else {
+        progress = await storage.createLessonProgress({
+          userId,
+          lessonId,
+          courseId: lesson.courseId,
+          isCompleted: isCompleted || false,
+          watchedSeconds: watchedSeconds || 0,
+          completedAt: isCompleted ? new Date() : undefined
+        });
+      }
+      
+      // Update enrollment progress
+      const allLessons = await storage.getLessonsByCourse(lesson.courseId);
+      const allProgress = await storage.getUserLessonProgress(userId, lesson.courseId);
+      const completedCount = allProgress.filter(p => p.isCompleted).length;
+      const progressPercent = allLessons.length > 0 
+        ? Math.round((completedCount / allLessons.length) * 100) 
+        : 0;
+      
+      await storage.updateEnrollment(enrollment.id, {
+        progressPercent,
+        lessonsCompleted: completedCount,
+        lastAccessedAt: new Date(),
+        completedAt: progressPercent === 100 ? new Date() : undefined
+      });
+      
+      res.json(progress);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // AI: Generate course outline
+  app.post("/api/courses/ai/generate-outline", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { topic, category, level, targetAudience } = req.body;
+      
+      if (!topic || !category || !level) {
+        return res.status(400).json({ message: "Faltan campos requeridos: topic, category, level" });
+      }
+      
+      const { courseAIService } = await import("./services/courseAIService");
+      const outline = await courseAIService.generateCourseOutline(topic, category, level, targetAudience);
+      
+      res.json(outline);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // AI: Generate lesson content
+  app.post("/api/courses/ai/generate-content", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { courseTitle, lessonTitle, lessonType } = req.body;
+      
+      if (!courseTitle || !lessonTitle || !lessonType) {
+        return res.status(400).json({ message: "Faltan campos requeridos" });
+      }
+      
+      const { courseAIService } = await import("./services/courseAIService");
+      const content = await courseAIService.generateLessonContent(courseTitle, lessonTitle, lessonType);
+      
+      res.json({ content });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // AI: Generate quiz
+  app.post("/api/courses/ai/generate-quiz", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { courseTitle, lessonTitle, numberOfQuestions } = req.body;
+      
+      if (!courseTitle || !lessonTitle) {
+        return res.status(400).json({ message: "Faltan campos requeridos" });
+      }
+      
+      const { courseAIService } = await import("./services/courseAIService");
+      const questions = await courseAIService.generateQuiz(courseTitle, lessonTitle, numberOfQuestions || 5);
+      
+      res.json({ questions });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // AI: Explain concept (for students)
+  app.post("/api/courses/ai/explain", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { concept, context } = req.body;
+      
+      if (!concept) {
+        return res.status(400).json({ message: "Falta el concepto a explicar" });
+      }
+      
+      const { courseAIService } = await import("./services/courseAIService");
+      const explanation = await courseAIService.explainConcept(concept, context || "normativa REP y sostenibilidad");
+      
+      res.json({ explanation });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get user's enrolled courses
+  app.get("/api/my-courses", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "No autenticado" });
+      }
+      
+      const enrollments = await storage.getUserEnrollments(userId);
+      const coursesWithProgress = await Promise.all(
+        enrollments.map(async (enrollment) => {
+          const course = await storage.getCourse(enrollment.courseId);
+          return {
+            ...course,
+            enrollment
+          };
+        })
+      );
+      
+      res.json(coursesWithProgress.filter(c => c.id));
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Register agent routes
   setupAgentRoutes(app);
 
