@@ -54,10 +54,18 @@ The project employs a monorepo structure with `/client`, `/server`, and `/shared
 
 ## External Dependencies
 
+### Domain & Email Configuration
+
+-   **Domain:** sicrep.com (purchased via Replit)
+-   **Email:** acreditacion@sicrep.com (transactional emails via Resend)
+-   **App URL:** https://sicrep.com
+-   **Calendar:** Google Calendar integration for evaluation appointments
+
 ### Third-Party Services
 
 -   **Neon Database:** Serverless PostgreSQL hosting.
--   **Resend:** For transactional emails (e.g., approval/rejection notifications).
+-   **Resend:** For transactional emails from acreditacion@sicrep.com (approval/rejection notifications, credentials).
+-   **Google Calendar:** Integration for scheduling evaluations and certification reminders.
 -   **Notion:** For task organization and documentation.
 -   **HubSpot:** CRM for prospect management and sales emails.
 -   **Blockchain (Planned):** Polygon Mumbai testnet for immutable traceability.

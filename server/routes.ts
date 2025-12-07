@@ -54,6 +54,7 @@ import {
   type TraceabilityData
 } from "./services/greenBondService";
 import * as monitoringService from "./services/monitoringService";
+import { calendarService } from "./services/calendarService";
 // import { registerBlockchainRoutes } from "./blockchain-routes";
 
 // Helper to generate unique codes
@@ -3107,6 +3108,101 @@ export function registerRoutes(app: Express): Server {
       });
     } catch (error: any) {
       console.error("Error generating sample PDFs:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ==================== CALENDAR ROUTES ====================
+  // Calendar service for evaluation appointments
+
+  // Check calendar connection status
+  app.get("/api/calendar/status", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const connected = await calendarService.isConnected();
+      res.json({ connected });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // List upcoming SICREP events
+  app.get("/api/calendar/events", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const maxResults = parseInt(req.query.limit as string) || 10;
+      const events = await calendarService.listUpcomingEvents(maxResults);
+      res.json(events);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Schedule an evaluation appointment
+  app.post("/api/calendar/schedule-evaluation", requireAuth, requireRole('admin', 'super_admin', 'evaluador_principal', 'evaluador_campo'), async (req: Request, res: Response) => {
+    try {
+      const { certificationId, providerName, evaluatorEmail, providerEmail, scheduledDate, evaluationType, notes } = req.body;
+      
+      if (!certificationId || !providerName || !evaluatorEmail || !providerEmail || !scheduledDate || !evaluationType) {
+        return res.status(400).json({ message: "Faltan campos requeridos" });
+      }
+
+      const eventId = await calendarService.scheduleEvaluation({
+        certificationId,
+        providerName,
+        evaluatorEmail,
+        providerEmail,
+        scheduledDate: new Date(scheduledDate),
+        evaluationType,
+        notes
+      });
+
+      if (eventId) {
+        res.json({ success: true, eventId, message: "Evaluación programada correctamente" });
+      } else {
+        res.status(500).json({ success: false, message: "No se pudo crear el evento en el calendario" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Create certification expiration reminder
+  app.post("/api/calendar/expiration-reminder", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { certificationId, providerName, expirationDate, recipientEmail } = req.body;
+      
+      if (!certificationId || !providerName || !expirationDate || !recipientEmail) {
+        return res.status(400).json({ message: "Faltan campos requeridos" });
+      }
+
+      const eventId = await calendarService.createCertificationReminder(
+        certificationId,
+        providerName,
+        new Date(expirationDate),
+        recipientEmail
+      );
+
+      if (eventId) {
+        res.json({ success: true, eventId, message: "Recordatorio creado correctamente" });
+      } else {
+        res.status(500).json({ success: false, message: "No se pudo crear el recordatorio" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Delete a calendar event
+  app.delete("/api/calendar/events/:eventId", requireAuth, requireRole('admin', 'super_admin'), async (req: Request, res: Response) => {
+    try {
+      const { eventId } = req.params;
+      const success = await calendarService.deleteEvent(eventId);
+      
+      if (success) {
+        res.json({ success: true, message: "Evento eliminado" });
+      } else {
+        res.status(500).json({ success: false, message: "No se pudo eliminar el evento" });
+      }
+    } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });
