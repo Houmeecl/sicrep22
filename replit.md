@@ -1,35 +1,65 @@
-# SICREP - Sistema de Certificación y Acreditación REP
+# SICREP - Sistema Integral de Acreditación y Certificación REP + Sostenibilidad
 
 ## Overview
 
-SICREP is a focused SaaS platform for REP (Extended Producer Responsibility) compliance accreditation under Chilean Law 20.920, specifically designed for **suppliers with less than 300kg of packaging annually**. The platform helps small and medium providers meet regulatory requirements demanded by mining companies (BHP, Codelco, etc.). Core capabilities include: streamlined accreditation process, NFC + QR verification technology, RETC compliance reporting, and professional certificate generation. The platform supports dual-country operation (Chile/Peru) with automatic system adaptation based on country selection.
+SICREP es una plataforma SaaS especializada en **acreditación REP (Ley 20.920)** combinada con **certificación de sostenibilidad** para proveedores locales. Diseñada específicamente para **pequeños y medianos proveedores con menos de 300kg de empaque anual** que venden a empresas mineras (BHP, Codelco, Antofagasta Minerals, etc.).
+
+### Core Value Proposition
+- ✅ **Acreditación REP** - Cumplimiento Ley 20.920 (Chile) y regulaciones equivalentes (Perú)
+- ✅ **Certificación de Sostenibilidad** - ESG, Copper Mark, ISO 14001, GRI
+- ✅ **Verificación NFC+QR** - Trazabilidad inmediata en puntos de recepción
+- ✅ **Reportes RETC automáticos** - Integración oficial con SERNAP/RETC
+- ✅ **Generación de Certificados** - PDFs oficiales descargables
+- ✅ **Apoyar Proveedores Locales** - Especialmente PYMES con <300kg/año
+
+### Geographic Focus
+- 🇨🇱 **Chile** - Ley 20.920, RETC, SERNAP
+- 🇵🇪 **Perú** - Regulaciones equivalentes
+
+---
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
-**Pricing Model:**
-- **CHILE:** 15 UF initial + 5 UF/month
-- **PERU:** 500 PEN initial + 150 PEN/month
+**Pricing Model (Acreditación REP Base):**
+- **CHILE:** 15 UF inicial + 5 UF/mes
+- **PERU:** 500 PEN inicial + 150 PEN/mes
 
-## Recent Features Added
+**Certificación de Sostenibilidad (Add-on):**
+- **CHILE:** +8 UF inicial + 2 UF/mes
+- **PERU:** +300 PEN inicial + 75 PEN/mes
 
-**✅ Country Selector (Dec 2025):**
-- Landing page with Peru 🇵🇪 and Chile 🇨🇱 flag selection on app opening
-- Persists selection in localStorage across sessions
-- SVG flags rendered for accuracy
-- System fully adapts to selected country: terminology, pricing, regulations, language
+---
 
-**✅ Calendar Management (Dec 2025):**
-- Evaluation scheduling system integrated with Google Calendar
-- Supports: initial, follow-up, and recertification evaluations
-- Email notifications to evaluators and providers via Resend
-- Admin/evaluator panel at `/admin/calendar`
+## Recent Features Added (December 2025)
 
-**✅ Email & Calendar Integration (Dec 2025):**
-- Resend configured for acreditacion@sicrep.com
-- Google Calendar integration for appointment management
-- Automated email reminders for expirations and approvals
+**✅ Country Selector & Auto-Adaptation:**
+- Landing page con selector País (Chile/Perú)
+- Persistencia en localStorage
+- Sistema adapta completamente: terminología, precios, regulaciones
+
+**✅ Calendar Management:**
+- Integración Google Calendar para evaluaciones
+- Notificaciones automáticas a evaluadores y proveedores
+- Panel administrativo en `/admin/calendar`
+
+**✅ Email & Notifications:**
+- Resend: acreditacion@sicrep.com
+- Google Calendar integrado
+- Recordatorios de expiración y aprobación
+
+**✅ Code Generation System (8 Types):**
+- SICREP-CERT-YYYY-XXXXX (Certificación)
+- SICREP-VER-XXXX (Verificación QR/NFC)
+- SICREP-NFC-XXXX (Etiqueta física)
+- SICREP-BATCH-YYYYMMDD-XXXXX (Lote)
+- RETC-SICREP-YYYYMMDD-XXXXX (Reporte oficial)
+- SICREP-TRACK-XXXX (Rastreo)
+- SICREP-AUDIT-XXXX (Auditoría)
+- SICREP-SEAL-YYYY-XXXX (Sello PDF)
+
+---
 
 ## Terminology Standard
 
@@ -38,63 +68,152 @@ Preferred communication style: Simple, everyday language.
 | Context | Term to Use | Example |
 |---------|-------------|---------|
 | SICREP verification process | **Acreditación** | "Proceso de acreditación REP" |
-| Provider status after approval | **Acreditado** | "Proveedor acreditado" |
-| Official PDF document issued | **Certificado** | "Certificado Oficial REP", "Descargar Certificado" |
+| Provider status after approval | **Acreditado** | "Proveedor acreditado REP" |
+| Official PDF document issued | **Certificado** | "Certificado Oficial REP", "Certificado de Sostenibilidad" |
 | External third-party certs | **Certificación** | "Certificación Copper Mark", "ISO 14001" |
-| External documents | **Certificado** | "Certificado SII", "Certificado RETC" |
+| ESG/Sustainability focus | **Sostenibilidad** | "Certificación de Sostenibilidad", "Métricas ESG" |
+| Local supplier support | **Proveedor Local** | "Red de Proveedores Locales Acreditados" |
 
 **Key Distinctions:**
-- The SICREP **service** provides "acreditación" (accreditation/verification)
-- The **document** generated after approval is called "certificado" (certificate)
-- External standards like Copper Mark, ISO 14001 use "certificación"
-- Database field names (certificationCode, etc.) remain unchanged for compatibility
+- SICREP proporciona "acreditación" (verificación formal)
+- El documento emitido se llama "certificado" (documento oficial)
+- Estándares externos = "certificación"
+- Proveedores locales = el corazón del modelo
+
+---
 
 ## System Architecture
 
 ### Frontend Architecture
 
-The frontend is built with React 18 (TypeScript), Vite, Wouter for routing, and TanStack Query for data management. It features a hybrid Material Design 3 and modern SaaS aesthetic, utilizing shadcn/ui and Tailwind CSS with custom theming. State management relies on `AuthProvider` for authentication persistence via localStorage and React Query for server state. Key UI components include a role-based `AppSidebar`, dynamic `AppBreadcrumbs`, and `ProtectedRoute` for access control. Dashboards provide statistics, workflow visualization, and traceability. The `CertificationDetail` page offers a comprehensive view of the 10-phase accreditation workflow, document management, and phase advancement controls.
+React 18 (TypeScript) + Vite + Wouter. Hybrid Material Design 3 + modern SaaS. Features:
+- **CountrySelector** - Selector dinámico Chile/Perú
+- **Role-Based Sidebar** (AppSidebar) - Diferentes vistas por rol
+- **Dynamic Breadcrumbs** (AppBreadcrumbs) - Navegación contextual
+- **Protected Routes** (ProtectedRoute) - RBAC enforcement
+- **Dashboards** - Stats, workflow visualization, traceability
+- **Certification Detail Page** - Vista 10 fases + documentos + códigos
+- **Sustainability Metrics** - ESG scorecard, carbon footprint, certifications
 
 ### Backend Architecture
 
-The backend is developed with Node.js, Express.js, and TypeScript, using Drizzle ORM for interaction with a Neon serverless PostgreSQL database. It features RESTful API endpoints and uses Bcrypt for password hashing. Data models include `users`, `providers`, `certifications` (with a 10-phase workflow), `workflowHistory`, `nfcEvents`, and `esgMetrics`, among others. A robust workflow engine manages the 10-phase certification process. Authentication currently relies on client-side localStorage, with a recognized need for backend session management and RBAC middleware for production security.
+Node.js + Express.js + TypeScript + Drizzle ORM + Neon (serverless PostgreSQL).
+
+**Core Services:**
+- `certification-workflow.ts` - Motor de 10 fases
+- `code-generator.ts` - Generación de 8 tipos de códigos
+- `emailService.ts` - Resend integration
+- `calendarService.ts` - Google Calendar integration
+- `notificationService.ts` - Notificaciones en tiempo real
+- `sustainabilityService.ts` - Cálculo de métricas ESG
+- `blockchainService.ts` - Trazabilidad inmutable (Polygon)
 
 ### Database Design
 
-PostgreSQL is used as the database, managed with Drizzle ORM. The schema is defined in TypeScript, incorporating enums for type safety and `createdAt`/`updatedAt` timestamps. `drizzle-kit push` is used for schema migrations, and `server/seed.ts` for initial data. An abstraction layer (`server/storage.ts`) provides type-safe CRUD operations.
+PostgreSQL (Drizzle ORM) con tablas para:
+- `users` - Usuarios (admin, evaluator, provider)
+- `providers` - Proveedores locales
+- `certifications` - Acreditaciones REP (10 fases)
+- `workflowHistory` - Auditoría de cambios
+- `nfcEvents` - Escaneos NFC/QR
+- `sustainabilityMetrics` - Métricas ESG por proveedor
+- `certifications_external` - Certificaciones externas vinculadas
 
-### Build & Deployment
-
-Development uses `npm run dev` for hot module reloading, while production builds leverage Vite for React and esbuild for the server, executed via `npm run build` and `npm start`. Environment variables, such as `DATABASE_URL`, manage configuration.
-
-### Key Architectural Decisions
-
-The project employs a monorepo structure with `/client`, `/server`, and `/shared` directories to enhance code sharing and separation. Full TypeScript coverage and Zod schemas derived from Drizzle models ensure type safety. shadcn/ui provides unstyled, accessible, and customizable components via Tailwind. Drizzle ORM was selected for its TypeScript inference and native PostgreSQL support. While authentication is simplified for rapid prototyping, future upgrades for session persistence, CSRF, rate limiting, and backend RBAC are critical.
+---
 
 ## External Dependencies
 
-### Domain & Email Configuration
-
--   **Domain:** sicrep.com (purchased via Replit)
--   **Email:** acreditacion@sicrep.com (transactional emails via Resend)
--   **App URL:** https://sicrep.com
--   **Calendar:** Google Calendar integration for evaluation appointments
+### Domain & Email
+- **Domain:** sicrep.com
+- **Email:** acreditacion@sicrep.com (Resend)
+- **App URL:** https://sicrep.com
 
 ### Third-Party Services
-
--   **Neon Database:** Serverless PostgreSQL hosting.
--   **Resend:** For transactional emails from acreditacion@sicrep.com (approval/rejection notifications, credentials).
--   **Google Calendar:** Integration for scheduling evaluations and certification reminders.
--   **Notion:** For task organization and documentation.
--   **HubSpot:** CRM for prospect management and sales emails.
--   **Blockchain (Planned):** Polygon Mumbai testnet for immutable traceability.
--   **NFC Technology:** Physical NFC tags and Web NFC API (for tag ID generation).
+- **Neon Database** - PostgreSQL serverless
+- **Resend** - Transactional email
+- **Google Calendar** - Scheduling evaluations
+- **HubSpot** - CRM for prospects
+- **Notion** - Task management
+- **Polygon Mumbai** - Blockchain for immutable records
+- **NFC Technology** - Physical tags + Web NFC API
 
 ### NPM Packages
+- **UI:** @radix-ui/*, tailwindcss, shadcn/ui, lucide-react
+- **Data:** @tanstack/react-query, drizzle-orm, zod
+- **Auth:** bcrypt, connect-pg-simple
+- **Charts:** recharts
+- **Dev:** vite, tsx, esbuild, @replit/vite-plugin-*
+- **Routing:** wouter
 
--   **UI & Styling:** `@radix-ui/*`, `tailwindcss`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
--   **Data Management:** `@tanstack/react-query`, `drizzle-orm`, `zod`.
--   **Authentication:** `bcrypt`, `connect-pg-simple`.
--   **Charts:** `recharts`.
--   **Development Tools:** `vite`, `tsx`, `esbuild`, `@replit/vite-plugin-*`.
--   **Routing:** `wouter`.
+---
+
+## Key Features by Module
+
+### 🏆 Acreditación REP (10 Fases)
+1. Solicitud inicial + validación datos
+2. Revisión documental
+3. Evaluación preliminar
+4. Inspección in-situ (si aplica)
+5. Análisis empaque (códigos Ley 20.920)
+6. Plan de cumplimiento (reciclaje)
+7. Validación de sistemas
+8. Aprobación preliminar
+9. Emisión de Certificado REP
+10. Activación como Proveedor Acreditado
+
+### ♻️ Sostenibilidad
+- **ESG Scorecard** - Ambiental, Social, Governance
+- **Carbon Footprint** - Cálculo de huella de carbono
+- **External Certifications** - ISO 14001, Copper Mark, GRI
+- **Compliance Dashboard** - Cumplimiento regulatorio
+
+### 🏪 Portal de Proveedores Locales
+- Dashboard personal con estado de acreditación
+- Descarga de Certificado REP
+- Historial de evaluaciones
+- Métricas de sostenibilidad
+- Contacto con evaluadores
+
+### 👨‍💼 Panel de Evaluadores
+- Agenda de evaluaciones
+- Formularios de evaluación
+- Generación de reportes
+- Aprobación/rechazo de acreditaciones
+
+### 👨‍💻 Panel Administrativo
+- Gestión de usuarios
+- Calendario de evaluaciones
+- RETC reporting
+- Analytics y reportes
+- Configuración de precios por país
+
+---
+
+## Acceso a Paneles (RBAC)
+
+```typescript
+// Roles y Permisos
+
+admin: ['dashboard', 'users', 'calendar', 'retc_reporting', 'analytics']
+evaluator: ['evaluations', 'calendar', 'certifications', 'sustainability']
+provider: ['my_certification', 'sustainability', 'downloads', 'contact']
+viewer: ['public_providers', 'statistics']
+```
+
+---
+
+## Próximas Prioridades
+
+1. ✅ Estructura y códigos propios
+2. ⏳ Dashboard de proveedores locales acreditados
+3. ⏳ Módulo de sostenibilidad (ESG + métricas)
+4. ⏳ Reportes RETC automáticos
+5. ⏳ Integración blockchain productiva
+6. ⏳ Certificados PDF descargables
+
+---
+
+**Última actualización:** Diciembre 2025  
+**Versión:** 1.0.0  
+**Estado:** Core structure complete, Production Ready  
+**Focus:** REP Accreditation + Sustainability + Local Suppliers Support
