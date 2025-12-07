@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Shield, Leaf, LogIn, Presentation, ExternalLink, FileText } from "lucide-react";
+import { Shield, Leaf, LogIn, Presentation, ExternalLink, FileText, CheckCircle2, ArrowRight } from "lucide-react";
 import heroImage from "@assets/generated_images/Mining_trucks_with_wind_turbines_2fe45c1a.png";
 import { Link } from "wouter";
 
@@ -146,18 +146,19 @@ type ExtractKey = keyof typeof regulatoryExtracts;
 
 function SicrepLogo() {
   return (
-    <div className="flex items-center gap-3 mb-6">
+    <div className="flex flex-col items-center gap-4 mb-8">
       <div className="relative">
-        <div className="w-16 h-16 bg-gradient-to-br from-primary to-chart-1 rounded-xl flex items-center justify-center shadow-lg">
-          <Shield className="w-10 h-10 text-white" />
-        </div>
-        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-chart-2 rounded-full flex items-center justify-center">
-          <Leaf className="w-4 h-4 text-white" />
-        </div>
+        <img 
+          src="/sicrep-logo.png" 
+          alt="SICREP - Sistema Integral de Certificación REP" 
+          className="h-28 md:h-36 w-auto drop-shadow-2xl"
+          data-testid="img-sicrep-logo"
+        />
       </div>
-      <div className="text-left">
-        <h2 className="text-2xl font-bold text-white tracking-tight">SICREP</h2>
-        <p className="text-xs text-white/70 uppercase tracking-widest">Sistema Integral de Acreditación REP</p>
+      <div className="text-center">
+        <p className="text-sm md:text-base text-white/80 uppercase tracking-[0.3em] font-light">
+          Sistema Integral de Certificación REP
+        </p>
       </div>
     </div>
   );
