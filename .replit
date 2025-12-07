@@ -120,5 +120,6 @@ REPLIT_SKIP_PACKAGE_CACHE = "1"
 
 [userenv.shared]
 EMAIL_SERVICE = "console"
-EMAIL_FROM = "noreply@sicrep.cl"
+EMAIL_FROM = "acreditacion@sicrep.com"
 EMAIL_FROM_NAME = "SICREP"
+APP_URL = "https://sicrep.com"
