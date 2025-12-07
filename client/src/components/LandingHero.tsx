@@ -92,35 +92,62 @@ export default function LandingHero() {
           </div>
         </div>
 
-        {/* Sección de Respaldo - Mineras que confían */}
-        <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 mb-8" data-testid="mining-companies-requirement">
+        {/* Sección de Exigencias Regulatorias */}
+        <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 mb-8" data-testid="regulatory-requirements">
           <p className="text-white/70 text-sm uppercase tracking-wider mb-4">
-            Empresas que confían en SICREP
+            Exigencias que cumplimos
           </p>
-          <div className="flex flex-wrap gap-6 justify-center items-center mb-4">
-            <div className="bg-white/10 rounded-lg px-6 py-3 border border-white/20">
-              <span className="text-white font-bold text-xl">CODELCO</span>
-            </div>
-            <div className="bg-white/10 rounded-lg px-6 py-3 border border-white/20">
-              <span className="text-white font-bold text-xl">BHP</span>
-            </div>
-            <div className="bg-white/10 rounded-lg px-6 py-3 border border-white/20">
-              <span className="text-white font-bold text-xl">AMSA</span>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-4 justify-center text-sm text-white/80">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-primary" />
-              Copper Mark Certified
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-primary" />
-              Ley 20.920
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-primary" />
-              Minería Sostenible 2050
-            </span>
+          <div className="flex flex-wrap gap-4 justify-center items-center">
+            <a 
+              href="https://www.bcn.cl/leychile/navegar?idNorma=1090894" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 rounded-lg px-5 py-3 border border-white/20 hover:bg-white/20 transition-colors group"
+              data-testid="link-ley-20920"
+            >
+              <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">Ley 20.920</span>
+              <p className="text-white/60 text-xs mt-1">Responsabilidad Extendida del Productor</p>
+            </a>
+            <a 
+              href="https://coppermark.org/standards/the-copper-mark-criteria/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 rounded-lg px-5 py-3 border border-white/20 hover:bg-white/20 transition-colors group"
+              data-testid="link-copper-mark"
+            >
+              <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">Copper Mark 2026</span>
+              <p className="text-white/60 text-xs mt-1">Estándar de Producción Responsable</p>
+            </a>
+            <a 
+              href="https://www.politicanacionalminera.cl/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 rounded-lg px-5 py-3 border border-white/20 hover:bg-white/20 transition-colors group"
+              data-testid="link-pnm-2050"
+            >
+              <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">Minería 2050</span>
+              <p className="text-white/60 text-xs mt-1">Política Nacional de Minería</p>
+            </a>
+            <a 
+              href="https://retc.mma.gob.cl/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 rounded-lg px-5 py-3 border border-white/20 hover:bg-white/20 transition-colors group"
+              data-testid="link-retc"
+            >
+              <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">RETC</span>
+              <p className="text-white/60 text-xs mt-1">Registro de Emisiones y Transferencias</p>
+            </a>
+            <a 
+              href="https://sdgs.un.org/goals" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 rounded-lg px-5 py-3 border border-white/20 hover:bg-white/20 transition-colors group"
+              data-testid="link-ods"
+            >
+              <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">ODS ONU</span>
+              <p className="text-white/60 text-xs mt-1">Objetivos de Desarrollo Sostenible</p>
+            </a>
           </div>
         </div>
         
