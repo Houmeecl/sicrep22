@@ -26,7 +26,8 @@ export type PanelId =
   | 'monitoreo'
   | 'control'
   | 'agent'
-  | 'admin-panel';
+  | 'admin-panel'
+  | 'courses';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -237,6 +238,14 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     category: 'administracion',
     isAdmin: true,
   },
+  {
+    id: 'courses',
+    name: 'Cursos',
+    path: '/courses',
+    icon: 'BookOpen',
+    description: 'Capacitación online para auditores internos',
+    category: 'inicio',
+  },
 ];
 
 /**
@@ -249,6 +258,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'agent',
     'reports',
     'monitoreo',
+    'courses',
     'certifications',
     'cps',
     'providers',
@@ -274,6 +284,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'agent',
     'reports',
     'monitoreo',
+    'courses',
     'certifications',
     'cps',
     'providers',
@@ -318,9 +329,9 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'monitoreo',
   ],
   cps: ['dashboard', 'cps', 'certifications', 'packaging', 'procedimientos'],
-  evaluador: ['dashboard', 'certifications', 'cps', 'procedimientos', 'calendar'],
-  auditor: ['dashboard', 'certifications', 'providers', 'esg', 'reports', 'procedimientos', 'traceability'],
-  comite: ['dashboard', 'certifications', 'providers-directory', 'esg', 'reports', 'procedimientos'],
+  evaluador: ['dashboard', 'certifications', 'cps', 'procedimientos', 'calendar', 'courses'],
+  auditor: ['dashboard', 'certifications', 'providers', 'esg', 'reports', 'procedimientos', 'traceability', 'courses'],
+  comite: ['dashboard', 'certifications', 'providers-directory', 'esg', 'reports', 'procedimientos', 'courses'],
   proveedor: ['dashboard', 'shipments', 'certifications', 'procedimientos', 'validate-qr'],
   sustentabilidad_empresas: ['dashboard', 'shipments', 'esg', 'providers-directory', 'procedimientos'], // Sustentabilidad corporativa
   viewer: ['dashboard', 'providers-directory', 'procedimientos', 'validate-qr', 'validate-nfc'],
