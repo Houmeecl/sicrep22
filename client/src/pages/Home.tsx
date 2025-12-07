@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Shield, Leaf, Zap, Users, CheckCircle, ArrowRight, Calculator, QrCode, Truck, Building2, PackageCheck, Blocks, AlertTriangle, Award, FileText, Download, FileCheck, HelpCircle } from "lucide-react";
+import { Shield, Leaf, Zap, Users, CheckCircle, ArrowRight, Calculator, QrCode, Truck, Building2, PackageCheck, Blocks, AlertTriangle, Award, FileText, Download, FileCheck, HelpCircle, Globe, Target } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Home() {
@@ -399,117 +399,122 @@ export default function Home() {
         {/* Sección de Pricing mejorada */}
         <div className="py-16">
           <div className="text-center mb-12">
-            <Badge className="mb-4">Precios Simples y Transparentes</Badge>
+            <Badge className="mb-4">Precio Simple y Transparente</Badge>
             <h2 className="text-4xl font-bold mb-4">
               Inversión que se paga sola
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Sin costos ocultos. Sin sorpresas. Evita multas de hasta $2.5B CLP.
+              Un solo pago. Todo incluido. Evita multas de hasta $2.5B CLP.
             </p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2 max-w-4xl mx-auto mb-8">
-            {/* Acreditación Inicial */}
-            <Card className="border-primary border-2 shadow-xl relative">
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                <Badge className="bg-primary text-primary-foreground px-4 py-1">Comienza Aquí</Badge>
+          <div className="max-w-2xl mx-auto mb-8">
+            <Card className="border-primary border-4 shadow-2xl relative">
+              <div className="absolute -top-5 left-1/2 -translate-x-1/2">
+                <Badge className="bg-primary text-primary-foreground px-6 py-2 text-base">Todo Incluido</Badge>
               </div>
-              <CardHeader className="text-center pb-8 pt-8">
-                <CardTitle className="text-2xl mb-2">Acreditación REP</CardTitle>
-                <CardDescription>Certificación oficial completa</CardDescription>
-                <div className="mt-4">
-                  <div className="text-5xl font-bold text-primary">15 UF</div>
-                  <div className="text-muted-foreground mt-2">pago único</div>
-                  <div className="text-xs text-muted-foreground mt-1">~$600.000 CLP aprox</div>
+              <CardHeader className="text-center pb-8 pt-12">
+                <CardTitle className="text-3xl mb-3">Servicio de Acreditación SICREP</CardTitle>
+                <CardDescription className="text-base">Certificación completa + Monitoreo + Sellos NFC</CardDescription>
+                <div className="mt-6">
+                  <div className="text-6xl font-bold text-primary mb-2">5 UF</div>
+                  <div className="text-lg text-muted-foreground">pago único</div>
+                  <div className="text-sm text-muted-foreground mt-1">~$200.000 CLP aprox</div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Certificado REP oficial vigencia 1 año</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Evaluación completa 100 puntos (3 pilares)</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">100% cumplimiento Ley 20.920</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Código QR + NFC de validación</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Registro inmutable en blockchain</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">8 tipos de documentos PDF oficiales</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm font-semibold">Proceso en promedio 15 días</span>
+              <CardContent className="space-y-6 px-8 pb-8">
+                <div className="bg-primary/5 rounded-xl p-6 mb-6">
+                  <h3 className="font-bold text-lg mb-4 text-center">Todo lo que recibes:</h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm"><strong>Certificado REP oficial</strong> vigencia 1 año</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm">Evaluación completa <strong>100 puntos</strong></span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm">100% cumplimiento <strong>Ley 20.920</strong></span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm">Registro <strong>blockchain inmutable</strong></span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm"><strong>Sellos NFC</strong> para despachos</span>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm"><strong>8 documentos PDF</strong> oficiales</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm">Códigos <strong>QR personalizados</strong></span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm"><strong>Monitoreo continuo</strong> anual</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm">Dashboard <strong>trazabilidad completa</strong></span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm font-semibold">Proceso en <strong className="text-primary">15 días</strong></span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <Link href="/solicitar-certificacion">
-                  <Button className="w-full bg-primary" size="lg">
-                    Solicitar Acreditación
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
 
-            {/* Monitoreo Mensual */}
-            <Card className="border-2">
-              <CardHeader className="text-center pb-8">
-                <CardTitle className="text-2xl mb-2">Monitoreo Continuo</CardTitle>
-                <CardDescription>Informes y supervisión mensual</CardDescription>
-                <div className="mt-4">
-                  <div className="text-5xl font-bold">5 UF</div>
-                  <div className="text-muted-foreground mt-2">por mes</div>
-                  <div className="text-xs text-muted-foreground mt-1">~$200.000 CLP/mes aprox</div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-sm font-medium text-center mb-4">
-                  Opcional - Ideal para proveedores activos:
-                </div>
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Informe mensual de cumplimiento</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Monitoreo continuo de estado</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Alertas de vencimiento RETC</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Dashboard con métricas en tiempo real</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Reportes ESG automáticos</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Trazabilidad NFC ilimitada</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-sm font-semibold">Soporte prioritario</span>
+                <div className="border-t pt-6">
+                  <h4 className="font-semibold mb-3 text-center">Documentos Incluidos (Originales):</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                    <div className="flex items-center gap-1">
+                      <Award className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Certificado REP</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <FileCheck className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Reporte Evaluación</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Leaf className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Reporte ESG</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Shield className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Certificado ISO</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Building2 className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Green Bond</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <PackageCheck className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Cert. Embalaje</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <QrCode className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Sellos SICREP</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <FileText className="w-3 h-3 text-primary flex-shrink-0" />
+                      <span>Hoja de Sellos</span>
+                    </div>
                   </div>
                 </div>
+
                 <Link href="/solicitar-certificacion">
-                  <Button variant="outline" className="w-full" size="lg">
-                    Agregar Monitoreo
+                  <Button className="w-full bg-primary text-lg py-6" size="lg">
+                    <Shield className="w-5 h-5 mr-2" />
+                    Solicitar Acreditación Ahora
                   </Button>
                 </Link>
               </CardContent>
@@ -539,8 +544,8 @@ export default function Home() {
                     (~$2.500.000.000 CLP)</strong> por incumplimiento de Ley 20.920 o información falsa en RETC.
                   </p>
                   <p className="text-sm">
-                    <strong className="text-primary">Con SICREP pagas 15 UF una vez</strong> y evitas multas que pueden
-                    quebrar tu empresa. La inversión se recupera evitando una sola multa.
+                    <strong className="text-primary">Con SICREP pagas solo 5 UF</strong> y obtienes certificación completa,
+                    monitoreo anual y sellos NFC. La inversión se recupera evitando una sola multa.
                   </p>
                 </div>
               </div>
@@ -627,7 +632,7 @@ export default function Home() {
                   </div>
                   <h3 className="font-bold text-lg">Pago y Emisión</h3>
                   <p className="text-sm text-muted-foreground">
-                    Una vez aprobado, realiza el pago de 15 UF y recibe tu certificado digital inmediatamente.
+                    Una vez aprobado, realiza el pago de 5 UF y recibe tu certificado digital inmediatamente.
                   </p>
                   <div className="bg-muted/50 rounded-lg p-3 text-xs text-left">
                     <div className="font-semibold mb-2">Métodos de pago:</div>
@@ -635,7 +640,7 @@ export default function Home() {
                       <li>• Transferencia bancaria</li>
                       <li>• WebPay (tarjetas)</li>
                       <li>• Facturación empresas</li>
-                      <li className="text-primary font-semibold">✓ Certificado en 24hrs</li>
+                      <li className="text-primary font-semibold">✓ Todo en 24hrs post-pago</li>
                     </ul>
                   </div>
                 </CardContent>
@@ -652,16 +657,17 @@ export default function Home() {
                   <div className="w-16 h-16 rounded-2xl bg-green-500/10 flex items-center justify-center mx-auto">
                     <Blocks className="w-8 h-8 text-green-500" />
                   </div>
-                  <h3 className="font-bold text-lg">Activación Blockchain</h3>
+                  <h3 className="font-bold text-lg">Activación y Entrega</h3>
                   <p className="text-sm text-muted-foreground">
-                    Tu certificado se registra en blockchain y recibes acceso al dashboard de trazabilidad.
+                    Tu certificado se registra en blockchain y recibes todos los documentos originales y sellos físicos.
                   </p>
                   <div className="bg-muted/50 rounded-lg p-3 text-xs text-left">
-                    <div className="font-semibold mb-2">Recibes al instante:</div>
+                    <div className="font-semibold mb-2">Recibes completo:</div>
                     <ul className="space-y-1">
-                      <li>• Certificado REP PDF</li>
-                      <li>• Códigos QR y NFC</li>
-                      <li>• Acceso al dashboard</li>
+                      <li>• 8 Documentos PDF originales</li>
+                      <li>• Sellos NFC físicos</li>
+                      <li>• Códigos QR personalizados</li>
+                      <li>• Acceso dashboard + monitoreo</li>
                       <li className="text-green-500 font-semibold">✓ Válido por 1 año</li>
                     </ul>
                   </div>
@@ -712,7 +718,7 @@ export default function Home() {
               </Button>
             </Link>
             <p className="text-sm text-muted-foreground mt-4">
-              ¿Tienes dudas? <Link href="/presentacion"><Button variant="link" className="p-0 h-auto">Agenda una demo personalizada</Button></Link>
+              ¿Tienes dudas? <Link href="/presentacion"><span className="text-primary underline hover:no-underline cursor-pointer">Agenda una demo personalizada</span></Link>
             </p>
           </div>
         </div>
@@ -1383,10 +1389,17 @@ export default function Home() {
           <div className="text-center mb-12">
             <Badge className="mb-4">Documentación Profesional</Badge>
             <h2 className="text-3xl font-bold mb-4">Descarga Certificados de Muestra</h2>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto mb-4">
               Nuestro sistema genera automáticamente 8 tipos de documentos oficiales
               en formato PDF, todos validados y con trazabilidad blockchain.
             </p>
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 max-w-2xl mx-auto">
+              <p className="text-sm">
+                <strong className="text-primary">Nota:</strong> Los PDFs a continuación son <strong>ejemplos de muestra</strong> para que conozcas
+                el formato. Cuando obtengas tu acreditación, recibirás los <strong>documentos originales personalizados</strong> con
+                tus datos de empresa, timbre oficial y códigos únicos.
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 mb-8">
