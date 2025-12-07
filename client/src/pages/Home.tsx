@@ -33,21 +33,20 @@ export default function Home() {
           <div className="text-center mb-12">
             <Badge className="mb-4 text-sm">¿Qué es SICREP?</Badge>
             <h2 className="text-4xl font-bold mb-6">
-              Sistema Integral de Acreditación REP
+              Sistema de Certificación y Acreditación REP
             </h2>
           </div>
 
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                <strong className="text-foreground">SICREP</strong> es la primera plataforma digital especializada en
+                <strong className="text-foreground">SICREP</strong> es la plataforma digital para
                 <strong className="text-primary"> acreditación REP (Responsabilidad Extendida del Productor)</strong> bajo
-                la Ley 20.920 de Chile, diseñada específicamente para la industria minera y sus proveedores.
+                la Ley 20.920 de Chile, diseñada para proveedores que venden <strong>menos de 300kg anuales</strong> a mineras.
               </p>
               <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                Transformamos el proceso tradicional de acreditación que toma <strong className="text-destructive">3-6 meses</strong> en
-                un flujo automatizado de <strong className="text-primary">15 días promedio</strong>, garantizando 100% de cumplimiento
-                legal con trazabilidad blockchain inmutable.
+                Cumple 100% con los requisitos exigidos por empresas como BHP, Codelco y otras operadoras mineras. 
+                Genera acreditación oficial, reporte RETC y certificados válidos para cumplimiento regulatorio.
               </p>
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div className="bg-background border rounded-lg p-4 text-center">
@@ -55,16 +54,16 @@ export default function Home() {
                   <div className="text-sm text-muted-foreground">Cumplimiento Legal</div>
                 </div>
                 <div className="bg-background border rounded-lg p-4 text-center">
-                  <div className="text-3xl font-bold text-chart-2 mb-1">10 Fases</div>
-                  <div className="text-sm text-muted-foreground">Proceso Automatizado</div>
+                  <div className="text-3xl font-bold text-chart-2 mb-1">&lt;300kg</div>
+                  <div className="text-sm text-muted-foreground">Proveedores Pequeños</div>
                 </div>
                 <div className="bg-background border rounded-lg p-4 text-center">
                   <div className="text-3xl font-bold text-chart-3 mb-1">NFC + QR</div>
-                  <div className="text-sm text-muted-foreground">Trazabilidad Digital</div>
+                  <div className="text-sm text-muted-foreground">Verificación Rápida</div>
                 </div>
                 <div className="bg-background border rounded-lg p-4 text-center">
-                  <div className="text-3xl font-bold text-blue-500 mb-1">17 ODS</div>
-                  <div className="text-sm text-muted-foreground">Alineación ONU</div>
+                  <div className="text-3xl font-bold text-blue-500 mb-1">RETC</div>
+                  <div className="text-sm text-muted-foreground">Reportes Automáticos</div>
                 </div>
               </div>
             </div>
@@ -77,10 +76,10 @@ export default function Home() {
                       <Shield className="w-6 h-6 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg mb-2">El Problema REP del Proveedor</h3>
+                      <h3 className="font-bold text-lg mb-2">Requisito Minero</h3>
                       <p className="text-sm text-muted-foreground">
-                        Bajo Ley 20.920, los proveedores que venden productos con embalaje a mineras son considerados 
-                        <strong> productores REP</strong>, obligados a reportar a RETC y cumplir metas de reciclaje.
+                        Las empresas mineras (BHP, Codelco, etc.) exigen acreditación REP a sus proveedores. 
+                        SICREP certifica que cumples 100% con Ley 20.920 y tus obligaciones RETC.
                       </p>
                     </div>
                   </div>
@@ -91,13 +90,13 @@ export default function Home() {
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 rounded-full bg-chart-3/10 flex items-center justify-center flex-shrink-0">
-                      <Blocks className="w-6 h-6 text-chart-3" />
+                      <QrCode className="w-6 h-6 text-chart-3" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg mb-2">Tecnología Blockchain</h3>
+                      <h3 className="font-bold text-lg mb-2">Verificación Instantánea</h3>
                       <p className="text-sm text-muted-foreground">
-                        Cada certificado y despacho se registra en blockchain garantizando inmutabilidad,
-                        transparencia y verificación instantánea vía QR o NFC.
+                        Tus proveedores y clientes escanean un código QR o NFC para verificar tu acreditación
+                        en tiempo real sin intermediarios.
                       </p>
                     </div>
                   </div>

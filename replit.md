@@ -1,8 +1,8 @@
-# SICREP - Sistema Integral de Acreditación REP
+# SICREP - Sistema de Certificación y Acreditación REP
 
 ## Overview
 
-SICREP is a comprehensive SaaS platform designed for REP (Extended Producer Responsibility) compliance accreditation in Chile and Peru, specifically targeting the mining industry and its suppliers. The platform now supports dual-country operation with country selector on app opening. When users first access the application, they select between Chile (Ley 20.920) or Peru (Sistema de Acreditación Peruana). The system adapts automatically - terminology, pricing, regulations, and UI language change based on selection. For Chile: individual packaging accreditation, NFC + QR technology, blockchain traceability, ESG analytics, automated RETC reporting, and PDF generation. Peru system includes similar capabilities adapted to Peruvian regulations. Key capabilities include individual packaging accreditation, NFC + QR technology for instant validation, immutable blockchain traceability, ESG analytics, automated RETC reporting, professional PDF report generation, and an interactive REP Compliance Calculator.
+SICREP is a focused SaaS platform for REP (Extended Producer Responsibility) compliance accreditation under Chilean Law 20.920, specifically designed for **suppliers with less than 300kg of packaging annually**. The platform helps small and medium providers meet regulatory requirements demanded by mining companies (BHP, Codelco, etc.). Core capabilities include: streamlined accreditation process, NFC + QR verification technology, RETC compliance reporting, and professional certificate generation. The platform supports dual-country operation (Chile/Peru) with automatic system adaptation based on country selection.
 
 ## User Preferences
 
