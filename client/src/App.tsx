@@ -41,6 +41,7 @@ import SolicitarCertificacion from "@/pages/SolicitarCertificacion";
 import AutoEvaluacion from "@/pages/AutoEvaluacion";
 import Presentacion from "@/pages/Presentacion";
 import Solicitudes from "@/pages/admin/Solicitudes";
+import CalendarManagement from "@/pages/admin/CalendarManagement";
 import Agent from "@/pages/Agent";
 import NotFound from "@/pages/not-found";
 
@@ -130,6 +131,11 @@ function Router() {
       <Route path="/admin/solicitudes">
         <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
           <Solicitudes />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/calendar">
+        <ProtectedRoute allowedRoles={['admin', 'super_admin', 'evaluador_principal', 'evaluador_campo']}>
+          <CalendarManagement />
         </ProtectedRoute>
       </Route>
       <Route path="/packaging">

@@ -18,6 +18,7 @@ export type PanelId =
   | 'user-management'
   | 'login-settings'
   | 'solicitudes'
+  | 'calendar'
   | 'packaging'
   | 'shipments'
   | 'validate-qr'
@@ -200,6 +201,15 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     isAdmin: true,
   },
   {
+    id: 'calendar',
+    name: 'Calendario',
+    path: '/admin/calendar',
+    icon: 'Calendar',
+    description: 'Gestión de evaluaciones y citas',
+    category: 'administracion',
+    isAdmin: true,
+  },
+  {
     id: 'monitoreo',
     name: 'Monitoreo',
     path: '/monitoreo',
@@ -242,6 +252,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'user-management',
     'login-settings',
     'solicitudes',
+    'calendar',
     'validate-qr',
     'validate-nfc',
     'control',
@@ -265,6 +276,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'user-management',
     'login-settings',
     'solicitudes',
+    'calendar',
     'validate-qr',
     'validate-nfc',
     'control',
@@ -294,7 +306,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
     'monitoreo',
   ],
   cps: ['dashboard', 'cps', 'certifications', 'packaging', 'procedimientos'],
-  evaluador: ['dashboard', 'certifications', 'cps', 'procedimientos'],
+  evaluador: ['dashboard', 'certifications', 'cps', 'procedimientos', 'calendar'],
   auditor: ['dashboard', 'certifications', 'providers', 'esg', 'reports', 'procedimientos', 'traceability'],
   comite: ['dashboard', 'certifications', 'providers-directory', 'esg', 'reports', 'procedimientos'],
   proveedor: ['dashboard', 'shipments', 'certifications', 'procedimientos', 'validate-qr'],
