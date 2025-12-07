@@ -107,7 +107,7 @@ export default function LandingHero() {
               Acreditación REP para
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-300">
-                Proveedores Mineros
+                Proveedores Locales
               </span>
             </h1>
 
@@ -148,7 +148,7 @@ export default function LandingHero() {
           <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto mt-16 mb-20">
             <div className="text-center">
               <div className="text-4xl md:text-5xl font-bold text-white mb-2">500+</div>
-              <div className="text-sm text-white/50">Proveedores Acreditados</div>
+              <div className="text-sm text-white/50">Proveedores Locales Acreditados</div>
             </div>
             <div className="text-center border-x border-white/10 px-4">
               <div className="text-4xl md:text-5xl font-bold text-emerald-400 mb-2">15</div>
@@ -170,7 +170,7 @@ export default function LandingHero() {
               ¿Por qué SICREP?
             </h2>
             <p className="text-lg text-white/60 max-w-2xl mx-auto">
-              Diseñado específicamente para proveedores locales de la industria minera
+              Diseñado específicamente para proveedores locales de minería
             </p>
           </div>
 
