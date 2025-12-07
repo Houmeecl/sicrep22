@@ -3,6 +3,10 @@ import QRCode from "qrcode";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import type { DigitalSignature } from "./services/firmaGobService";
+import path from "path";
+import fs from "fs";
+
+const SICREP_LOGO_PATH = path.join(process.cwd(), "public", "sicrep-logo.png");
 
 interface SdgAlignmentItem {
   goal: string;
@@ -63,17 +67,18 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
       const margin = 50;
       const contentWidth = pageWidth - 2 * margin;
 
-      // PROFESSIONAL COLOR PALETTE
+      // PROFESSIONAL COLOR PALETTE - SICREP Official Green
       const colors = {
-        primary: '#1a365d',      // Navy blue
-        secondary: '#2c5282',    // Medium blue
+        primary: '#1a5f2a',      // SICREP Dark Green (from logo)
+        secondary: '#228b3b',    // Medium green
         accent: '#c9a227',       // Gold
         success: '#22543d',      // Dark green
-        lightBg: '#f7fafc',      // Light gray
-        border: '#e2e8f0',       // Border gray
-        text: '#2d3748',         // Dark gray text
-        muted: '#718096',        // Muted text
+        lightBg: '#f0fdf4',      // Light green tint
+        border: '#86efac',       // Green border
+        text: '#1a5f2a',         // Dark green text
+        muted: '#4b5563',        // Muted text
         white: '#ffffff',
+        firmaGob: '#1e40af',     // FirmaGob blue
       };
 
       // DECORATIVE BORDER FRAME
@@ -92,13 +97,24 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
 
       let yPos = 50;
 
-      // HEADER - SICREP
-      doc.fillColor(colors.primary).font('Helvetica-Bold').fontSize(11);
-      doc.text('SICREP - SISTEMA INTEGRAL DE ACREDITACIÓN REP', 0, yPos, { align: 'center', width: pageWidth });
-      yPos += 16;
-      doc.fontSize(10).font('Helvetica');
+      // HEADER - SICREP LOGO
+      try {
+        if (fs.existsSync(SICREP_LOGO_PATH)) {
+          doc.image(SICREP_LOGO_PATH, pageWidth / 2 - 80, yPos - 10, { width: 160 });
+          yPos += 55;
+        } else {
+          doc.fillColor(colors.primary).font('Helvetica-Bold').fontSize(11);
+          doc.text('SICREP - SISTEMA INTEGRAL DE ACREDITACIÓN REP', 0, yPos, { align: 'center', width: pageWidth });
+          yPos += 16;
+        }
+      } catch (logoErr) {
+        doc.fillColor(colors.primary).font('Helvetica-Bold').fontSize(11);
+        doc.text('SICREP - SISTEMA INTEGRAL DE ACREDITACIÓN REP', 0, yPos, { align: 'center', width: pageWidth });
+        yPos += 16;
+      }
+      doc.fontSize(10).font('Helvetica').fillColor(colors.muted);
       doc.text('Acreditación de Proveedores bajo Ley 20.920', 0, yPos, { align: 'center', width: pageWidth });
-      yPos += 30;
+      yPos += 25;
 
       // GOLD DIVIDER LINE
       doc.strokeColor(colors.accent).lineWidth(2);
@@ -287,6 +303,21 @@ export async function generateOfficialREPCertificate(data: CertificationPDFData)
       doc.text('CERTIFICADO', sealX - 20, sealY - 2, { width: 40, align: 'center' });
       doc.text('OFICIAL', sealX - 15, sealY + 6, { width: 30, align: 'center' });
 
+      // FIRMAGOB DIGITAL SIGNATURE SECTION
+      if (data.digitalSignature) {
+        const firmaY = signY + 45;
+        doc.rect(margin, firmaY, contentWidth, 35).fill('#eef2ff');
+        doc.strokeColor(colors.firmaGob).lineWidth(1);
+        doc.rect(margin, firmaY, contentWidth, 35).stroke();
+        
+        doc.fillColor(colors.firmaGob).font('Helvetica-Bold').fontSize(8);
+        doc.text('FIRMA ELECTR\u00d3NICA AVANZADA - FIRMAGOB', margin + 10, firmaY + 6);
+        doc.fillColor(colors.muted).font('Helvetica').fontSize(7);
+        doc.text(`Firmado por: ${data.digitalSignature.signedBy}`, margin + 10, firmaY + 18);
+        doc.text(`Fecha: ${format(new Date(data.digitalSignature.signedAt), "dd/MM/yyyy HH:mm:ss")}`, margin + 200, firmaY + 18);
+        doc.text(`Hash: ${data.digitalSignature.signature.substring(0, 32)}...`, margin + 350, firmaY + 18);
+      }
+
       // FOOTER
       const footerY = pageHeight - 70;
       doc.strokeColor(colors.accent).lineWidth(1);
@@ -332,10 +363,10 @@ export async function generateEvaluationReport(data: CertificationPDFData): Prom
       let yPos = 50;
 
       const colors = {
-        primary: '#1a365d',
-        secondary: '#2c5282',
+        primary: '#1a5f2a',      // SICREP Green
+        secondary: '#228b3b',
         accent: '#c9a227',
-        text: '#2d3748',
+        text: '#1a5f2a',
         muted: '#718096',
         lightBg: '#f7fafc',
         border: '#e2e8f0',
