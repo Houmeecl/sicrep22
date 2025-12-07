@@ -502,9 +502,10 @@ HUBSPOT_API_KEY=...
 NOTION_API_KEY=...
 NOTION_DATABASE_ID=...
 
-# Blockchain
-POLYGON_RPC_URL=https://mumbai-rpc.allthatnode.com
-CONTRACT_ADDRESS=0x...
+# Blockchain (Polygon Mainnet)
+BLOCKCHAIN_RPC_URL=https://polygon-rpc.com
+BLOCKCHAIN_CONTRACT_ADDRESS=0x...
+BLOCKCHAIN_PRIVATE_KEY=... (en Secrets)
 
 # App
 NODE_ENV=production
@@ -519,18 +520,22 @@ VITE_API_URL=https://sicrep.com
 - [x] Sistema códigos SICREP (8 tipos)
 - [x] Códigos empaque (13 tipos)
 - [x] Documentación legal (LICENSE, TERMS, PRIVACY, COPYRIGHT)
-- [ ] UI/UX Dashboards
-- [ ] Módulo acreditación (10 fases)
-- [ ] Módulo sostenibilidad (ESG)
-- [ ] Portal proveedores
-- [ ] Panel evaluadores
-- [ ] Integración RETC
-- [ ] Certificados PDF descargables
-- [ ] Blockchain productivo
+- [x] UI/UX Dashboards
+- [x] Módulo acreditación (10 fases)
+- [x] Módulo sostenibilidad (ESG)
+- [x] Portal proveedores
+- [x] Panel evaluadores
+- [x] Integración RETC
+- [x] Certificados PDF descargables (8 tipos)
+- [x] HubSpot CRM integrado
+- [x] Google Calendar integrado
+- [x] Sistema de monitoreo (/monitor)
+- [ ] Blockchain Polygon Mainnet (esperando MATIC)
+- [ ] FirmaGob firma digital (trámite gobierno)
 
 ---
 
-**Última actualización:** Diciembre 2025  
-**Versión:** 1.0.0  
-**Estado:** Core Complete, Production Ready  
+**Última actualización:** 07 Diciembre 2025  
+**Versión:** 1.1.0  
+**Estado:** Production Ready  
 **Focus:** REP Accreditation + Sustainability + Local Suppliers
