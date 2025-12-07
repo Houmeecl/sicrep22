@@ -106,7 +106,7 @@ export default function LandingHero() {
               data-testid="link-ley-20920"
             >
               <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">Ley 20.920</span>
-              <p className="text-white/60 text-xs mt-1">Responsabilidad Extendida del Productor</p>
+              <p className="text-white/60 text-xs mt-1">Exentos de metas, pero obligados a declarar RETC</p>
             </a>
             <a 
               href="https://coppermark.org/standards/the-copper-mark-criteria/" 
@@ -147,6 +147,16 @@ export default function LandingHero() {
             >
               <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">ODS ONU</span>
               <p className="text-white/60 text-xs mt-1">Objetivos de Desarrollo Sostenible</p>
+            </a>
+            <a 
+              href="https://nivelar.cl/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 rounded-lg px-5 py-3 border border-white/20 hover:bg-white/20 transition-colors group"
+              data-testid="link-nivelar"
+            >
+              <span className="text-white font-bold text-lg group-hover:text-primary transition-colors">Nivelar</span>
+              <p className="text-white/60 text-xs mt-1">Plataforma pública de cumplimiento REP</p>
             </a>
           </div>
         </div>
