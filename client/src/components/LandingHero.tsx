@@ -68,6 +68,12 @@ export default function LandingHero() {
               Ver Demo
             </Button>
           </Link>
+          <Link href="/login">
+            <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 text-lg px-8 py-6" data-testid="button-login">
+              <LogIn className="w-5 h-5 mr-2" />
+              Iniciar Sesión
+            </Button>
+          </Link>
         </div>
 
         {/* Social Proof con estadísticas */}

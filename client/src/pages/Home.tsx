@@ -77,10 +77,10 @@ export default function Home() {
                       <Shield className="w-6 h-6 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg mb-2">Certificación Oficial</h3>
+                      <h3 className="font-bold text-lg mb-2">El Problema REP del Proveedor</h3>
                       <p className="text-sm text-muted-foreground">
-                        Emitimos certificados REP con validez legal completa bajo Ley 20.920, con timbre del
-                        Ministerio del Medio Ambiente y registro blockchain.
+                        Bajo Ley 20.920, los proveedores que venden productos con embalaje a mineras son considerados 
+                        <strong> productores REP</strong>, obligados a reportar a RETC y cumplir metas de reciclaje.
                       </p>
                     </div>
                   </div>
@@ -1769,8 +1769,8 @@ export default function Home() {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground">
                 Sí, absolutamente. Los certificados de SICREP están <strong>100% alineados con la Ley 20.920</strong> de Responsabilidad
-                Extendida del Productor (REP) de Chile. Incluyen validación del Ministerio del Medio Ambiente, código QR/NFC
-                para verificación y registro inmutable en blockchain.
+                Extendida del Productor (REP) de Chile. Incluyen código QR/NFC para verificación instantánea, 
+                registro inmutable en blockchain, y cumplen con los requisitos Copper Mark 2026.
               </AccordionContent>
             </AccordionItem>
 
