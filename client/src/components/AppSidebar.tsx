@@ -29,6 +29,7 @@ import {
   BarChart,
   Activity,
   Bot,
+  Calendar,
   type LucideIcon
 } from "lucide-react";
 import {
@@ -60,6 +61,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   ClipboardCheck,
   Activity,
   Bot,
+  Calendar,
 };
 
 const CATEGORY_LABELS: Record<PanelCategory, string> = {
