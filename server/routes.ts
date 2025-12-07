@@ -55,6 +55,7 @@ import {
 } from "./services/greenBondService";
 import * as monitoringService from "./services/monitoringService";
 import { calendarService } from "./services/calendarService";
+import { zohoCrmService } from "./services/zohoCrmService";
 // import { registerBlockchainRoutes } from "./blockchain-routes";
 
 // Helper to generate unique codes
@@ -3591,6 +3592,118 @@ export function registerRoutes(app: Express): Server {
       );
       
       res.json(coursesWithProgress.filter(c => c.id));
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ============================================
+  // ZOHO CRM ROUTES
+  // ============================================
+
+  // Get Zoho CRM status
+  app.get("/api/zoho/status", requireRole('admin'), async (_req: Request, res: Response) => {
+    try {
+      const status = zohoCrmService.getStatus();
+      res.json(status);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get leads from Zoho
+  app.get("/api/zoho/leads", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const leads = await zohoCrmService.getLeads(page);
+      res.json(leads);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Create lead in Zoho
+  app.post("/api/zoho/leads", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const result = await zohoCrmService.createLead(req.body);
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get accounts from Zoho
+  app.get("/api/zoho/accounts", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const accounts = await zohoCrmService.getAccounts(page);
+      res.json(accounts);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get contacts from Zoho
+  app.get("/api/zoho/contacts", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const contacts = await zohoCrmService.getContacts(page);
+      res.json(contacts);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Sync provider to Zoho CRM
+  app.post("/api/zoho/sync-provider/:providerId", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { providerId } = req.params;
+      const provider = await storage.getProvider(providerId);
+      
+      if (!provider) {
+        return res.status(404).json({ message: "Proveedor no encontrado" });
+      }
+
+      const result = await zohoCrmService.syncProviderToZoho({
+        id: provider.id,
+        name: provider.name,
+        rut: provider.rut,
+        email: provider.email,
+        phone: provider.phone || undefined,
+        address: provider.address || undefined,
+        status: provider.status || 'normal'
+      });
+
+      res.json({ 
+        success: true, 
+        message: `Proveedor sincronizado como ${result.module}`,
+        zohoId: result.zohoId
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Convert lead to account (when provider gets certified)
+  app.post("/api/zoho/convert-lead/:leadId", requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { leadId } = req.params;
+      const { name, rut, email, phone, address } = req.body;
+
+      const result = await zohoCrmService.convertLeadToAccount(leadId, {
+        name,
+        rut,
+        email,
+        phone,
+        address
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Lead convertido a cuenta y contacto",
+        accountId: result.accountId,
+        contactId: result.contactId
+      });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
