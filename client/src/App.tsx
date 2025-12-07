@@ -47,6 +47,8 @@ import Solicitudes from "@/pages/admin/Solicitudes";
 import CalendarManagement from "@/pages/admin/CalendarManagement";
 import AdminPanel from "@/pages/admin/AdminPanel";
 import Agent from "@/pages/Agent";
+import CoursesPage from "@/pages/CoursesPage";
+import CourseDetailPage from "@/pages/CourseDetailPage";
 import NotFound from "@/pages/not-found";
 
 // Role-specific dashboards
@@ -297,6 +299,18 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/nfc-traceability" component={NFCTraceability} />
+
+      {/* Courses - Training System */}
+      <Route path="/courses/:id">
+        <ProtectedRoute>
+          <CourseDetailPage />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/courses">
+        <ProtectedRoute>
+          <CoursesPage />
+        </ProtectedRoute>
+      </Route>
 
       <Route component={NotFound} />
     </Switch>
