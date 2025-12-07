@@ -41,6 +41,7 @@ import {
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getUserPanels, AVAILABLE_PANELS, type PanelCategory } from "@shared/panel-permissions";
+import { getSelectedCountry, getCountryConfig } from "@/lib/countryContext";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   LayoutDashboard,
@@ -108,8 +109,8 @@ export function AppSidebar() {
             <ClipboardCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-bold text-lg">SICREP</h2>
-            <p className="text-xs text-muted-foreground">Acreditación REP</p>
+            <h2 className="font-bold text-lg">{getCountryConfig(getSelectedCountry()).system}</h2>
+            <p className="text-xs text-muted-foreground">{getCountryConfig(getSelectedCountry()).law}</p>
           </div>
         </div>
       </SidebarHeader>
