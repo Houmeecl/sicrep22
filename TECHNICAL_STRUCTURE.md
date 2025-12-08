@@ -86,11 +86,28 @@ SICREP/
 │   └── vite.config.ts
 │
 ├── server/                          # Backend Node.js/Express
-│   ├── routes.ts                    # Rutas API
+│   ├── routes.ts                    # Rutas API principales
 │   ├── storage.ts                   # Abstracción BD
 │   ├── db.ts                        # Conexión BD
 │   ├── permissions.ts               # RBAC
-│   ├── certification-workflow.ts    # Motor 10 fases
+│   ├── logger.ts                    # Sistema logging
+│   ├── index.ts                     # Entry point
+│   ├── pdf/                         # 📄 Generadores PDF (6 archivos)
+│   │   ├── pdf-generator.ts         # Generador principal (8 tipos)
+│   │   ├── esg-pdf-generator.ts     # Reportes ESG
+│   │   ├── green-bond-certificate-generator.ts
+│   │   ├── iso-certificate-generator.ts
+│   │   ├── packaging-certificate-generator.ts
+│   │   └── sicrep-seal-generator.ts
+│   ├── calculators/                 # 🧮 Calculadoras
+│   │   ├── esg-calculator.ts        # Métricas ESG
+│   │   └── packaging-calculator.ts  # Cálculos empaque
+│   ├── workflows/                   # ⚙️ Motores de flujo
+│   │   ├── certification-workflow.ts # Motor 10 fases
+│   │   └── international-standards.ts # Estándares internacionales
+│   ├── routes/                      # 🛣️ Rutas modulares
+│   │   ├── certification-endpoints.ts # API certificaciones
+│   │   └── blockchain-routes.ts     # API blockchain
 │   ├── utils/
 │   │   ├── code-generator.ts        # Códigos SICREP
 │   │   ├── rut.ts                   # Validación RUT
@@ -101,13 +118,15 @@ SICREP/
 │   │   ├── calendarService.ts       # Google Calendar
 │   │   ├── notificationService.ts   # Push/Email
 │   │   ├── sustainabilityService.ts # ESG + métricas
-│   │   ├── blockchainService.ts     # Polygon
-│   │   ├── hubspotService.ts        # HubSpot
+│   │   ├── blockchainService.ts     # Polygon Mainnet
+│   │   ├── greenBondService.ts      # Bonos Verdes
+│   │   ├── hubspotService.ts        # HubSpot CRM
 │   │   ├── notionService.ts         # Notion
-│   │   └── [servicios]
+│   │   └── firmaGobService.ts       # FirmaGob (pendiente)
+│   ├── contracts/                   # 📜 Contratos Blockchain
+│   │   └── SicrepCertificateRegistry.sol
 │   ├── seed.ts                      # Datos iniciales
-│   ├── vite.ts
-│   └── logger.ts
+│   └── vite.ts
 │
 ├── shared/                          # Código compartido
 │   ├── schema.ts                    # Drizzle + Zod
@@ -535,7 +554,7 @@ VITE_API_URL=https://sicrep.com
 
 ---
 
-**Última actualización:** 07 Diciembre 2025  
-**Versión:** 1.1.0  
+**Última actualización:** 08 Diciembre 2025  
+**Versión:** 1.1.1  
 **Estado:** Production Ready  
 **Focus:** REP Accreditation + Sustainability + Local Suppliers
