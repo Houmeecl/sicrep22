@@ -4,7 +4,8 @@
       "Bash(npm run check:*)",
       "Bash(cat:*)",
       "Bash(npm run check:types:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(npm install:*)"
     ],
     "deny": [],
     "ask": []
