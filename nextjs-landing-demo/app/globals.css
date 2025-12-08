@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sicrep-green: #1a5f2a;
+  --sicrep-green-dark: #145222;
+  --sicrep-green-light: #2d8b42;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.hero-gradient {
+  background: linear-gradient(135deg, #1a5f2a 0%, #0f3d1a 100%);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #1a5f2a 0%, #2d8b42 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
