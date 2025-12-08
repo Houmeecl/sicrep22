@@ -27,7 +27,8 @@ export type PanelId =
   | 'control'
   | 'agent'
   | 'admin-panel'
-  | 'courses';
+  | 'courses'
+  | 'paneles-saas';
 
 export type PanelCategory = 'inicio' | 'certificacion' | 'cumplimiento' | 'administracion';
 
@@ -246,6 +247,15 @@ export const AVAILABLE_PANELS: PanelConfig[] = [
     description: 'Capacitación online para auditores internos',
     category: 'inicio',
   },
+  {
+    id: 'paneles-saas',
+    name: 'Paneles SaaS',
+    path: '/paneles-saas',
+    icon: 'LayoutDashboard',
+    description: 'Vista de todos los paneles SaaS por rol',
+    category: 'administracion',
+    isAdmin: true,
+  },
 ];
 
 /**
@@ -255,6 +265,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   super_admin: [
     'dashboard',
     'admin-panel',
+    'paneles-saas',
     'agent',
     'reports',
     'monitoreo',
@@ -281,6 +292,7 @@ export const DEFAULT_PANELS_BY_ROLE: Record<string, PanelId[]> = {
   admin: [
     'dashboard',
     'admin-panel',
+    'paneles-saas',
     'agent',
     'reports',
     'monitoreo',

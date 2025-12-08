@@ -192,17 +192,40 @@ viewer: ['public_providers', 'statistics']
 
 ---
 
+## Paneles SaaS
+
+Nueva página central (`/paneles-saas`) que muestra todos los dashboards organizados:
+
+**16 Paneles por Rol:**
+| Categoría | Paneles |
+|-----------|---------|
+| Ejecutivos | Admin, Gerente General, Manager Operaciones |
+| Operativos | Coordinador, Supervisor, Analista, CPS |
+| Evaluación | Evaluador, Auditor, Inspector, Técnico, Comité |
+| Proveedores | Proveedor, Sustentabilidad Empresas, Cliente Minería, Viewer |
+
+**6 Módulos de Monitoreo:**
+- Centro de Control (`/monitor`)
+- Paneles Solares (`/monitor/solar`)
+- Cámaras en Vivo (`/monitor/cameras`)
+- Indicadores ESG (`/monitor/esg`)
+- Huella de Carbono (`/monitor/carbon`)
+- Trazabilidad (`/monitor/traceability`)
+
+---
+
 ## Próximas Prioridades
 
 1. ✅ PDFs oficiales (8 tipos) - Completado
 2. ✅ HubSpot integración - Conectado
-3. ⏳ Blockchain Polygon Mainnet - Esperando MATIC
-4. ⏳ FirmaGob digital signature - Trámite gobierno
-5. ⏳ Carbon credit tokenization - Fase 2
+3. ✅ Paneles SaaS centralizados - Completado
+4. ⏳ Blockchain Polygon Mainnet - Esperando MATIC
+5. ⏳ FirmaGob digital signature - Trámite gobierno
+6. ⏳ Carbon credit tokenization - Fase 2
 
 ---
 
-**Última actualización:** 07 Diciembre 2025  
-**Versión:** 1.1.0  
+**Última actualización:** 08 Diciembre 2025  
+**Versión:** 1.2.0  
 **Estado:** Production Ready  
-**Focus:** REP Accreditation + Sustainability + Local Suppliers
+**Focus:** REP Accreditation + Sustainability + Local Suppliers + SaaS Panels

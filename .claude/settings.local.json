@@ -3,7 +3,8 @@
     "allow": [
       "Bash(npm run check:*)",
       "Bash(cat:*)",
-      "Bash(npm run check:types:*)"
+      "Bash(npm run check:types:*)",
+      "Bash(mkdir:*)"
     ],
     "deny": [],
     "ask": []
