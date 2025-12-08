@@ -84,6 +84,7 @@ import InspectorDashboard from "@/pages/dashboards/InspectorDashboard";
 import SupervisorDashboard from "@/pages/dashboards/SupervisorDashboard";
 import MonitoreoDashboard from "@/pages/dashboards/MonitoreoDashboard";
 import ControlDashboard from "@/pages/dashboards/ControlDashboard";
+import PanelesSaaS from "@/pages/PanelesSaaS";
 
 function Router() {
   const [location] = useLocation();
@@ -212,6 +213,11 @@ function Router() {
       <Route path="/agent">
         <ProtectedRoute>
           <Agent />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/paneles-saas">
+        <ProtectedRoute>
+          <PanelesSaaS />
         </ProtectedRoute>
       </Route>
 
