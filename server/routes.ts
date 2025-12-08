@@ -25,18 +25,18 @@ import {
   generateNFCTag as generateNFCTagUtil,
   generateBlockchainHash as generateBlockchainHashUtil,
   generateQRCode as generateQRCodeUtil,
-} from "./packaging-calculator";
+} from "./calculators/packaging-calculator";
 import QRCode from "qrcode";
-import { generateOfficialREPCertificate, generateEvaluationReport } from "./pdf-generator";
-import { calculateESGMetrics, calculateAggregatedESG } from "./esg-calculator";
-import { generateESGReport } from "./esg-pdf-generator";
+import { generateOfficialREPCertificate, generateEvaluationReport } from "./pdf/pdf-generator";
+import { calculateESGMetrics, calculateAggregatedESG } from "./calculators/esg-calculator";
+import { generateESGReport } from "./pdf/esg-pdf-generator";
 import { CertificationRequestService } from "./services/certificationRequests";
 import * as elasticsearch from "./elasticsearch";
 import { requirePermission } from "./permissions";
-import { registerCertificationEndpoints } from "./certification-endpoints";
-import { generateSicrepSeal, type SealSize } from "./sicrep-seal-generator";
-import { generatePackagingCertificate } from "./packaging-certificate-generator";
-import { generateGreenBondCertificate } from "./green-bond-certificate-generator";
+import { registerCertificationEndpoints } from "./routes/certification-endpoints";
+import { generateSicrepSeal, type SealSize } from "./pdf/sicrep-seal-generator";
+import { generatePackagingCertificate } from "./pdf/packaging-certificate-generator";
+import { generateGreenBondCertificate } from "./pdf/green-bond-certificate-generator";
 import { blockchainService } from "./services/blockchainService";
 import { notificationService } from "./services/notificationService";
 import { firmaGobService } from "./services/firmaGobService";

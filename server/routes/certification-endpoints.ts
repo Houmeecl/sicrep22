@@ -4,8 +4,8 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { PHASE_REQUIREMENTS, canAdvanceToNextPhase, getCertificationProgress, type CertificationPhase } from "./certification-workflow";
-import { calculateStandardScore, INTERNATIONAL_STANDARDS } from "./international-standards";
+import { PHASE_REQUIREMENTS, canAdvanceToNextPhase, getCertificationProgress, type CertificationPhase } from "../workflows/certification-workflow";
+import { calculateStandardScore, INTERNATIONAL_STANDARDS } from "../workflows/international-standards";
 
 export function registerCertificationEndpoints(app: Express, storage: any, requireAuth: any, requireRole: any) {
 
