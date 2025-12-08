@@ -1,9 +1,9 @@
-import { Header } from '@/components/Header'
-import { Hero } from '@/components/Hero'
-import { Services } from '@/components/Services'
-import { Pricing } from '@/components/Pricing'
-import { Features } from '@/components/Features'
-import { Footer } from '@/components/Footer'
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { Services } from "@/components/Services";
+import { Pricing } from "@/components/Pricing";
+import { Features } from "@/components/Features";
+import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
@@ -15,5 +15,5 @@ export default function Home() {
       <Pricing />
       <Footer />
     </main>
-  )
+  );
 }
