@@ -38,6 +38,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
+  // Auto-logout when browser/tab closes
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      // Clear session data when user closes browser/tab
+      localStorage.removeItem('sicrep_user');
+      // Send beacon to logout endpoint (non-blocking)
+      navigator.sendBeacon('/api/auth/logout', JSON.stringify({}));
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
   const login = async (username: string, password: string) => {
     try {
       const response = await apiRequest('POST', '/api/auth/login', { username, password });
