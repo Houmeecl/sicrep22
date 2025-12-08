@@ -103,13 +103,24 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Architecture
 
-React 18 (TypeScript) + Vite + Wouter + shadcn/ui + Tailwind CSS
+**Dual-Mode System (Migration in Progress):**
+- **Primary:** Vite + React 18 + Wouter (port 5000) - Currently running
+- **Migration:** Next.js 14 App Router (~67 pages migrated)
+
+**Next.js App Router Structure:**
+- `app/(dashboard)/` - Protected dashboard pages (sidebar layout)
+- `app/(admin)/` - Admin-only pages with role validation
+- `app/(monitor)/` - Real-time monitoring module
+- `app/(public)/` - Public pages (no auth required)
+- `app/(standalone)/` - Full-screen widgets
+- `app/components/` - Migrated shadcn/ui + custom components
 
 **Key Components:**
 - `CountrySelector` - Selector dinámico Chile/Perú
-- `AppSidebar` - Role-Based navigation
+- `AppSidebar` - Role-Based navigation (RBAC)
 - `AppBreadcrumbs` - Navegación contextual
-- `ProtectedRoute` - RBAC enforcement
+- `ProtectedRoute` - Client-side RBAC enforcement
+- `middleware.ts` - Server-side session + role validation
 - `MonitorLayout` - Sistema de monitoreo
 
 ### Backend Architecture
@@ -219,13 +230,38 @@ Nueva página central (`/paneles-saas`) que muestra todos los dashboards organiz
 1. ✅ PDFs oficiales (8 tipos) - Completado
 2. ✅ HubSpot integración - Conectado
 3. ✅ Paneles SaaS centralizados - Completado
-4. ⏳ Blockchain Polygon Mainnet - Esperando MATIC
-5. ⏳ FirmaGob digital signature - Trámite gobierno
-6. ⏳ Carbon credit tokenization - Fase 2
+4. ✅ Next.js App Router Migration - 67 páginas migradas
+5. ⏳ Blockchain Polygon Mainnet - Esperando MATIC
+6. ⏳ FirmaGob digital signature - Trámite gobierno
+7. ⏳ Carbon credit tokenization - Fase 2
+8. ⏳ Complete Next.js transition - Remover código Vite legacy
+
+---
+
+## Next.js Migration Status (December 2025)
+
+**Migrated Pages (~67 total):**
+- Public pages (9): Landing, Login, CountrySelector, Verify, etc.
+- Dashboard pages (22): Certifications, ESG, Reports, Providers, etc.
+- Role dashboards (18): Admin, Proveedor, Evaluador, etc.
+- Monitor pages (7): Solar, Cameras, ESG, Carbon, Blockchain
+- Admin pages (6): Panel, Calendar, Solicitudes, Roles, Users
+- Standalone widgets (3): Solar, Cameras, Blockchain
+
+**Migration Pattern Applied:**
+- Added 'use client' directive where needed
+- Link from wouter → next/link
+- useLocation from wouter → usePathname/useRouter from next/navigation
+- Component imports updated: @/components → @/app/components
+
+**Pending for Complete Transition:**
+1. Migrate remaining client/ code to Next.js fully
+2. Remove Vite dependency after full migration
+3. Configure production deployment for Next.js
 
 ---
 
 **Última actualización:** 08 Diciembre 2025  
-**Versión:** 1.2.0  
-**Estado:** Production Ready  
-**Focus:** REP Accreditation + Sustainability + Local Suppliers + SaaS Panels
+**Versión:** 1.3.0  
+**Estado:** Migration Ready  
+**Focus:** REP Accreditation + Sustainability + Local Suppliers + Next.js Migration
