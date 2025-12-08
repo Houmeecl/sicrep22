@@ -3,7 +3,7 @@
  * Genera certificados Green Bond a partir de datos reales de trazabilidad y certificaciones
  */
 
-import { generateGreenBondCertificate, type GreenBondCertificateData } from '../green-bond-certificate-generator';
+import { generateGreenBondCertificate, type GreenBondCertificateData } from '../pdf/green-bond-certificate-generator';
 import { logger } from '../logger';
 
 const bondLogger = logger.service('green-bond');
