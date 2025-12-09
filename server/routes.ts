@@ -34,6 +34,9 @@ import { CertificationRequestService } from "./services/certificationRequests";
 import * as elasticsearch from "./elasticsearch";
 import { requirePermission } from "./permissions";
 import { registerCertificationEndpoints } from "./routes/certification-endpoints";
+import { registerDashboardEndpoints } from "./routes/dashboard-endpoints";
+import { registerUsersEndpoints } from "./routes/users-endpoints";
+import { createAndNotifyUser } from "./services/userGenerationService";
 import { generateSicrepSeal, type SealSize } from "./pdf/sicrep-seal-generator";
 import { generatePackagingCertificate } from "./pdf/packaging-certificate-generator";
 import { generateGreenBondCertificate } from "./pdf/green-bond-certificate-generator";
@@ -701,6 +704,29 @@ export function registerRoutes(app: Express): Server {
         updatedAt: certification.updatedAt
       });
 
+      // Auto-generate user for provider if they don't have one
+      try {
+        const userCreationResult = await createAndNotifyUser(
+          certification.providerId,
+          provider?.email || undefined,
+          provider?.name || undefined
+        );
+
+        if (userCreationResult.success && userCreationResult.userId) {
+          await storage.createActivity({
+            type: "Usuario",
+            title: `Usuario creado automáticamente para ${provider?.name}`,
+            description: `Credenciales enviadas a ${provider?.email}`,
+            userId: certification.createdBy,
+            relatedId: userCreationResult.userId,
+            status: "success",
+          });
+        }
+      } catch (userError: any) {
+        // Log error but don't fail certification creation
+        console.error("Error creating user for provider:", userError);
+      }
+
       res.status(201).json(certification);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -1307,6 +1333,14 @@ export function registerRoutes(app: Express): Server {
   // ========== ISO-STYLE CERTIFICATION WORKFLOW ENDPOINTS ==========
   // Register complete certification endpoints with international standards
   registerCertificationEndpoints(app, storage, requireAuth, requireRole);
+
+  // ========== DASHBOARD ENDPOINTS ==========
+  // Register dashboard statistics and metrics endpoints
+  registerDashboardEndpoints(app, storage, requireAuth, requireRole);
+
+  // ========== USERS MANAGEMENT ENDPOINTS ==========
+  // Register user management and role assignment endpoints
+  registerUsersEndpoints(app, storage, requireAuth, requireRole);
 
   // Registrar rutas de blockchain para trazabilidad
   // registerBlockchainRoutes(app);

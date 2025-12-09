@@ -122,8 +122,11 @@ export const users = pgTable("users", {
   rut: text("rut"),
   role: userRoleEnum("role").notNull().default("viewer"),
   companyId: varchar("company_id").references(() => companies.id),
+  providerId: varchar("provider_id").references(() => providers.id), // Link to provider for auto-generated users
   customPanels: text("custom_panels").array(), // Paneles personalizados: ['dashboard', 'certifications', 'shipments', 'providers', 'esg', 'traceability']
   active: boolean("active").notNull().default(true),
+  requiresPasswordChange: boolean("requires_password_change").notNull().default(false), // Force password change on first login
+  lastLoginAt: timestamp("last_login_at"), // Track last login time
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

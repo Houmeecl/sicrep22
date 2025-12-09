@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LandingHero } from '@/app/components/LandingHero'
+import { EnhancedLandingHero } from '@/app/components/EnhancedLandingHero'
 
 export default function HomePage() {
   const router = useRouter()
@@ -35,7 +35,7 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen">
-      <LandingHero />
+      <EnhancedLandingHero />
     </main>
   )
 }

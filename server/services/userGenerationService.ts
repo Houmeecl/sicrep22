@@ -128,7 +128,7 @@ export async function createUserForCertification(
     });
 
     const userEmail = email || providerData.email || generateTemporaryEmail(providerData.rut);
-    const userFullName = fullName || providerData.contactName || providerData.name;
+    const userFullName = fullName || providerData.name;
 
     // Crear usuario
     const newUser = await db
