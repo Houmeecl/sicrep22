@@ -355,10 +355,102 @@ export function LandingHero() {
         </div>
       </section>
 
+      {/* Blockchain Hero Section - NEW */}
+      <section className="py-24 lg:py-32 bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 relative overflow-hidden">
+        {/* Animated blockchain network background */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-10 left-10 w-32 h-32 border-2 border-white rounded-full animate-pulse" />
+          <div className="absolute top-1/3 right-1/4 w-24 h-24 border-2 border-white rounded-full animate-pulse" style={{ animationDelay: '0.5s' }} />
+          <div className="absolute bottom-1/4 left-1/3 w-28 h-28 border-2 border-white rounded-full animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-6 py-2 mb-6">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+              </span>
+              <span className="text-white font-medium">🔗 Blockchain en Polygon · Inmutable y Verificable</span>
+            </div>
+
+            <h2 className="text-4xl lg:text-6xl font-bold text-white mb-6">
+              Trazabilidad Total con<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300">
+                Blockchain + NFC
+              </span>
+            </h2>
+            <p className="text-xl lg:text-2xl text-violet-100 max-w-3xl mx-auto leading-relaxed">
+              Cada certificado, despacho y documento generado se registra en blockchain y puede verificarse instantáneamente con NFC o QR
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {[
+              {
+                icon: "🔗",
+                title: "Registro Blockchain",
+                desc: "Todos los certificados se registran automáticamente en Polygon con hash inmutable",
+                stat: "100%"
+              },
+              {
+                icon: "📱",
+                title: "Verificación NFC",
+                desc: "Tags NFC en productos permiten verificación instantánea con cualquier smartphone",
+                stat: "<1seg"
+              },
+              {
+                icon: "📊",
+                title: "Trazabilidad Completa",
+                desc: "Seguimiento desde producción hasta entrega con eventos registrados en blockchain",
+                stat: "24/7"
+              }
+            ].map((feature, idx) => (
+              <motion.div
+                key={idx}
+                className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+              >
+                <div className="text-5xl mb-4">{feature.icon}</div>
+                <h3 className="text-xl font-bold text-white mb-2">{feature.title}</h3>
+                <p className="text-violet-200 text-sm mb-4">{feature.desc}</p>
+                <div className="text-3xl font-bold text-emerald-300">{feature.stat}</div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Live Demo Link */}
+          <motion.div
+            className="text-center mt-12"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.4 }}
+          >
+            <Link href="/validate-nfc">
+              <Button
+                size="lg"
+                className="bg-white text-violet-700 hover:bg-violet-50 text-lg px-8 py-6 shadow-2xl"
+              >
+                🔍 Probar Verificación NFC en Vivo
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section id="servicios" className="py-24 lg:py-32 bg-slate-50 dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <motion.div 
+          <motion.div
             className="text-center mb-20"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -378,30 +470,43 @@ export function LandingHero() {
                 icon: Shield,
                 title: "Acreditación REP",
                 description: "Cumplimiento Ley 20.920, inscripción RETC automatizada, declaraciones anuales y certificado oficial con firma digital.",
-                color: "emerald"
+                color: "emerald",
+                link: "/solicitar-certificacion"
               },
               {
                 icon: Leaf,
                 title: "Sostenibilidad ESG",
                 description: "Métricas ESG integradas, huella de carbono automática, criterios Copper Mark 2026 y reportes de sostenibilidad.",
-                color: "blue"
+                color: "blue",
+                link: "/documentos-ejemplo"
               },
               {
                 icon: BarChart3,
                 title: "Trazabilidad Blockchain",
                 description: "Verificación NFC/QR instantánea, registro inmutable en Polygon y seguimiento completo de certificados.",
-                color: "violet"
+                color: "violet",
+                link: "/validate-nfc",
+                highlight: true
               }
             ].map((feature, index) => (
               <motion.div
                 key={feature.title}
-                className="relative bg-white dark:bg-slate-800/50 rounded-2xl p-8 lg:p-10 border border-slate-200/50 dark:border-slate-700/50 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all hover:shadow-xl hover:-translate-y-1 group"
+                className={`relative bg-white dark:bg-slate-800/50 rounded-2xl p-8 lg:p-10 border ${
+                  feature.highlight
+                    ? 'border-violet-400 dark:border-violet-600 shadow-xl shadow-violet-500/20'
+                    : 'border-slate-200/50 dark:border-slate-700/50 hover:border-emerald-300 dark:hover:border-emerald-700'
+                } transition-all hover:shadow-xl hover:-translate-y-1 group`}
                 data-testid={`card-feature-${index + 1}`}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
               >
+                {feature.highlight && (
+                  <div className="absolute -top-3 -right-3 bg-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                    🔥 DESTACADO
+                  </div>
+                )}
                 <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 ${
                   feature.color === 'emerald' ? 'bg-emerald-100 dark:bg-emerald-900/50' :
                   feature.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/50' :
@@ -414,11 +519,123 @@ export function LandingHero() {
                   }`} />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">{feature.title}</h3>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
                   {feature.description}
                 </p>
+                <Link href={feature.link}>
+                  <Button
+                    variant="outline"
+                    className={`w-full ${
+                      feature.highlight
+                        ? 'border-violet-500 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/30'
+                        : ''
+                    }`}
+                  >
+                    {feature.highlight ? '🔗 Ver en Vivo' : 'Más información'} →
+                  </Button>
+                </Link>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NFC Technology Showcase - NEW */}
+      <section className="py-24 lg:py-32 bg-white dark:bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="inline-flex items-center gap-2 bg-violet-100 dark:bg-violet-900/30 border border-violet-300 dark:border-violet-700 rounded-full px-4 py-2 mb-6">
+                <span className="text-2xl">📱</span>
+                <span className="text-sm font-medium text-violet-700 dark:text-violet-300">Tecnología NFC</span>
+              </div>
+
+              <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+                Cada Producto con<br />
+                <span className="text-violet-600">Tag NFC Integrado</span>
+              </h2>
+
+              <p className="text-xl text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+                Todos los productos certificados incluyen tag NFC que permite verificación instantánea sin aplicaciones adicionales. Solo acerca tu smartphone.
+              </p>
+
+              <div className="space-y-4 mb-8">
+                {[
+                  { icon: "✅", text: "Verificación en <1 segundo con cualquier smartphone" },
+                  { icon: "🔒", text: "Imposible de falsificar - Hash único en blockchain" },
+                  { icon: "📍", text: "Tracking completo: Origen → Transporte → Destino" },
+                  { icon: "📊", text: "Historial completo de eventos y manipulaciones" }
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-3">
+                    <span className="text-2xl flex-shrink-0">{item.icon}</span>
+                    <span className="text-slate-700 dark:text-slate-300">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-4">
+                <Link href="/validate-nfc">
+                  <Button size="lg" className="bg-violet-600 hover:bg-violet-700 text-white">
+                    📱 Probar Escaneo NFC
+                  </Button>
+                </Link>
+                <Link href="/documentos-ejemplo">
+                  <Button size="lg" variant="outline">
+                    📄 Ver Ejemplos PDF
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="relative"
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              {/* NFC Visualization */}
+              <div className="relative bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/50 dark:to-purple-950/50 rounded-3xl p-12 border-2 border-violet-200 dark:border-violet-800">
+                {/* Animated phone */}
+                <div className="relative mx-auto w-64 h-96 bg-slate-900 rounded-[3rem] shadow-2xl border-8 border-slate-800 overflow-hidden">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-8 bg-slate-800 rounded-b-3xl"></div>
+                  <div className="mt-12 px-6">
+                    <div className="bg-white rounded-2xl p-6 shadow-lg">
+                      <div className="text-center mb-4">
+                        <div className="w-16 h-16 mx-auto bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center text-3xl animate-pulse">
+                          📱
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-600 text-center font-medium mb-2">Certificado Verificado</p>
+                      <div className="text-center">
+                        <div className="text-emerald-600 text-sm font-bold mb-1">✓ VÁLIDO</div>
+                        <div className="text-xs text-slate-500">Hash: 0x8f3a...</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Animated waves */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72">
+                  <div className="absolute inset-0 border-4 border-violet-400 rounded-full animate-ping opacity-20"></div>
+                  <div className="absolute inset-8 border-4 border-violet-400 rounded-full animate-ping opacity-40" style={{ animationDelay: '0.5s' }}></div>
+                  <div className="absolute inset-16 border-4 border-violet-400 rounded-full animate-ping opacity-60" style={{ animationDelay: '1s' }}></div>
+                </div>
+              </div>
+
+              {/* Stats badges */}
+              <div className="absolute -top-6 -left-6 bg-white dark:bg-slate-800 rounded-xl shadow-lg p-4 border border-slate-200 dark:border-slate-700">
+                <div className="text-2xl font-bold text-violet-600">100K+</div>
+                <div className="text-xs text-slate-500">Tags NFC activos</div>
+              </div>
+              <div className="absolute -bottom-6 -right-6 bg-white dark:bg-slate-800 rounded-xl shadow-lg p-4 border border-slate-200 dark:border-slate-700">
+                <div className="text-2xl font-bold text-emerald-600">99.9%</div>
+                <div className="text-xs text-slate-500">Tasa de lectura</div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -538,72 +755,77 @@ export function LandingHero() {
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Chile */}
+            {/* Plan Base */}
             <motion.div
               className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-lg"
-              data-testid="pricing-chile"
+              data-testid="pricing-base"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <div className="bg-gradient-to-r from-emerald-600 to-emerald-500 p-6 text-white text-center">
-                <Globe className="w-8 h-8 mx-auto mb-3" />
-                <h3 className="text-2xl font-bold">Chile</h3>
-                <p className="text-emerald-100">Ley 20.920 / RETC</p>
+              <div className="bg-slate-100 dark:bg-slate-700 p-6 text-center border-b border-slate-200 dark:border-slate-600">
+                <span className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Plan Base</span>
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">Acreditación REP</h3>
+                <p className="text-slate-600 dark:text-slate-400 text-sm">Ley 20.920 - Cumplimiento básico</p>
               </div>
               <div className="p-8">
                 <div className="text-center mb-8">
                   <div className="text-sm text-slate-500 dark:text-slate-400 mb-2">Desde</div>
-                  <div className="text-4xl font-bold text-slate-900 dark:text-white">15 UF</div>
-                  <div className="text-slate-500 dark:text-slate-400">inicial + 5 UF/mes</div>
+                  <div className="text-4xl font-bold text-slate-900 dark:text-white">$590.000 <span className="text-lg font-normal">CLP</span></div>
+                  <div className="text-slate-500 dark:text-slate-400">setup + $195.000 CLP/mes</div>
+                  <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">IVA incluido</div>
                 </div>
                 <ul className="space-y-4 mb-8">
-                  {["Acreditación REP completa", "Inscripción RETC", "Certificado oficial", "Soporte en español"].map((item) => (
+                  {["Acreditación REP completa", "Inscripción RETC oficial", "Certificado con firma digital", "Mesa de ayuda 24/7", "Implementación en 5 días"].map((item) => (
                     <li key={item} className="flex items-center gap-3 text-slate-600 dark:text-slate-400">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                       {item}
                     </li>
                   ))}
                 </ul>
-                <Link href="/solicitar-certificacion?pais=chile">
-                  <Button className="w-full bg-emerald-600 hover:bg-emerald-700" data-testid="button-pricing-chile">
-                    Comenzar en Chile
+                <Link href="/solicitar-certificacion">
+                  <Button className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500" data-testid="button-pricing-base">
+                    Solicitar Propuesta
                   </Button>
                 </Link>
               </div>
             </motion.div>
 
-            {/* Peru */}
+            {/* Plan Compliance+ */}
             <motion.div
-              className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-lg"
-              data-testid="pricing-peru"
+              className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border-2 border-emerald-500 shadow-xl relative"
+              data-testid="pricing-compliance"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
             >
-              <div className="bg-gradient-to-r from-red-600 to-red-500 p-6 text-white text-center">
-                <Globe className="w-8 h-8 mx-auto mb-3" />
-                <h3 className="text-2xl font-bold">Perú</h3>
-                <p className="text-red-100">Regulación Ambiental</p>
+              <div className="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
+                Recomendado
+              </div>
+              <div className="bg-emerald-600 p-6 text-center">
+                <span className="text-sm font-medium text-emerald-100 uppercase tracking-wide">Plan Compliance+</span>
+                <h3 className="text-2xl font-bold text-white mt-2">REP + Sostenibilidad</h3>
+                <p className="text-emerald-100 text-sm">Copper Mark 2026 Ready</p>
               </div>
               <div className="p-8">
                 <div className="text-center mb-8">
                   <div className="text-sm text-slate-500 dark:text-slate-400 mb-2">Desde</div>
-                  <div className="text-4xl font-bold text-slate-900 dark:text-white">500 PEN</div>
-                  <div className="text-slate-500 dark:text-slate-400">inicial + 150 PEN/mes</div>
+                  <div className="text-4xl font-bold text-slate-900 dark:text-white">$905.000 <span className="text-lg font-normal">CLP</span></div>
+                  <div className="text-slate-500 dark:text-slate-400">setup + $275.000 CLP/mes</div>
+                  <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">IVA incluido</div>
                 </div>
                 <ul className="space-y-4 mb-8">
-                  {["Acreditación REP completa", "Registro ambiental", "Certificado oficial", "Soporte en español"].map((item) => (
+                  {["Todo del Plan Base", "Certificación ESG completa", "Huella de carbono calculada", "Registro blockchain inmutable", "Preparación Copper Mark 2026", "Auditorías ISO 14001"].map((item) => (
                     <li key={item} className="flex items-center gap-3 text-slate-600 dark:text-slate-400">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                       {item}
                     </li>
                   ))}
                 </ul>
-                <Link href="/solicitar-certificacion?pais=peru">
-                  <Button className="w-full bg-red-600 hover:bg-red-700 text-white" data-testid="button-pricing-peru">
-                    Comenzar en Perú
+                <Link href="/solicitar-certificacion?plan=compliance">
+                  <Button className="w-full bg-emerald-600 hover:bg-emerald-700" data-testid="button-pricing-compliance">
+                    Solicitar Propuesta
                   </Button>
                 </Link>
               </div>
@@ -611,7 +833,7 @@ export function LandingHero() {
           </div>
 
           <p className="text-center text-slate-500 dark:text-slate-400 mt-8">
-            +8 UF (Chile) o +300 PEN (Perú) para módulo de Sostenibilidad ESG
+            Precios válidos para Chile. Contáctenos para operaciones en Perú.
           </p>
         </div>
       </section>
