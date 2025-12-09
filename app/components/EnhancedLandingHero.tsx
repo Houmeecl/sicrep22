@@ -164,7 +164,7 @@ const features = [
     title: "Acreditación REP Oficial",
     description: "Cumplimiento Ley 20.920 para proveedores < 300kg/año con inscripción RETC automatizada",
     gradient: "from-emerald-500 to-teal-600",
-    price: "18 UF setup"
+    price: "15 UF setup"
   },
   {
     icon: Leaf,
@@ -641,8 +641,8 @@ export function EnhancedLandingHero() {
                   </div>
 
                   <div className="bg-blue-50 dark:bg-blue-950/30 rounded-lg p-3 text-center">
-                    <div className="text-2xl font-bold text-blue-600">18 UF</div>
-                    <div className="text-xs text-muted-foreground">Setup + 6 UF/mes</div>
+                    <div className="text-2xl font-bold text-blue-600">15 UF</div>
+                    <div className="text-xs text-muted-foreground">Setup + 5 UF/mes</div>
                   </div>
                 </CardContent>
               </Card>
@@ -1113,30 +1113,31 @@ export function EnhancedLandingHero() {
               <Card className="border-2 border-amber-200 dark:border-amber-800 mb-6">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/50 rounded-xl flex items-center justify-center">
-                      <Users className="w-6 h-6 text-emerald-600" />
+                    <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/50 rounded-xl flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-amber-600" />
                     </div>
                     <div>
-                      <h4 className="font-bold">OTEC Capacitadora</h4>
-                      <p className="text-sm text-muted-foreground">Centro Acreditado SENCE</p>
+                      <h4 className="font-bold">Programa de Capacitación</h4>
+                      <p className="text-sm text-muted-foreground">Temario Requerido por Ley</p>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Curso impartido por <strong>OTEC Sostenibilidad Chile</strong>, organismo certificado
-                    por SENCE, especializado en normativa ambiental y sistemas de gestión REP.
+                    Proporcionamos el <strong>programa de capacitación completo</strong> con el temario
+                    requerido para certificar Auditores Internos REP. Por normativa, el certificador
+                    no puede impartir cursos directamente.
                   </p>
                 </CardContent>
               </Card>
 
               <div className="flex gap-4">
                 <Button size="lg" asChild className="bg-amber-600 hover:bg-amber-700">
-                  <Link href="/curso-auditor">
-                    <Award className="w-5 h-5 mr-2" />
-                    Inscribir Auditor
-                  </Link>
+                  <a href="#contacto">
+                    <FileText className="w-5 h-5 mr-2" />
+                    Solicitar Temario
+                  </a>
                 </Button>
                 <Button size="lg" variant="outline" asChild>
-                  <Link href="/contacto">Consultar Fechas</Link>
+                  <a href="#contacto">Más Información</a>
                 </Button>
               </div>
             </motion.div>
@@ -1150,8 +1151,13 @@ export function EnhancedLandingHero() {
                 <CardContent className="p-8">
                   <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
                     <FileText className="w-5 h-5 text-emerald-600" />
-                    Temario del Curso (24 horas)
+                    Programa de Capacitación Requerido
                   </h3>
+
+                  <p className="text-sm text-muted-foreground mb-6">
+                    Contenidos mínimos que debe cubrir la capacitación de Auditores Internos REP
+                    según la normativa vigente:
+                  </p>
 
                   <div className="space-y-4 mb-8">
                     {[
@@ -1172,16 +1178,14 @@ export function EnhancedLandingHero() {
                   </div>
 
                   <div className="border-t pt-6">
-                    <div className="grid grid-cols-2 gap-6">
-                      <div className="text-center p-4 rounded-xl bg-accent/50">
-                        <Clock className="w-6 h-6 mx-auto mb-2 text-primary" />
-                        <div className="text-2xl font-bold mb-1">24 hrs</div>
-                        <div className="text-sm text-muted-foreground">Duración total</div>
+                    <div className="bg-amber-50 dark:bg-amber-950/30 rounded-lg p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Clock className="w-5 h-5 text-amber-600" />
+                        <span className="font-bold text-amber-900 dark:text-amber-100">Duración Recomendada</span>
                       </div>
-                      <div className="text-center p-4 rounded-xl bg-emerald-500/10">
-                        <div className="text-3xl font-bold text-emerald-600 mb-1">5.5 UF</div>
-                        <div className="text-sm text-muted-foreground">Por persona</div>
-                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Mínimo 24 horas de capacitación teórico-práctica
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -1224,9 +1228,9 @@ export function EnhancedLandingHero() {
                     <h3 className="text-2xl font-bold mb-2">Plan Base</h3>
                     <p className="text-muted-foreground text-sm mb-6">Acreditación REP Completa</p>
                     <div className="space-y-2">
-                      <div className="text-5xl font-bold text-emerald-600">18 UF</div>
+                      <div className="text-5xl font-bold text-emerald-600">15 UF</div>
                       <div className="text-sm text-muted-foreground">Instalación (pago único)</div>
-                      <div className="text-3xl font-bold mt-4">6 UF<span className="text-lg font-normal text-muted-foreground">/mes</span></div>
+                      <div className="text-3xl font-bold mt-4">5 UF<span className="text-lg font-normal text-muted-foreground">/mes</span></div>
                       <div className="text-sm text-muted-foreground">Mantenimiento mensual</div>
                     </div>
                   </div>

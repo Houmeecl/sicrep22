@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 import { Button } from "./ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog"
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet"
-import { Shield, Leaf, CheckCircle2, Award, BarChart3, Menu, ArrowRight, Globe, Phone, Mail, MapPin, Play, Star, Users, Clock, TrendingUp, FileText } from "lucide-react"
+import { Shield, Leaf, CheckCircle2, Award, BarChart3, Menu, ArrowRight, Globe, Phone, Mail, MapPin, Play, Star, Users, Clock, TrendingUp, FileText, Network, ShieldCheck, QrCode, Smartphone, Lock, FileCheck, Timer, Building2, Zap, Link2, Scan, Route, History, Flame, ExternalLink } from "lucide-react"
 import ThemeToggle from './ThemeToggle'
 
 const regulatoryExtracts = {
@@ -376,7 +376,8 @@ export function LandingHero() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
               </span>
-              <span className="text-white font-medium">🔗 Blockchain en Polygon · Inmutable y Verificable</span>
+              <Network className="w-4 h-4 text-white" />
+              <span className="text-white font-medium">Blockchain en Polygon · Inmutable y Verificable</span>
             </div>
 
             <h2 className="text-4xl lg:text-6xl font-bold text-white mb-6">
@@ -393,19 +394,19 @@ export function LandingHero() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               {
-                icon: "🔗",
+                icon: Link2,
                 title: "Registro Blockchain",
                 desc: "Todos los certificados se registran automáticamente en Polygon con hash inmutable",
                 stat: "100%"
               },
               {
-                icon: "📱",
+                icon: Smartphone,
                 title: "Verificación NFC",
                 desc: "Tags NFC en productos permiten verificación instantánea con cualquier smartphone",
                 stat: "<1seg"
               },
               {
-                icon: "📊",
+                icon: Route,
                 title: "Trazabilidad Completa",
                 desc: "Seguimiento desde producción hasta entrega con eventos registrados en blockchain",
                 stat: "24/7"
@@ -419,7 +420,9 @@ export function LandingHero() {
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1 }}
               >
-                <div className="text-5xl mb-4">{feature.icon}</div>
+                <div className="w-14 h-14 mx-auto mb-4 bg-white/20 rounded-xl flex items-center justify-center">
+                  <feature.icon className="w-7 h-7 text-white" />
+                </div>
                 <h3 className="text-xl font-bold text-white mb-2">{feature.title}</h3>
                 <p className="text-violet-200 text-sm mb-4">{feature.desc}</p>
                 <div className="text-3xl font-bold text-emerald-300">{feature.stat}</div>
@@ -440,7 +443,8 @@ export function LandingHero() {
                 size="lg"
                 className="bg-white text-violet-700 hover:bg-violet-50 text-lg px-8 py-6 shadow-2xl"
               >
-                🔍 Probar Verificación NFC en Vivo
+                <Scan className="w-5 h-5 mr-2" />
+                Probar Verificación NFC en Vivo
               </Button>
             </Link>
           </motion.div>
@@ -503,8 +507,9 @@ export function LandingHero() {
                 transition={{ delay: index * 0.1 }}
               >
                 {feature.highlight && (
-                  <div className="absolute -top-3 -right-3 bg-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                    🔥 DESTACADO
+                  <div className="absolute -top-3 -right-3 bg-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                    <Flame className="w-3 h-3" />
+                    DESTACADO
                   </div>
                 )}
                 <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 ${
@@ -531,7 +536,12 @@ export function LandingHero() {
                         : ''
                     }`}
                   >
-                    {feature.highlight ? '🔗 Ver en Vivo' : 'Más información'} →
+                    {feature.highlight ? (
+                      <>
+                        <ExternalLink className="w-4 h-4 mr-1" />
+                        Ver en Vivo
+                      </>
+                    ) : 'Más información →'}
                   </Button>
                 </Link>
               </motion.div>
@@ -550,7 +560,7 @@ export function LandingHero() {
               viewport={{ once: true }}
             >
               <div className="inline-flex items-center gap-2 bg-violet-100 dark:bg-violet-900/30 border border-violet-300 dark:border-violet-700 rounded-full px-4 py-2 mb-6">
-                <span className="text-2xl">📱</span>
+                <Smartphone className="w-5 h-5 text-violet-600" />
                 <span className="text-sm font-medium text-violet-700 dark:text-violet-300">Tecnología NFC</span>
               </div>
 
@@ -565,13 +575,15 @@ export function LandingHero() {
 
               <div className="space-y-4 mb-8">
                 {[
-                  { icon: "✅", text: "Verificación en <1 segundo con cualquier smartphone" },
-                  { icon: "🔒", text: "Imposible de falsificar - Hash único en blockchain" },
-                  { icon: "📍", text: "Tracking completo: Origen → Transporte → Destino" },
-                  { icon: "📊", text: "Historial completo de eventos y manipulaciones" }
+                  { icon: Timer, text: "Verificación en <1 segundo con cualquier smartphone" },
+                  { icon: Lock, text: "Imposible de falsificar - Hash único en blockchain" },
+                  { icon: Route, text: "Tracking completo: Origen → Transporte → Destino" },
+                  { icon: History, text: "Historial completo de eventos y manipulaciones" }
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-start gap-3">
-                    <span className="text-2xl flex-shrink-0">{item.icon}</span>
+                    <div className="w-8 h-8 bg-violet-100 dark:bg-violet-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <item.icon className="w-4 h-4 text-violet-600" />
+                    </div>
                     <span className="text-slate-700 dark:text-slate-300">{item.text}</span>
                   </div>
                 ))}
@@ -580,12 +592,14 @@ export function LandingHero() {
               <div className="flex gap-4">
                 <Link href="/validate-nfc">
                   <Button size="lg" className="bg-violet-600 hover:bg-violet-700 text-white">
-                    📱 Probar Escaneo NFC
+                    <Scan className="w-5 h-5 mr-2" />
+                    Probar Escaneo NFC
                   </Button>
                 </Link>
                 <Link href="/documentos-ejemplo">
                   <Button size="lg" variant="outline">
-                    📄 Ver Ejemplos PDF
+                    <FileText className="w-5 h-5 mr-2" />
+                    Ver Ejemplos PDF
                   </Button>
                 </Link>
               </div>
@@ -605,13 +619,16 @@ export function LandingHero() {
                   <div className="mt-12 px-6">
                     <div className="bg-white rounded-2xl p-6 shadow-lg">
                       <div className="text-center mb-4">
-                        <div className="w-16 h-16 mx-auto bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center text-3xl animate-pulse">
-                          📱
+                        <div className="w-16 h-16 mx-auto bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center animate-pulse">
+                          <Smartphone className="w-8 h-8 text-white" />
                         </div>
                       </div>
                       <p className="text-xs text-slate-600 text-center font-medium mb-2">Certificado Verificado</p>
                       <div className="text-center">
-                        <div className="text-emerald-600 text-sm font-bold mb-1">✓ VÁLIDO</div>
+                        <div className="text-emerald-600 text-sm font-bold mb-1 flex items-center justify-center gap-1">
+                          <CheckCircle2 className="w-4 h-4" />
+                          VÁLIDO
+                        </div>
                         <div className="text-xs text-slate-500">Hash: 0x8f3a...</div>
                       </div>
                     </div>
