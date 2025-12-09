@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
+import { motion } from "framer-motion"
 import { Button } from "./ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog"
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet"
-import { Shield, Leaf, LogIn, FileText, CheckCircle2, Award, BarChart3, Menu, ArrowRight, Globe, Phone, Mail, MapPin } from "lucide-react"
+import { Shield, Leaf, CheckCircle2, Award, BarChart3, Menu, ArrowRight, Globe, Phone, Mail, MapPin, Play, Star, Users, Clock, TrendingUp } from "lucide-react"
 import ThemeToggle from './ThemeToggle'
 
 const regulatoryExtracts = {
@@ -62,6 +63,20 @@ const phases = [
   { num: 10, title: "Seguimiento", desc: "Continuo" },
 ]
 
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5 }
+}
+
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+}
+
 export function LandingHero() {
   const [selectedExtract, setSelectedExtract] = useState<ExtractKey | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
@@ -89,35 +104,31 @@ export function LandingHero() {
   ]
   
   return (
-    <div className="bg-white dark:bg-slate-950">
-      {/* Header */}
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900">
+      {/* Header - Clean & Minimal */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'bg-white dark:bg-slate-900 shadow-sm border-b border-slate-200 dark:border-slate-800'
+            ? 'bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg shadow-sm border-b border-slate-200/50 dark:border-slate-800/50'
             : 'bg-transparent'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
             <img
               src="/sicrep-logo.png"
               alt="SICREP"
-              className="h-9 w-auto"
+              className="h-10 w-auto"
               data-testid="img-sicrep-logo-header"
             />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-10">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
-                  isScrolled 
-                    ? 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white' 
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
+                className="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
                 data-testid={`link-nav-${item.label.toLowerCase()}`}
               >
                 {item.label}
@@ -125,155 +136,166 @@ export function LandingHero() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-4">
             <ThemeToggle />
-
-            <Link href="/login" className="hidden md:block">
-              <Button variant="outline" size="sm" data-testid="button-login-header">
-                <LogIn className="w-4 h-4 mr-2" />
-                Ingresar
+            <Link href="/login">
+              <Button variant="ghost" size="sm" data-testid="button-login">
+                Iniciar Sesión
               </Button>
             </Link>
-
-            <Link href="/solicitar-certificacion" className="hidden md:block">
-              <Button size="sm" className="bg-[#1a5f2a] hover:bg-[#145023] text-white" data-testid="button-start-header">
-                Solicitar
+            <Link href="/solicitar-certificacion">
+              <Button 
+                size="sm" 
+                className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-500/25"
+                data-testid="button-start-header"
+              >
+                Comenzar
               </Button>
             </Link>
+          </div>
 
+          {/* Mobile menu */}
+          <div className="flex lg:hidden items-center gap-3">
+            <ThemeToggle />
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild className="md:hidden">
+              <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
-                  <Menu className="w-5 h-5" />
+                  <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-72">
-                <div className="flex flex-col gap-4 pt-8">
+              <SheetContent side="right" className="w-80">
+                <nav className="flex flex-col gap-6 mt-8">
                   {navItems.map((item) => (
                     <a
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="text-base font-medium text-slate-700 dark:text-slate-300 hover:text-[#1a5f2a] py-2"
+                      className="text-lg font-medium text-slate-700 dark:text-slate-300"
                       data-testid={`link-mobile-nav-${item.label.toLowerCase()}`}
                     >
                       {item.label}
                     </a>
                   ))}
-                  <hr className="my-2 border-slate-200 dark:border-slate-700" />
-                  <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="outline" className="w-full" data-testid="button-login-mobile">
-                      <LogIn className="w-4 h-4 mr-2" />
-                      Ingresar
-                    </Button>
-                  </Link>
-                  <Link href="/solicitar-certificacion" onClick={() => setMobileMenuOpen(false)}>
-                    <Button className="w-full bg-[#1a5f2a] hover:bg-[#145023]" data-testid="button-start-mobile">
-                      Solicitar Acreditación
-                    </Button>
-                  </Link>
-                </div>
+                  <div className="pt-6 border-t border-slate-200 dark:border-slate-700 space-y-4">
+                    <Link href="/login">
+                      <Button variant="outline" className="w-full" data-testid="button-mobile-login">Iniciar Sesión</Button>
+                    </Link>
+                    <Link href="/solicitar-certificacion">
+                      <Button className="w-full bg-emerald-600 hover:bg-emerald-700" data-testid="button-mobile-start">Comenzar</Button>
+                    </Link>
+                  </div>
+                </nav>
               </SheetContent>
             </Sheet>
           </div>
         </div>
       </header>
 
-      {/* Hero - 2 Column Layout */}
-      <section className="pt-24 pb-16 lg:pt-32 lg:pb-24">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left Column - Content */}
-            <div>
-              <div className="inline-flex items-center gap-2 bg-[#1a5f2a]/10 dark:bg-[#1a5f2a]/20 border border-[#1a5f2a]/20 rounded-full px-4 py-1.5 mb-6">
-                <Shield className="w-4 h-4 text-[#1a5f2a]" />
-                <span className="text-sm font-medium text-[#1a5f2a]">Ley 20.920 Chile</span>
-              </div>
-              
-              <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight">
-                Acreditación REP para
-                <span className="text-[#1a5f2a]"> Proveedores Locales</span>
-              </h1>
+      {/* Hero Section - Modern & Clean */}
+      <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
+        {/* Subtle background pattern */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
+        
+        <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div 
+            className="max-w-4xl mx-auto text-center"
+            initial="initial"
+            animate="animate"
+            variants={staggerContainer}
+          >
+            {/* Badge */}
+            <motion.div 
+              variants={fadeInUp}
+              className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-full px-4 py-2 mb-8"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                Ley 20.920 Chile · Cumplimiento 2024
+              </span>
+            </motion.div>
 
-              <p className="text-lg text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                Cumple con la Ley 20.920 y accede al mercado de BHP, Codelco y Antofagasta Minerals.
-              </p>
-              
-              <p className="text-base text-slate-500 dark:text-slate-500 mb-8">
-                Especializado en proveedores con menos de 300kg de embalaje anual.
-              </p>
+            {/* Main headline */}
+            <motion.h1 
+              variants={fadeInUp}
+              className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white mb-8"
+            >
+              Acreditación REP
+              <span className="block text-emerald-600 dark:text-emerald-400">para Minería</span>
+            </motion.h1>
 
-              <div className="flex flex-wrap gap-4 mb-10">
-                <Link href="/solicitar-certificacion">
-                  <Button size="lg" className="bg-[#1a5f2a] hover:bg-[#145023] text-white" data-testid="button-start-certification">
-                    Solicitar Acreditación
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="/presentacion">
-                  <Button size="lg" variant="outline" data-testid="button-view-presentation">
-                    Ver Demostración
-                  </Button>
-                </Link>
-              </div>
+            {/* Subheadline */}
+            <motion.p 
+              variants={fadeInUp}
+              className="text-xl lg:text-2xl text-slate-600 dark:text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed"
+            >
+              Certifica tu empresa en 15 días y accede al mercado de 
+              <span className="font-semibold text-slate-900 dark:text-white"> BHP, Codelco y Antofagasta Minerals</span>
+            </motion.p>
 
-              {/* Stats Row */}
-              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-slate-200 dark:border-slate-800">
-                <div data-testid="stat-providers">
-                  <div className="text-3xl font-bold text-slate-900 dark:text-white" data-testid="text-stat-providers-value">500+</div>
-                  <div className="text-sm text-slate-500 dark:text-slate-400">Proveedores Acreditados</div>
-                </div>
-                <div data-testid="stat-days">
-                  <div className="text-3xl font-bold text-[#1a5f2a]" data-testid="text-stat-days-value">15</div>
-                  <div className="text-sm text-slate-500 dark:text-slate-400">Días Promedio</div>
-                </div>
-                <div data-testid="stat-compliance">
-                  <div className="text-3xl font-bold text-slate-900 dark:text-white" data-testid="text-stat-compliance-value">100%</div>
-                  <div className="text-sm text-slate-500 dark:text-slate-400">Cumplimiento</div>
-                </div>
-              </div>
-            </div>
+            {/* CTA Buttons */}
+            <motion.div 
+              variants={fadeInUp}
+              className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
+            >
+              <Link href="/solicitar-certificacion">
+                <Button 
+                  size="lg" 
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-8 py-6 shadow-xl shadow-emerald-500/30 transition-all hover:shadow-2xl hover:shadow-emerald-500/40 hover:-translate-y-0.5"
+                  data-testid="button-start-certification"
+                >
+                  Solicitar Acreditación
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/presentacion">
+                <Button 
+                  size="lg" 
+                  variant="outline"
+                  className="text-lg px-8 py-6 border-2"
+                  data-testid="button-view-presentation"
+                >
+                  <Play className="w-5 h-5 mr-2" />
+                  Ver Demo
+                </Button>
+              </Link>
+            </motion.div>
 
-            {/* Right Column - Image */}
-            <div className="relative">
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
-                <img 
-                  src="/hero-bg.png" 
-                  alt="Operación Minera"
-                  className="w-full h-full object-cover"
-                  data-testid="img-hero"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+            {/* Stats Row */}
+            <motion.div 
+              variants={fadeInUp}
+              className="grid grid-cols-3 gap-8 max-w-2xl mx-auto"
+            >
+              <div className="text-center" data-testid="stat-providers">
+                <div className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white" data-testid="text-stat-providers-value">500+</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Proveedores Acreditados</div>
               </div>
-              
-              {/* Floating Badge */}
-              <div className="absolute -bottom-4 -left-4 bg-white dark:bg-slate-900 rounded-xl shadow-lg p-4 border border-slate-200 dark:border-slate-700">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[#1a5f2a]/10 rounded-lg flex items-center justify-center">
-                    <CheckCircle2 className="w-5 h-5 text-[#1a5f2a]" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900 dark:text-white">Copper Mark 2026</div>
-                    <div className="text-xs text-slate-500">Listo para cumplir</div>
-                  </div>
-                </div>
+              <div className="text-center" data-testid="stat-days">
+                <div className="text-4xl lg:text-5xl font-bold text-emerald-600" data-testid="text-stat-days-value">15</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Días Promedio</div>
               </div>
-            </div>
-          </div>
+              <div className="text-center" data-testid="stat-compliance">
+                <div className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white" data-testid="text-stat-compliance-value">100%</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Cumplimiento RETC</div>
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Trust Badges */}
-      <section className="py-10 border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-        <div className="max-w-7xl mx-auto px-6">
-          <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-6">
-            Acreditación reconocida por las principales mineras
+      {/* Trust Badges - Logos */}
+      <section className="py-16 border-y border-slate-200/50 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <p className="text-center text-sm font-medium text-slate-500 dark:text-slate-400 mb-10 uppercase tracking-wider">
+            Reconocido por las principales mineras de Chile y Perú
           </p>
-          <div className="flex flex-wrap gap-8 lg:gap-16 justify-center items-center" data-testid="trust-badges-container">
-            {["BHP", "CODELCO", "AMSA", "Teck", "Anglo American"].map((company, index) => (
+          <div className="flex flex-wrap gap-12 lg:gap-20 justify-center items-center" data-testid="trust-badges-container">
+            {["BHP", "CODELCO", "AMSA", "Teck", "Anglo American"].map((company) => (
               <div
                 key={company}
-                className="text-xl font-semibold text-slate-400 dark:text-slate-500"
+                className="text-2xl font-bold text-slate-300 dark:text-slate-600 hover:text-slate-400 dark:hover:text-slate-500 transition-colors"
                 data-testid={`trust-badge-${company.toLowerCase().replace(' ', '-')}`}
               >
                 {company}
@@ -283,313 +305,423 @@ export function LandingHero() {
         </div>
       </section>
 
-      {/* How it Works - 10 Phases */}
-      <section id="proceso" className="py-20 bg-white dark:bg-slate-950">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-              Proceso de Acreditación REP
+      {/* Process Section - Horizontal Timeline */}
+      <section id="proceso" className="py-24 lg:py-32 bg-white dark:bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div 
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+              Proceso de Acreditación
             </h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-              10 fases estructuradas para obtener tu certificación oficial
+            <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+              10 fases estructuradas con seguimiento en tiempo real
             </p>
-          </div>
+          </motion.div>
 
-          <div className="relative">
+          {/* Timeline */}
+          <div className="relative" data-testid="phases-container">
             {/* Progress Line */}
-            <div className="hidden lg:block absolute top-8 left-0 right-0 h-0.5 bg-slate-200 dark:bg-slate-700" />
+            <div className="hidden lg:block absolute top-12 left-0 right-0 h-1 bg-gradient-to-r from-emerald-200 via-emerald-500 to-emerald-200 dark:from-emerald-900 dark:via-emerald-600 dark:to-emerald-900 rounded-full" />
             
-            <div className="grid grid-cols-2 md:grid-cols-5 lg:grid-cols-10 gap-4" data-testid="phases-container">
+            <div className="grid grid-cols-2 md:grid-cols-5 lg:grid-cols-10 gap-4 lg:gap-2">
               {phases.map((phase, index) => (
-                <div key={phase.num} className="relative text-center" data-testid={`phase-${phase.num}`}>
-                  <div className="relative z-10 w-16 h-16 mx-auto bg-[#1a5f2a] text-white rounded-full flex items-center justify-center text-lg font-bold mb-3" data-testid={`phase-number-${phase.num}`}>
+                <motion.div 
+                  key={phase.num} 
+                  className="relative text-center group"
+                  data-testid={`phase-${phase.num}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <div 
+                    className="relative z-10 w-14 h-14 lg:w-16 lg:h-16 mx-auto bg-emerald-600 group-hover:bg-emerald-500 text-white rounded-full flex items-center justify-center text-lg font-bold mb-4 shadow-lg shadow-emerald-500/20 transition-all group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-emerald-500/30"
+                    data-testid={`phase-number-${phase.num}`}
+                  >
                     {phase.num}
                   </div>
-                  <div className="text-sm font-medium text-slate-900 dark:text-white" data-testid={`phase-title-${phase.num}`}>{phase.title}</div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">{phase.desc}</div>
-                </div>
+                  <div className="text-sm font-semibold text-slate-900 dark:text-white" data-testid={`phase-title-${phase.num}`}>
+                    {phase.title}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{phase.desc}</div>
+                </motion.div>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Services */}
-      <section id="servicios" className="py-20 bg-slate-50 dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-              Servicios Incluidos
+      {/* Features Section */}
+      <section id="servicios" className="py-24 lg:py-32 bg-slate-50 dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div 
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+              Todo incluido
             </h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-              Todo lo necesario para cumplir con la normativa REP y ESG
+            <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+              Cumplimiento REP, sostenibilidad ESG y trazabilidad blockchain en una sola plataforma
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 icon: Shield,
                 title: "Acreditación REP",
-                description: "Cumplimiento Ley 20.920, inscripción RETC automatizada, declaraciones anuales y certificado oficial.",
+                description: "Cumplimiento Ley 20.920, inscripción RETC automatizada, declaraciones anuales y certificado oficial con firma digital.",
+                color: "emerald"
               },
               {
                 icon: Leaf,
                 title: "Sostenibilidad ESG",
-                description: "Métricas ESG, huella de carbono, criterios Copper Mark 2026 y reportes de sostenibilidad.",
+                description: "Métricas ESG integradas, huella de carbono automática, criterios Copper Mark 2026 y reportes de sostenibilidad.",
+                color: "blue"
               },
               {
                 icon: BarChart3,
-                title: "Trazabilidad",
-                description: "Verificación NFC/QR, registro blockchain inmutable y seguimiento de certificados.",
+                title: "Trazabilidad Blockchain",
+                description: "Verificación NFC/QR instantánea, registro inmutable en Polygon y seguimiento completo de certificados.",
+                color: "violet"
               }
             ].map((feature, index) => (
-              <div
+              <motion.div
                 key={feature.title}
-                className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-200 dark:border-slate-700 hover:border-[#1a5f2a]/50 transition-colors"
+                className="relative bg-white dark:bg-slate-800/50 rounded-2xl p-8 lg:p-10 border border-slate-200/50 dark:border-slate-700/50 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all hover:shadow-xl hover:-translate-y-1 group"
                 data-testid={`card-feature-${index + 1}`}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
               >
-                <div className="w-12 h-12 bg-[#1a5f2a]/10 rounded-xl flex items-center justify-center mb-5">
-                  <feature.icon className="w-6 h-6 text-[#1a5f2a]" />
+                <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 ${
+                  feature.color === 'emerald' ? 'bg-emerald-100 dark:bg-emerald-900/50' :
+                  feature.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/50' :
+                  'bg-violet-100 dark:bg-violet-900/50'
+                }`}>
+                  <feature.icon className={`w-7 h-7 ${
+                    feature.color === 'emerald' ? 'text-emerald-600' :
+                    feature.color === 'blue' ? 'text-blue-600' :
+                    'text-violet-600'
+                  }`} />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-3">{feature.title}</h3>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">{feature.title}</h3>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                   {feature.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Regulatory Compliance */}
-      <section id="normativa" className="py-20 bg-white dark:bg-slate-950">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+      <section id="normativa" className="py-24 lg:py-32 bg-white dark:bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div 
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6">
               Cumplimiento Normativo
             </h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400">
+            <p className="text-xl text-slate-600 dark:text-slate-400">
               Alineado con regulaciones chilenas e internacionales
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <div
-              className="bg-white dark:bg-slate-900 rounded-xl p-8 border border-slate-200 dark:border-slate-700"
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <motion.div
+              className="bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/30 dark:to-slate-900 rounded-2xl p-8 lg:p-10 border border-emerald-200/50 dark:border-emerald-800/50"
               data-testid="card-ley-20920"
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
             >
               <div className="flex items-start justify-between mb-6">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Ley 20.920</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Responsabilidad Extendida del Productor</p>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Ley 20.920</h3>
+                  <p className="text-slate-600 dark:text-slate-400">Responsabilidad Extendida del Productor</p>
                 </div>
-                <div className="w-12 h-12 bg-[#1a5f2a]/10 rounded-xl flex items-center justify-center">
-                  <Shield className="w-6 h-6 text-[#1a5f2a]" />
-                </div>
+                <Shield className="w-10 h-10 text-emerald-600" />
               </div>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-5 h-5 text-[#1a5f2a] shrink-0" />
-                  Inscripción RETC automatizada
+              <ul className="space-y-3 text-slate-600 dark:text-slate-400 mb-6">
+                <li className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                  <span>Inscripción RETC automatizada</span>
                 </li>
-                <li className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-5 h-5 text-[#1a5f2a] shrink-0" />
-                  Declaración anual de embalajes
+                <li className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                  <span>Declaraciones anuales preprocesadas</span>
                 </li>
-                <li className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-5 h-5 text-[#1a5f2a] shrink-0" />
-                  Trazabilidad completa
+                <li className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                  <span>Certificado oficial con QR verificable</span>
                 </li>
               </ul>
-              <button
+              <Button 
+                variant="outline" 
                 onClick={() => openExtract('ley20920')}
-                className="text-[#1a5f2a] hover:text-[#145023] flex items-center gap-2 font-medium text-sm"
-                data-testid="button-extract-ley-20920"
+                className="w-full border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/50"
+                data-testid="button-view-ley-20920"
               >
-                <FileText className="w-4 h-4" />
-                Ver extracto de la ley
-              </button>
-            </div>
+                Ver extracto normativo
+              </Button>
+            </motion.div>
 
-            <div
-              className="bg-white dark:bg-slate-900 rounded-xl p-8 border border-slate-200 dark:border-slate-700"
+            <motion.div
+              className="bg-gradient-to-br from-amber-50 to-white dark:from-amber-950/30 dark:to-slate-900 rounded-2xl p-8 lg:p-10 border border-amber-200/50 dark:border-amber-800/50"
               data-testid="card-copper-mark"
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
             >
               <div className="flex items-start justify-between mb-6">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Copper Mark 2026</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Producción Responsable de Cobre</p>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Copper Mark 2026</h3>
+                  <p className="text-slate-600 dark:text-slate-400">Producción Responsable de Cobre</p>
                 </div>
-                <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
-                  <Award className="w-6 h-6 text-amber-600" />
-                </div>
+                <Award className="w-10 h-10 text-amber-600" />
               </div>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-5 h-5 text-amber-600 shrink-0" />
-                  Criterios ESG verificados
+              <ul className="space-y-3 text-slate-600 dark:text-slate-400 mb-6">
+                <li className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <span>Criterios ESG integrados</span>
                 </li>
-                <li className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-5 h-5 text-amber-600 shrink-0" />
-                  Economía circular
+                <li className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <span>Trazabilidad completa de proveedores</span>
                 </li>
-                <li className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-5 h-5 text-amber-600 shrink-0" />
-                  Requisitos 2026
+                <li className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <span>Preparado para requisitos 2026</span>
                 </li>
               </ul>
-              <button
+              <Button 
+                variant="outline" 
                 onClick={() => openExtract('copperMark')}
-                className="text-amber-600 hover:text-amber-700 flex items-center gap-2 font-medium text-sm"
-                data-testid="button-extract-copper-mark"
+                className="w-full border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/50"
+                data-testid="button-view-copper-mark"
               >
-                <FileText className="w-4 h-4" />
                 Ver criterios Copper Mark
-              </button>
-            </div>
+              </Button>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Pricing - Chile/Peru */}
-      <section id="precios" className="py-20 bg-slate-50 dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+      {/* Pricing Section */}
+      <section id="precios" className="py-24 lg:py-32 bg-slate-50 dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div 
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6">
               Precios por País
             </h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400">
-              Operación dual Chile y Perú
+            <p className="text-xl text-slate-600 dark:text-slate-400">
+              Adaptado a regulaciones locales de Chile y Perú
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* Chile */}
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 border-[#1a5f2a]" data-testid="card-pricing-chile">
-              <div className="flex items-center gap-3 mb-6">
-                <Globe className="w-6 h-6 text-[#1a5f2a]" />
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Chile</h3>
+            <motion.div
+              className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-lg"
+              data-testid="pricing-chile"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="bg-gradient-to-r from-emerald-600 to-emerald-500 p-6 text-white text-center">
+                <Globe className="w-8 h-8 mx-auto mb-3" />
+                <h3 className="text-2xl font-bold">Chile</h3>
+                <p className="text-emerald-100">Ley 20.920 / RETC</p>
               </div>
-              <div className="mb-6">
-                <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Acreditación REP Base</div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-slate-900 dark:text-white">15 UF</span>
-                  <span className="text-slate-500">inicial</span>
+              <div className="p-8">
+                <div className="text-center mb-8">
+                  <div className="text-sm text-slate-500 dark:text-slate-400 mb-2">Desde</div>
+                  <div className="text-4xl font-bold text-slate-900 dark:text-white">15 UF</div>
+                  <div className="text-slate-500 dark:text-slate-400">inicial + 5 UF/mes</div>
                 </div>
-                <div className="text-slate-600 dark:text-slate-400">+ 5 UF/mes</div>
+                <ul className="space-y-4 mb-8">
+                  {["Acreditación REP completa", "Inscripción RETC", "Certificado oficial", "Soporte en español"].map((item) => (
+                    <li key={item} className="flex items-center gap-3 text-slate-600 dark:text-slate-400">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/solicitar-certificacion?pais=chile">
+                  <Button className="w-full bg-emerald-600 hover:bg-emerald-700" data-testid="button-pricing-chile">
+                    Comenzar en Chile
+                  </Button>
+                </Link>
               </div>
-              <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
-                <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Add-on Sostenibilidad</div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-xl font-bold text-[#1a5f2a]">+8 UF</span>
-                  <span className="text-slate-500">inicial + 2 UF/mes</span>
-                </div>
-              </div>
-            </div>
+            </motion.div>
 
             {/* Peru */}
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-200 dark:border-slate-700" data-testid="card-pricing-peru">
-              <div className="flex items-center gap-3 mb-6">
-                <Globe className="w-6 h-6 text-red-600" />
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Perú</h3>
+            <motion.div
+              className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-lg"
+              data-testid="pricing-peru"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="bg-gradient-to-r from-red-600 to-red-500 p-6 text-white text-center">
+                <Globe className="w-8 h-8 mx-auto mb-3" />
+                <h3 className="text-2xl font-bold">Perú</h3>
+                <p className="text-red-100">Regulación Ambiental</p>
               </div>
-              <div className="mb-6">
-                <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Acreditación REP Base</div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-slate-900 dark:text-white">500 PEN</span>
-                  <span className="text-slate-500">inicial</span>
+              <div className="p-8">
+                <div className="text-center mb-8">
+                  <div className="text-sm text-slate-500 dark:text-slate-400 mb-2">Desde</div>
+                  <div className="text-4xl font-bold text-slate-900 dark:text-white">500 PEN</div>
+                  <div className="text-slate-500 dark:text-slate-400">inicial + 150 PEN/mes</div>
                 </div>
-                <div className="text-slate-600 dark:text-slate-400">+ 150 PEN/mes</div>
+                <ul className="space-y-4 mb-8">
+                  {["Acreditación REP completa", "Registro ambiental", "Certificado oficial", "Soporte en español"].map((item) => (
+                    <li key={item} className="flex items-center gap-3 text-slate-600 dark:text-slate-400">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/solicitar-certificacion?pais=peru">
+                  <Button className="w-full bg-red-600 hover:bg-red-700 text-white" data-testid="button-pricing-peru">
+                    Comenzar en Perú
+                  </Button>
+                </Link>
               </div>
-              <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
-                <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Add-on Sostenibilidad</div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-xl font-bold text-red-600">+300 PEN</span>
-                  <span className="text-slate-500">inicial + 75 PEN/mes</span>
-                </div>
-              </div>
-            </div>
+            </motion.div>
           </div>
 
-          <div className="text-center mt-10">
-            <Link href="/solicitar-certificacion">
-              <Button size="lg" className="bg-[#1a5f2a] hover:bg-[#145023] text-white" data-testid="button-cta-pricing">
-                Comenzar Acreditación
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-          </div>
+          <p className="text-center text-slate-500 dark:text-slate-400 mt-8">
+            +8 UF (Chile) o +300 PEN (Perú) para módulo de Sostenibilidad ESG
+          </p>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 lg:py-32 bg-gradient-to-br from-emerald-600 to-emerald-700 dark:from-emerald-800 dark:to-emerald-900">
+        <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">
+              ¿Listo para certificarte?
+            </h2>
+            <p className="text-xl text-emerald-100 mb-10 max-w-2xl mx-auto">
+              Únete a más de 500 proveedores que ya venden a las principales mineras con acreditación REP oficial
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/solicitar-certificacion">
+                <Button 
+                  size="lg" 
+                  className="bg-white text-emerald-700 hover:bg-emerald-50 text-lg px-8 py-6 shadow-xl"
+                  data-testid="button-cta-final"
+                >
+                  Solicitar Acreditación
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/contacto">
+                <Button 
+                  size="lg" 
+                  variant="outline"
+                  className="border-2 border-white text-white hover:bg-white/10 text-lg px-8 py-6"
+                  data-testid="button-contact-sales"
+                >
+                  Contactar Ventas
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer id="contacto" className="bg-slate-900 dark:bg-black text-white py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-4 gap-10 mb-12">
+      <footer id="contacto" className="bg-slate-900 dark:bg-slate-950 text-slate-400 py-16">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-12 mb-12">
             {/* Brand */}
-            <div>
+            <div className="md:col-span-1">
               <img
                 src="/sicrep-logo.png"
                 alt="SICREP"
-                className="h-10 w-auto mb-4"
+                className="h-10 w-auto mb-4 brightness-200"
                 data-testid="img-sicrep-logo-footer"
               />
-              <p className="text-slate-400 text-sm leading-relaxed">
-                Sistema Integral de Acreditación REP y Certificación de Sostenibilidad para proveedores locales.
+              <p className="text-sm leading-relaxed">
+                Sistema Integral de Acreditación REP y Certificación de Sostenibilidad para proveedores locales del sector minero.
               </p>
             </div>
 
             {/* Services */}
             <div>
               <h4 className="font-semibold text-white mb-4">Servicios</h4>
-              <ul className="space-y-2 text-sm text-slate-400">
-                <li><a href="#" className="hover:text-white transition-colors" data-testid="link-footer-acreditacion">Acreditación REP</a></li>
-                <li><a href="#" className="hover:text-white transition-colors" data-testid="link-footer-sostenibilidad">Sostenibilidad ESG</a></li>
-                <li><a href="#" className="hover:text-white transition-colors" data-testid="link-footer-trazabilidad">Trazabilidad Blockchain</a></li>
-                <li><a href="#" className="hover:text-white transition-colors" data-testid="link-footer-reportes">Reportes RETC</a></li>
+              <ul className="space-y-3 text-sm">
+                <li><a href="#servicios" className="hover:text-white transition-colors" data-testid="link-footer-acreditacion">Acreditación REP</a></li>
+                <li><a href="#servicios" className="hover:text-white transition-colors" data-testid="link-footer-esg">Sostenibilidad ESG</a></li>
+                <li><a href="#servicios" className="hover:text-white transition-colors" data-testid="link-footer-blockchain">Trazabilidad Blockchain</a></li>
+                <li><a href="#servicios" className="hover:text-white transition-colors" data-testid="link-footer-retc">Reportes RETC</a></li>
               </ul>
             </div>
 
-            {/* Legal */}
+            {/* Regulatory */}
             <div>
-              <h4 className="font-semibold text-white mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-slate-400">
-                <li><a href="#" className="hover:text-white transition-colors" data-testid="link-footer-terminos">Términos de Servicio</a></li>
-                <li><a href="#" className="hover:text-white transition-colors" data-testid="link-footer-privacidad">Política de Privacidad</a></li>
-                <li><a href="https://www.bcn.cl/leychile/navegar?idNorma=1090894" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-footer-ley20920">Ley 20.920</a></li>
-                <li><a href="https://coppermark.org" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-footer-coppermark">Copper Mark</a></li>
+              <h4 className="font-semibold text-white mb-4">Normativa</h4>
+              <ul className="space-y-3 text-sm">
+                <li><a href="#normativa" className="hover:text-white transition-colors" data-testid="link-footer-ley20920">Ley 20.920</a></li>
+                <li><a href="#normativa" className="hover:text-white transition-colors" data-testid="link-footer-retc-chile">RETC Chile</a></li>
+                <li><a href="#normativa" className="hover:text-white transition-colors" data-testid="link-footer-copper-mark">Copper Mark 2026</a></li>
+                <li><a href="#normativa" className="hover:text-white transition-colors" data-testid="link-footer-iso">ISO 14001</a></li>
               </ul>
             </div>
 
             {/* Contact */}
             <div>
               <h4 className="font-semibold text-white mb-4">Contacto</h4>
-              <ul className="space-y-3 text-sm text-slate-400">
-                <li className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  <a href="mailto:acreditacion@sicrep.com" className="hover:text-white transition-colors" data-testid="link-footer-email">acreditacion@sicrep.com</a>
+              <ul className="space-y-3 text-sm">
+                <li className="flex items-center gap-3">
+                  <Mail className="w-4 h-4 text-emerald-500" />
+                  <a href="mailto:acreditacion@sicrep.com" className="hover:text-white transition-colors" data-testid="link-footer-email">
+                    acreditacion@sicrep.com
+                  </a>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Phone className="w-4 h-4" />
+                <li className="flex items-center gap-3" data-testid="text-footer-phone">
+                  <Phone className="w-4 h-4 text-emerald-500" />
                   <span>+56 2 2345 6789</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 mt-0.5" />
+                <li className="flex items-center gap-3" data-testid="text-footer-location">
+                  <MapPin className="w-4 h-4 text-emerald-500" />
                   <span>Santiago, Chile</span>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-slate-500">
-              © 2025 SICREP. Todos los derechos reservados.
-            </p>
-            <div className="flex items-center gap-4 text-sm text-slate-500">
-              <span>Chile</span>
-              <span>•</span>
-              <span>Perú</span>
+          <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-sm" data-testid="text-footer-copyright">© 2024 SICREP. Todos los derechos reservados.</p>
+            <div className="flex gap-6 text-sm">
+              <a href="#" className="hover:text-white transition-colors" data-testid="link-footer-terms">Términos de Uso</a>
+              <a href="#" className="hover:text-white transition-colors" data-testid="link-footer-privacy">Política de Privacidad</a>
             </div>
           </div>
         </div>
@@ -597,34 +729,30 @@ export function LandingHero() {
 
       {/* Regulatory Extract Dialog */}
       <Dialog open={!!selectedExtract} onOpenChange={() => setSelectedExtract(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="dialog-extract">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white" data-testid="dialog-extract-title">
-              {currentExtract?.title}
-            </DialogTitle>
-            <DialogDescription className="sr-only">
-              Extracto normativo oficial
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-4">
-            <pre className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-4 rounded-lg font-mono leading-relaxed" data-testid="dialog-extract-content">
-              {currentExtract?.extract}
-            </pre>
-            {currentExtract?.url && (
+            <DialogTitle className="text-xl">{currentExtract?.title}</DialogTitle>
+            <DialogDescription>
               <a
-                href={currentExtract.url}
+                href={currentExtract?.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 mt-4 text-[#1a5f2a] hover:text-[#145023] font-medium text-sm"
-                data-testid="link-extract-source"
+                className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                data-testid="link-dialog-official-doc"
               >
-                <FileText className="w-4 h-4" />
-                Ver documento oficial
+                Ver documento oficial completo →
               </a>
-            )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 p-6 bg-slate-50 dark:bg-slate-900 rounded-lg">
+            <pre className="text-sm whitespace-pre-wrap font-mono text-slate-700 dark:text-slate-300">
+              {currentExtract?.extract}
+            </pre>
           </div>
         </DialogContent>
       </Dialog>
     </div>
   )
 }
+
+export default LandingHero
