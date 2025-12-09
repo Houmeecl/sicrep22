@@ -136,12 +136,15 @@ export function LandingContent() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-12">
-          <Card className="border-primary/20 bg-primary/5">
-            <CardHeader>
-              <Shield className="w-10 h-10 text-primary mb-2" />
-              <CardTitle className="text-xl">Certificado REP Oficial</CardTitle>
+          <Card className="card-hover glass border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/20 transition-all duration-500" />
+            <CardHeader className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center mb-2 group-hover:bg-primary/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Shield className="w-6 h-6 text-primary" />
+              </div>
+              <CardTitle className="text-xl group-hover:text-primary transition-colors">Certificado REP Oficial</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
@@ -163,12 +166,15 @@ export function LandingContent() {
             </CardContent>
           </Card>
 
-          <Card className="border-chart-3/20 bg-chart-3/5">
-            <CardHeader>
-              <Blocks className="w-10 h-10 text-chart-3 mb-2" />
-              <CardTitle className="text-xl">Trazabilidad Blockchain</CardTitle>
+          <Card className="card-hover glass border-chart-3/30 bg-gradient-to-br from-chart-3/10 to-chart-3/5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-chart-3/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-chart-3/20 transition-all duration-500" />
+            <CardHeader className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-chart-3/20 flex items-center justify-center mb-2 group-hover:bg-chart-3/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Blocks className="w-6 h-6 text-chart-3" />
+              </div>
+              <CardTitle className="text-xl group-hover:text-chart-3 transition-colors">Trazabilidad Blockchain</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 text-chart-3 mt-0.5 flex-shrink-0" />
@@ -190,12 +196,15 @@ export function LandingContent() {
             </CardContent>
           </Card>
 
-          <Card className="border-chart-2/20 bg-chart-2/5">
-            <CardHeader>
-              <Leaf className="w-10 h-10 text-chart-2 mb-2" />
-              <CardTitle className="text-xl">Reportes ESG Automáticos</CardTitle>
+          <Card className="card-hover glass border-chart-2/30 bg-gradient-to-br from-chart-2/10 to-chart-2/5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-chart-2/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-chart-2/20 transition-all duration-500" />
+            <CardHeader className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-chart-2/20 flex items-center justify-center mb-2 group-hover:bg-chart-2/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Leaf className="w-6 h-6 text-chart-2" />
+              </div>
+              <CardTitle className="text-xl group-hover:text-chart-2 transition-colors">Reportes ESG Automáticos</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 text-chart-2 mt-0.5 flex-shrink-0" />
@@ -217,12 +226,15 @@ export function LandingContent() {
             </CardContent>
           </Card>
 
-          <Card className="border-blue-500/20 bg-blue-500/5">
-            <CardHeader>
-              <Globe className="w-10 h-10 text-blue-500 mb-2" />
-              <CardTitle className="text-xl">Alineación ODS ONU</CardTitle>
+          <Card className="card-hover glass border-blue-500/30 bg-gradient-to-br from-blue-500/10 to-blue-500/5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-blue-500/20 transition-all duration-500" />
+            <CardHeader className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-2 group-hover:bg-blue-500/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Globe className="w-6 h-6 text-blue-500" />
+              </div>
+              <CardTitle className="text-xl group-hover:text-blue-500 transition-colors">Alineación ODS ONU</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
@@ -244,12 +256,15 @@ export function LandingContent() {
             </CardContent>
           </Card>
 
-          <Card className="border-orange-500/20 bg-orange-500/5">
-            <CardHeader>
-              <Target className="w-10 h-10 text-orange-500 mb-2" />
-              <CardTitle className="text-xl">Copper Mark Compliance</CardTitle>
+          <Card className="card-hover glass border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-orange-500/5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-orange-500/20 transition-all duration-500" />
+            <CardHeader className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-2 group-hover:bg-orange-500/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Target className="w-6 h-6 text-orange-500" />
+              </div>
+              <CardTitle className="text-xl group-hover:text-orange-500 transition-colors">Copper Mark Compliance</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
@@ -271,12 +286,15 @@ export function LandingContent() {
             </CardContent>
           </Card>
 
-          <Card className="border-chart-1/20 bg-chart-1/5">
-            <CardHeader>
-              <Award className="w-10 h-10 text-chart-1 mb-2" />
-              <CardTitle className="text-xl">Certificados ISO</CardTitle>
+          <Card className="card-hover glass border-chart-1/30 bg-gradient-to-br from-chart-1/10 to-chart-1/5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-chart-1/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-chart-1/20 transition-all duration-500" />
+            <CardHeader className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-chart-1/20 flex items-center justify-center mb-2 group-hover:bg-chart-1/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Award className="w-6 h-6 text-chart-1" />
+              </div>
+              <CardTitle className="text-xl group-hover:text-chart-1 transition-colors">Certificados ISO</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 text-chart-1 mt-0.5 flex-shrink-0" />
@@ -300,16 +318,19 @@ export function LandingContent() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 mb-16">
-          <Card className="bg-gradient-to-br from-chart-3/20 to-primary/20 border-chart-3/40">
-            <CardContent className="p-8">
-              <Blocks className="w-12 h-12 text-chart-3 mb-4" />
-              <h3 className="text-2xl font-bold mb-3">Conoce el Monitoreo Blockchain</h3>
-              <p className="text-muted-foreground mb-6">
+          <Card className="card-hover glass bg-gradient-to-br from-chart-3/20 to-primary/20 border-chart-3/40 relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-br from-chart-3/10 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardContent className="p-8 relative z-10">
+              <div className="w-16 h-16 rounded-2xl bg-chart-3/20 flex items-center justify-center mb-4 group-hover:bg-chart-3/30 transition-all duration-300 group-hover:scale-110">
+                <Blocks className="w-8 h-8 text-chart-3" />
+              </div>
+              <h3 className="text-2xl font-bold mb-3 group-hover:text-chart-3 transition-colors">Conoce el Monitoreo Blockchain</h3>
+              <p className="text-muted-foreground mb-6 group-hover:text-foreground/80 transition-colors">
                 Descubre cómo registramos cada certificado y despacho en blockchain
                 para garantizar trazabilidad inmutable y verificación instantánea.
               </p>
               <Link href="/traceability">
-                <Button size="lg" variant="outline" className="w-full" data-testid="button-blockchain">
+                <Button size="lg" variant="outline" className="w-full transition-all duration-300 hover:scale-105" data-testid="button-blockchain">
                   <Blocks className="w-4 h-4 mr-2" />
                   Ver Trazabilidad Blockchain
                 </Button>
@@ -317,16 +338,19 @@ export function LandingContent() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-primary/20 to-chart-2/20 border-primary/40">
-            <CardContent className="p-8">
-              <Download className="w-12 h-12 text-primary mb-4" />
-              <h3 className="text-2xl font-bold mb-3">Descarga Certificados de Muestra</h3>
-              <p className="text-muted-foreground mb-6">
+          <Card className="card-hover glass bg-gradient-to-br from-primary/20 to-chart-2/20 border-primary/40 relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-chart-2/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardContent className="p-8 relative z-10">
+              <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/30 transition-all duration-300 group-hover:scale-110">
+                <Download className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">Descarga Certificados de Muestra</h3>
+              <p className="text-muted-foreground mb-6 group-hover:text-foreground/80 transition-colors">
                 Revisa ejemplos reales de los 8 tipos de documentos PDF que generamos
                 automáticamente con tu acreditación.
               </p>
               <a href="#certificados-muestra">
-                <Button size="lg" className="w-full bg-primary" data-testid="button-samples">
+                <Button size="lg" className="btn-glow w-full bg-primary transition-all duration-300 hover:scale-105" data-testid="button-samples">
                   <Download className="w-4 h-4 mr-2" />
                   Ver Certificados de Muestra
                 </Button>
@@ -402,11 +426,13 @@ export function LandingContent() {
           </div>
 
           <div className="max-w-2xl mx-auto mb-8">
-            <Card className="border-primary border-4 shadow-2xl relative">
-              <div className="absolute -top-5 left-1/2 -translate-x-1/2">
-                <Badge className="bg-primary text-primary-foreground px-6 py-2 text-base">Todo Incluido</Badge>
+            <Card className="card-hover glass border-primary border-4 shadow-2xl glow relative overflow-hidden group">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-chart-2/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute shimmer opacity-0 group-hover:opacity-100" />
+              <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-20">
+                <Badge className="bg-gradient-to-r from-primary to-chart-2 text-primary-foreground px-6 py-2 text-base shadow-lg hover:scale-110 transition-transform duration-300">Todo Incluido</Badge>
               </div>
-              <CardHeader className="text-center pb-8 pt-12">
+              <CardHeader className="text-center pb-8 pt-12 relative z-10">
                 <CardTitle className="text-3xl mb-3">Servicio de Acreditación SICREP</CardTitle>
                 <CardDescription className="text-base">Certificación completa + Monitoreo + Sellos NFC</CardDescription>
                 <div className="mt-6">
@@ -475,7 +501,7 @@ export function LandingContent() {
                 </div>
 
                 <Link href="/solicitar-certificacion">
-                  <Button size="lg" className="w-full text-lg py-6 bg-primary" data-testid="button-start-certification-main">
+                  <Button size="lg" className="btn-glow w-full text-lg py-6 bg-gradient-to-r from-primary to-chart-2 hover:from-primary/90 hover:to-chart-2/90 transition-all duration-300 hover:scale-105 shadow-xl hover:shadow-2xl" data-testid="button-start-certification-main">
                     <Shield className="w-5 h-5 mr-2" />
                     Solicitar Acreditación Ahora
                   </Button>
@@ -991,15 +1017,16 @@ export function LandingContent() {
           </div>
 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 mb-8">
-            <Card className="group hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-primary/50">
-              <CardHeader className="text-center">
-                <div className="w-20 h-20 rounded-2xl bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center mx-auto mb-4 transition-colors">
+            <Card className="card-hover glass border-2 border-primary/30 hover:border-primary/60 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/20 transition-all duration-500" />
+              <CardHeader className="text-center relative z-10">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 group-hover:from-primary/40 group-hover:to-primary/20 flex items-center justify-center mx-auto mb-4 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
                   <Award className="w-12 h-12 text-primary" />
                 </div>
-                <CardTitle className="text-xl mb-2">Certificado REP Oficial</CardTitle>
+                <CardTitle className="text-xl mb-2 group-hover:text-primary transition-colors">Certificado REP Oficial</CardTitle>
                 <CardDescription className="text-sm">Acreditación oficial según Ley 20.920</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 <ul className="text-sm space-y-2 text-muted-foreground mb-4">
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
@@ -1018,7 +1045,7 @@ export function LandingContent() {
                     Vigencia 1 año
                   </li>
                 </ul>
-                <Button variant="default" className="w-full bg-primary hover:bg-primary/90" asChild>
+                <Button variant="default" className="w-full bg-gradient-to-r from-primary to-chart-2 hover:from-primary/90 hover:to-chart-2/90 transition-all duration-300 hover:scale-105" asChild>
                   <a href="/prueba/01-certificado-rep-oficial.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Descargar Muestra
@@ -1027,15 +1054,16 @@ export function LandingContent() {
               </CardContent>
             </Card>
 
-            <Card className="group hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-chart-2/50">
-              <CardHeader className="text-center">
-                <div className="w-20 h-20 rounded-2xl bg-chart-2/10 group-hover:bg-chart-2/20 flex items-center justify-center mx-auto mb-4 transition-colors">
+            <Card className="card-hover glass border-2 border-chart-2/30 hover:border-chart-2/60 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-chart-2/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-chart-2/20 transition-all duration-500" />
+              <CardHeader className="text-center relative z-10">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-chart-2/20 to-chart-2/10 group-hover:from-chart-2/40 group-hover:to-chart-2/20 flex items-center justify-center mx-auto mb-4 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
                   <FileCheck className="w-12 h-12 text-chart-2" />
                 </div>
-                <CardTitle className="text-xl mb-2">Reporte de Evaluación</CardTitle>
+                <CardTitle className="text-xl mb-2 group-hover:text-chart-2 transition-colors">Reporte de Evaluación</CardTitle>
                 <CardDescription className="text-sm">Informe técnico detallado</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 <ul className="text-sm space-y-2 text-muted-foreground mb-4">
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-chart-2 flex-shrink-0" />
@@ -1054,7 +1082,7 @@ export function LandingContent() {
                     Trazabilidad completa
                   </li>
                 </ul>
-                <Button variant="default" className="w-full bg-chart-2 hover:bg-chart-2/90" asChild>
+                <Button variant="default" className="w-full bg-gradient-to-r from-chart-2 to-chart-1 hover:from-chart-2/90 hover:to-chart-1/90 transition-all duration-300 hover:scale-105" asChild>
                   <a href="/prueba/07-reporte-evaluacion.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Descargar Muestra
@@ -1063,15 +1091,16 @@ export function LandingContent() {
               </CardContent>
             </Card>
 
-            <Card className="group hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-chart-1/50">
-              <CardHeader className="text-center">
-                <div className="w-20 h-20 rounded-2xl bg-chart-1/10 group-hover:bg-chart-1/20 flex items-center justify-center mx-auto mb-4 transition-colors">
+            <Card className="card-hover glass border-2 border-chart-1/30 hover:border-chart-1/60 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-chart-1/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-chart-1/20 transition-all duration-500" />
+              <CardHeader className="text-center relative z-10">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-chart-1/20 to-chart-1/10 group-hover:from-chart-1/40 group-hover:to-chart-1/20 flex items-center justify-center mx-auto mb-4 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
                   <Leaf className="w-12 h-12 text-chart-1" />
                 </div>
-                <CardTitle className="text-xl mb-2">Reporte ESG</CardTitle>
+                <CardTitle className="text-xl mb-2 group-hover:text-chart-1 transition-colors">Reporte ESG</CardTitle>
                 <CardDescription className="text-sm">Métricas ambientales y sostenibilidad</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 <ul className="text-sm space-y-2 text-muted-foreground mb-4">
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-chart-1 flex-shrink-0" />
@@ -1090,7 +1119,7 @@ export function LandingContent() {
                     Gráficos de impacto
                   </li>
                 </ul>
-                <Button variant="default" className="w-full bg-chart-1 hover:bg-chart-1/90" asChild>
+                <Button variant="default" className="w-full bg-gradient-to-r from-chart-1 to-chart-2 hover:from-chart-1/90 hover:to-chart-2/90 transition-all duration-300 hover:scale-105" asChild>
                   <a href="/prueba/03-informe-esg-huella-carbono.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Descargar Muestra
@@ -1099,15 +1128,16 @@ export function LandingContent() {
               </CardContent>
             </Card>
 
-            <Card className="group hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-chart-3/50">
-              <CardHeader className="text-center">
-                <div className="w-20 h-20 rounded-2xl bg-chart-3/10 group-hover:bg-chart-3/20 flex items-center justify-center mx-auto mb-4 transition-colors">
+            <Card className="card-hover glass border-2 border-chart-3/30 hover:border-chart-3/60 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-chart-3/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-chart-3/20 transition-all duration-500" />
+              <CardHeader className="text-center relative z-10">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-chart-3/20 to-chart-3/10 group-hover:from-chart-3/40 group-hover:to-chart-3/20 flex items-center justify-center mx-auto mb-4 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
                   <Shield className="w-12 h-12 text-chart-3" />
                 </div>
-                <CardTitle className="text-xl mb-2">Certificado ISO</CardTitle>
+                <CardTitle className="text-xl mb-2 group-hover:text-chart-3 transition-colors">Certificado ISO</CardTitle>
                 <CardDescription className="text-sm">Conformidad ISO 9001/14001</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 <ul className="text-sm space-y-2 text-muted-foreground mb-4">
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-chart-3 flex-shrink-0" />
@@ -1126,7 +1156,7 @@ export function LandingContent() {
                     Plan de mejora
                   </li>
                 </ul>
-                <Button variant="default" className="w-full bg-chart-3 hover:bg-chart-3/90" asChild>
+                <Button variant="default" className="w-full bg-gradient-to-r from-chart-3 to-primary hover:from-chart-3/90 hover:to-primary/90 transition-all duration-300 hover:scale-105" asChild>
                   <a href="/prueba/04-certificado-iso-auditoria.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
                     Descargar Muestra
@@ -1267,7 +1297,7 @@ export function LandingContent() {
             y venden a las principales mineras de Chile.
           </p>
           <Link href="/solicitar-certificacion">
-            <Button size="lg" className="text-lg px-10 py-6 bg-primary" data-testid="button-final-cta">
+            <Button size="lg" className="btn-glow text-lg px-10 py-6 bg-gradient-to-r from-primary to-chart-2 hover:from-primary/90 hover:to-chart-2/90 transition-all duration-300 hover:scale-110 hover:-translate-y-1 shadow-2xl shadow-primary/50 hover:shadow-primary/70" data-testid="button-final-cta">
               <Shield className="w-5 h-5 mr-2" />
               Solicitar Acreditación Ahora
             </Button>

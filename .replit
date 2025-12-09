@@ -11,76 +11,6 @@ deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]
 run = ["npm", "run", "start"]
 
-[[ports]]
-localPort = 5000
-externalPort = 80
-
-[[ports]]
-localPort = 5001
-
-[[ports]]
-localPort = 5002
-externalPort = 5173
-
-[[ports]]
-localPort = 33965
-externalPort = 9000
-
-[[ports]]
-localPort = 34301
-externalPort = 4200
-
-[[ports]]
-localPort = 35651
-externalPort = 8081
-
-[[ports]]
-localPort = 35783
-externalPort = 8000
-
-[[ports]]
-localPort = 36995
-externalPort = 6800
-
-[[ports]]
-localPort = 37139
-externalPort = 8099
-
-[[ports]]
-localPort = 37425
-externalPort = 8008
-
-[[ports]]
-localPort = 37997
-
-[[ports]]
-localPort = 38671
-externalPort = 6000
-
-[[ports]]
-localPort = 39145
-externalPort = 3003
-
-[[ports]]
-localPort = 40015
-externalPort = 8080
-
-[[ports]]
-localPort = 41031
-externalPort = 3000
-exposeLocalhost = true
-
-[[ports]]
-localPort = 41209
-
-[[ports]]
-localPort = 42933
-externalPort = 3002
-
-[[ports]]
-localPort = 45131
-externalPort = 3001
-
 [env]
 PORT = "5000"
 
@@ -102,8 +32,11 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
+args = "npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run start"
 
 [agent]
 integrations = ["javascript_database:1.0.0", "javascript_log_in_with_replit:1.0.0", "resend:1.0.0", "notion:1.0.0", "hubspot:1.0.0", "google-calendar:1.0.0", "javascript_openai_ai_integrations:1.0.0"]
@@ -122,3 +55,7 @@ EMAIL_SERVICE = "console"
 EMAIL_FROM = "acreditacion@sicrep.com"
 EMAIL_FROM_NAME = "SICREP"
 APP_URL = "https://sicrep.com"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
