@@ -85,6 +85,20 @@ export const certificationRequestStatusEnum = pgEnum("certification_request_stat
   "rejected"
 ]);
 
+export const certificationTypeEnum = pgEnum("certification_type", [
+  "initial",           // Certificación inicial completa
+  "monthly_renewal"    // Renovación mensual simplificada
+]);
+
+export const documentRequestStatusEnum = pgEnum("document_request_status", [
+  "pending",          // Documento solicitado, esperando subida
+  "uploaded",         // Documento subido por proveedor
+  "under_review",     // En revisión por evaluador
+  "approved",         // Documento aprobado
+  "rejected",         // Documento rechazado, requiere re-subida
+  "not_required"      // Documento ya no es requerido
+]);
+
 // Companies table
 export const companies = pgTable("companies", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -163,6 +177,9 @@ export const certifications = pgTable("certifications", {
   code: text("code").notNull().unique(),
   providerId: varchar("provider_id").notNull().references(() => providers.id),
   cpsId: varchar("cps_id").notNull().references(() => cpsCatalog.id),
+  module: text("module").notNull().default("rep"), // 'rep', 'packaging', 'cps', 'shipments', 'esg', etc.
+  certificationType: certificationTypeEnum("certification_type").notNull().default("initial"), // initial o monthly_renewal
+  parentCertificationId: varchar("parent_certification_id").references(() => certifications.id), // Para certificaciones mensuales
   status: text("status").notNull().default("draft"),
   currentPhase: text("current_phase"),
   scoreDocumentales: integer("score_documentales").default(0),
@@ -240,6 +257,31 @@ export const activityLog = pgTable("activity_log", {
   relatedId: text("related_id"),
   status: text("status").notNull().default("info"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Document Requests table - Solicitud y tracking de documentos por certificación
+export const documentRequests = pgTable("document_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  certificationId: varchar("certification_id").notNull().references(() => certifications.id),
+  documentType: text("document_type").notNull(), // 'rut', 'factura', 'guia_despacho', 'plano_empaque', etc.
+  documentName: text("document_name").notNull(), // Nombre descriptivo del documento
+  description: text("description"), // Descripción detallada de qué se requiere
+  phase: text("phase").notNull(), // Fase en la que se solicita: 'solicitud_inicial', 'revision_documental', etc.
+  isRequired: boolean("is_required").notNull().default(true), // Si es obligatorio u opcional
+  status: documentRequestStatusEnum("status").notNull().default("pending"),
+  fileUrl: text("file_url"), // URL del archivo subido
+  fileName: text("file_name"), // Nombre del archivo subido
+  fileSize: integer("file_size"), // Tamaño en bytes
+  uploadedBy: varchar("uploaded_by").references(() => users.id), // Usuario que subió el documento
+  uploadedAt: timestamp("uploaded_at"), // Fecha de subida
+  reviewedBy: varchar("reviewed_by").references(() => users.id), // Usuario que revisó el documento
+  reviewedAt: timestamp("reviewed_at"), // Fecha de revisión
+  reviewNotes: text("review_notes"), // Notas del revisor (por qué se aprobó/rechazó)
+  dueDate: timestamp("due_date"), // Fecha límite para subir el documento
+  requestedBy: varchar("requested_by").notNull().references(() => users.id), // Usuario que solicitó el documento
+  requestedAt: timestamp("requested_at").notNull().defaultNow(), // Fecha de solicitud
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 // Shipments table - Despachos certificados
@@ -749,3 +791,14 @@ export type UserCourseEnrollment = typeof userCourseEnrollments.$inferSelect;
 
 export type InsertLessonProgress = z.infer<typeof insertLessonProgressSchema>;
 export type LessonProgress = typeof lessonProgress.$inferSelect;
+
+// Document Requests schemas
+export const insertDocumentRequestSchema = createInsertSchema(documentRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  requestedAt: true,
+});
+
+export type InsertDocumentRequest = z.infer<typeof insertDocumentRequestSchema>;
+export type DocumentRequest = typeof documentRequests.$inferSelect;
