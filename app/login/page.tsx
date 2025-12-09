@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { motion } from 'framer-motion'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/app/components/ui/card'
 import { Button } from '@/app/components/ui/button'
 import { Input } from '@/app/components/ui/input'
@@ -10,6 +11,7 @@ import { Label } from '@/app/components/ui/label'
 import { Checkbox } from '@/app/components/ui/checkbox'
 import { useAuth } from '@/app/lib/auth'
 import { getSelectedCountry, getCountryConfig, getTranslations, getDashboardForRole } from '@/app/lib/countryContext'
+import { Loader2 } from 'lucide-react'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -95,110 +97,141 @@ export default function LoginPage() {
       </div>
 
       <div className="flex-1 flex items-center justify-center p-8 bg-background">
-        <div className="w-full max-w-md space-y-8">
-          <div className="flex justify-center mb-8">
-            <Image 
-              src="/sicrep-logo.png" 
-              alt="SICREP Logo" 
+        <motion.div
+          className="w-full max-w-md space-y-8"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <motion.div
+            className="flex justify-center mb-8"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.4 }}
+          >
+            <Image
+              src="/sicrep-logo.png"
+              alt="SICREP Logo"
               width={128}
               height={64}
               className="object-contain"
               priority
             />
-          </div>
+          </motion.div>
 
-          <Card className="border-2">
-            <CardHeader className="space-y-2">
-              <CardTitle className="text-2xl font-bold text-center">Iniciar Sesión</CardTitle>
-              <CardDescription className="text-center">
-                Ingresa tus credenciales para acceder
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {error && (
-                  <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md" data-testid="text-error">
-                    {error}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+          >
+            <Card className="border-2 shadow-xl">
+              <CardHeader className="space-y-2">
+                <CardTitle className="text-2xl font-bold text-center">Iniciar Sesión</CardTitle>
+                <CardDescription className="text-center">
+                  Ingresa tus credenciales para acceder
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {error && (
+                    <motion.div
+                      className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md"
+                      data-testid="text-error"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {error}
+                    </motion.div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Nombre de Usuario</Label>
+                    <Input
+                      id="username"
+                      type="text"
+                      placeholder="Ingresa tu nombre de usuario"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                      disabled={isLoading}
+                      data-testid="input-username"
+                      className="h-11 transition-all focus:scale-[1.02]"
+                    />
                   </div>
-                )}
 
-                <div className="space-y-2">
-                  <Label htmlFor="username">Nombre de Usuario</Label>
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="Ingresa tu nombre de usuario"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Contraseña</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="Ingresa tu contraseña"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      disabled={isLoading}
+                      data-testid="input-password"
+                      className="h-11 transition-all focus:scale-[1.02]"
+                    />
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="remember"
+                      checked={rememberMe}
+                      onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                      data-testid="checkbox-remember"
+                    />
+                    <Label
+                      htmlFor="remember"
+                      className="text-sm font-normal cursor-pointer"
+                    >
+                      Recordar Contraseña
+                    </Label>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="w-full h-11 relative overflow-hidden group"
                     disabled={isLoading}
-                    data-testid="input-username"
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password">Contraseña</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="Ingresa tu contraseña"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    disabled={isLoading}
-                    data-testid="input-password"
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <Checkbox 
-                    id="remember" 
-                    checked={rememberMe}
-                    onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-                    data-testid="checkbox-remember"
-                  />
-                  <Label 
-                    htmlFor="remember" 
-                    className="text-sm font-normal cursor-pointer"
+                    data-testid="button-submit"
                   >
-                    Recordar Contraseña
-                  </Label>
+                    <span className="relative z-10 flex items-center justify-center gap-2">
+                      {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                      {isLoading ? 'Ingresando...' : 'Ingresar'}
+                    </span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Button>
+
+                  <div className="text-center">
+                    <a
+                      href="#"
+                      className="text-sm text-primary hover:underline transition-colors"
+                      data-testid="link-forgot-password"
+                    >
+                      ¿Olvidaste tu contraseña?
+                    </a>
+                  </div>
+                </form>
+
+                <div className="mt-6 pt-6 border-t">
+                  <p className="text-xs text-center text-muted-foreground">
+                    Consulta el manual de plataforma para credenciales de acceso
+                  </p>
                 </div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-                <Button
-                  type="submit"
-                  className="w-full h-11"
-                  disabled={isLoading}
-                  data-testid="button-submit"
-                >
-                  {isLoading ? 'Ingresando...' : 'Ingresar'}
-                </Button>
-
-                <div className="text-center">
-                  <a 
-                    href="#" 
-                    className="text-sm text-primary hover:underline"
-                    data-testid="link-forgot-password"
-                  >
-                    ¿Olvidaste tu contraseña?
-                  </a>
-                </div>
-              </form>
-
-              <div className="mt-6 pt-6 border-t">
-                <p className="text-xs text-center text-muted-foreground">
-                  Consulta el manual de plataforma para credenciales de acceso
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <p className="text-center text-sm text-muted-foreground">
+          <motion.p
+            className="text-center text-sm text-muted-foreground"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
             © 2025 SICREP. Sistema Integral de Acreditación REP.
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
       </div>
     </div>
   )

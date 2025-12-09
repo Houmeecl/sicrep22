@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -81,37 +82,60 @@ export function AppBreadcrumbs() {
   return (
     <Breadcrumb data-testid="breadcrumbs">
       <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link href="/dashboard" data-testid="breadcrumb-home">
-              <Home className="w-4 h-4" />
-            </Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
+        <motion.div
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link
+                href="/dashboard"
+                data-testid="breadcrumb-home"
+                className="hover:bg-accent/50 p-1 rounded transition-all hover:scale-110"
+              >
+                <Home className="w-4 h-4" />
+              </Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+        </motion.div>
 
         {breadcrumbs.map((crumb, index) => {
           const isLast = index === breadcrumbs.length - 1;
           const path = crumb.parent as string;
 
           return (
-            <div key={path} className="flex items-center gap-2">
+            <motion.div
+              key={path}
+              className="flex items-center gap-2"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: index * 0.1 }}
+            >
               <BreadcrumbSeparator>
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
               </BreadcrumbSeparator>
               <BreadcrumbItem>
                 {isLast ? (
-                  <BreadcrumbPage data-testid={`breadcrumb-current`}>
+                  <BreadcrumbPage
+                    data-testid={`breadcrumb-current`}
+                    className="font-semibold text-foreground"
+                  >
                     {crumb.label}
                   </BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link href={path} data-testid={`breadcrumb-${path.replace('/', '')}`}>
+                    <Link
+                      href={path}
+                      data-testid={`breadcrumb-${path.replace('/', '')}`}
+                      className="hover:text-primary transition-colors hover:underline underline-offset-4"
+                    >
                       {crumb.label}
                     </Link>
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-            </div>
+            </motion.div>
           );
         })}
       </BreadcrumbList>
