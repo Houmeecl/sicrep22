@@ -5,16 +5,31 @@ import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { useAuth } from "@/app/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { 
-  Award, 
-  Package, 
-  Building2, 
-  TrendingUp, 
-  Bell, 
-  Calendar, 
+import { motion } from "framer-motion";
+import {
+  Award,
+  Package,
+  Building2,
+  TrendingUp,
+  Bell,
+  Calendar,
   FileText,
-  Activity 
+  Activity,
+  ArrowUpRight,
+  ArrowDownRight,
+  Loader2
 } from "lucide-react";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar
+} from 'recharts';
 
 interface StatsData {
   certifications: number;
@@ -31,14 +46,43 @@ interface ActivityItem {
   createdAt: string;
 }
 
+// Mock chart data - en producción esto vendría de la API
+const mockChartData = [
+  { mes: 'Ene', acreditaciones: 12, proveedores: 8 },
+  { mes: 'Feb', acreditaciones: 19, proveedores: 12 },
+  { mes: 'Mar', acreditaciones: 15, proveedores: 10 },
+  { mes: 'Abr', acreditaciones: 25, proveedores: 18 },
+  { mes: 'May', acreditaciones: 32, proveedores: 22 },
+  { mes: 'Jun', acreditaciones: 38, proveedores: 28 },
+];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { type: "spring", stiffness: 100 }
+  }
+};
+
 export default function DashboardPage() {
   const { user } = useAuth();
 
-  const { data: stats } = useQuery<StatsData>({
+  const { data: stats, isLoading: statsLoading } = useQuery<StatsData>({
     queryKey: ["/api/stats"],
   });
 
-  const { data: activities = [] } = useQuery<ActivityItem[]>({
+  const { data: activities = [], isLoading: activitiesLoading } = useQuery<ActivityItem[]>({
     queryKey: ["/api/activity"],
   });
 
@@ -48,28 +92,44 @@ export default function DashboardPage() {
       value: stats?.certifications ?? 0,
       icon: Award,
       trend: "+12%",
-      color: "text-primary",
+      trendUp: true,
+      color: "emerald",
+      bgGradient: "from-emerald-500/10 to-emerald-600/5",
+      iconBg: "bg-emerald-500/10",
+      iconColor: "text-emerald-600 dark:text-emerald-400",
     },
     {
       title: "Proveedores",
       value: stats?.providers ?? 0,
       icon: Building2,
       trend: "+5%",
-      color: "text-chart-2",
+      trendUp: true,
+      color: "blue",
+      bgGradient: "from-blue-500/10 to-blue-600/5",
+      iconBg: "bg-blue-500/10",
+      iconColor: "text-blue-600 dark:text-blue-400",
     },
     {
       title: "Embalajes",
       value: stats?.packages ?? 0,
       icon: Package,
       trend: "+8%",
-      color: "text-chart-3",
+      trendUp: true,
+      color: "violet",
+      bgGradient: "from-violet-500/10 to-violet-600/5",
+      iconBg: "bg-violet-500/10",
+      iconColor: "text-violet-600 dark:text-violet-400",
     },
     {
       title: "Score ESG",
       value: stats?.esgScore ?? 0,
       icon: TrendingUp,
       trend: "+3%",
-      color: "text-chart-4",
+      trendUp: true,
+      color: "amber",
+      bgGradient: "from-amber-500/10 to-amber-600/5",
+      iconBg: "bg-amber-500/10",
+      iconColor: "text-amber-600 dark:text-amber-400",
     },
   ];
 
@@ -96,46 +156,72 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6" data-testid="dashboard-page">
-      <div className="flex items-center justify-between">
+    <motion.div
+      className="space-y-6"
+      data-testid="dashboard-page"
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+    >
+      {/* Header Section */}
+      <motion.div variants={itemVariants} className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold" data-testid="text-dashboard-title">
+          <h1 className="text-3xl font-bold tracking-tight" data-testid="text-dashboard-title">
             Dashboard
           </h1>
-          <p className="text-muted-foreground" data-testid="text-dashboard-welcome">
-            Bienvenido, {user?.fullName ?? 'Usuario'}. Resumen de actividad del sistema SICREP.
+          <p className="text-muted-foreground mt-1" data-testid="text-dashboard-welcome">
+            Bienvenido de vuelta, <span className="font-medium text-foreground">{user?.fullName ?? 'Usuario'}</span>
           </p>
         </div>
-        <Button size="sm" variant="outline" data-testid="button-notifications">
+        <Button size="sm" variant="outline" className="relative" data-testid="button-notifications">
           <Bell className="w-4 h-4 mr-2" />
           Notificaciones
-          <Badge variant="destructive" className="ml-2">3</Badge>
+          <Badge variant="destructive" className="ml-2 animate-pulse">3</Badge>
         </Button>
-      </div>
+      </motion.div>
 
+      {/* KPI Cards Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4" data-testid="dashboard-kpi-grid">
         {kpiCards.map((kpi, index) => {
           const Icon = kpi.icon;
+          const TrendIcon = kpi.trendUp ? ArrowUpRight : ArrowDownRight;
           return (
-            <Card key={kpi.title} data-testid={`card-kpi-${index}`}>
-              <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">
-                  {kpi.title}
-                </CardTitle>
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full bg-muted ${kpi.color}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold" data-testid={`text-kpi-value-${index}`}>
-                  {kpi.value}
-                </div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                  <span className="text-primary">{kpi.trend}</span>
-                  desde el mes pasado
-                </p>
-              </CardContent>
-            </Card>
+            <motion.div key={kpi.title} variants={itemVariants}>
+              <Card
+                data-testid={`card-kpi-${index}`}
+                className={`relative overflow-hidden border-2 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 bg-gradient-to-br ${kpi.bgGradient}`}
+              >
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    {kpi.title}
+                  </CardTitle>
+                  <div className={`flex items-center justify-center w-12 h-12 rounded-xl ${kpi.iconBg}`}>
+                    <Icon className={`w-6 h-6 ${kpi.iconColor}`} />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {statsLoading ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">Cargando...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-4xl font-bold tracking-tight" data-testid={`text-kpi-value-${index}`}>
+                        {kpi.value.toLocaleString()}
+                      </div>
+                      <div className="flex items-center gap-2 mt-2">
+                        <div className={`flex items-center gap-1 text-xs font-semibold ${kpi.trendUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                          <TrendIcon className="w-3 h-3" />
+                          {kpi.trend}
+                        </div>
+                        <span className="text-xs text-muted-foreground">vs mes anterior</span>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
           );
         })}
       </div>
