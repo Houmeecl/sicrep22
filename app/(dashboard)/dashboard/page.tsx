@@ -226,77 +226,183 @@ export default function DashboardPage() {
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card data-testid="card-quick-actions">
+      {/* Charts and Activity Section */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Activity Chart */}
+        <motion.div variants={itemVariants} className="lg:col-span-2">
+          <Card className="border-2">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-emerald-600" />
+                  Crecimiento Mensual
+                </CardTitle>
+                <Badge variant="outline" className="text-xs">
+                  Últimos 6 meses
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={mockChartData}>
+                  <defs>
+                    <linearGradient id="colorAcreditaciones" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--chart-3))" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="hsl(var(--chart-3))" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorProveedores" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--chart-2))" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="hsl(var(--chart-2))" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="mes" className="text-xs" />
+                  <YAxis className="text-xs" />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="acreditaciones"
+                    stroke="hsl(var(--chart-3))"
+                    strokeWidth={2}
+                    fill="url(#colorAcreditaciones)"
+                    name="Acreditaciones"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="proveedores"
+                    stroke="hsl(var(--chart-2))"
+                    strokeWidth={2}
+                    fill="url(#colorProveedores)"
+                    name="Proveedores"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Quick Actions */}
+        <motion.div variants={itemVariants}>
+          <Card className="border-2" data-testid="card-quick-actions">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-blue-600" />
+                Acciones Rápidas
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Button
+                  variant="outline"
+                  className="w-full justify-start hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 dark:hover:bg-emerald-950 dark:hover:text-emerald-400 transition-all"
+                  data-testid="button-new-certification"
+                >
+                  <Award className="w-4 h-4 mr-2" />
+                  Nueva Acreditación
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:hover:bg-blue-950 dark:hover:text-blue-400 transition-all"
+                  data-testid="button-view-providers"
+                >
+                  <Building2 className="w-4 h-4 mr-2" />
+                  Ver Proveedores
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start hover:bg-violet-50 hover:text-violet-700 hover:border-violet-300 dark:hover:bg-violet-950 dark:hover:text-violet-400 transition-all"
+                  data-testid="button-reports"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  Generar Informe
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 dark:hover:bg-amber-950 dark:hover:text-amber-400 transition-all"
+                  data-testid="button-packages"
+                >
+                  <Package className="w-4 h-4 mr-2" />
+                  Gestionar Embalajes
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+
+      {/* Recent Activity */}
+      <motion.div variants={itemVariants}>
+        <Card className="border-2" data-testid="card-recent-activity">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="w-5 h-5" />
-              Acciones Rápidas
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Button variant="outline" className="justify-start" data-testid="button-new-certification">
-                <Award className="w-4 h-4 mr-2" />
-                Nueva Acreditación
-              </Button>
-              <Button variant="outline" className="justify-start" data-testid="button-view-providers">
-                <Building2 className="w-4 h-4 mr-2" />
-                Ver Proveedores
-              </Button>
-              <Button variant="outline" className="justify-start" data-testid="button-reports">
-                <FileText className="w-4 h-4 mr-2" />
-                Generar Informe
-              </Button>
-              <Button variant="outline" className="justify-start" data-testid="button-packages">
-                <Package className="w-4 h-4 mr-2" />
-                Gestionar Embalajes
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="w-5 h-5 text-violet-600" />
+                Actividad Reciente
+              </CardTitle>
+              <Button variant="ghost" size="sm" className="text-xs">
+                Ver todo
               </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card data-testid="card-recent-activity">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Activity className="w-5 h-5" />
-              Actividad Reciente
-            </CardTitle>
           </CardHeader>
           <CardContent>
-            {activities.length > 0 ? (
+            {activitiesLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">Cargando actividad...</p>
+              </div>
+            ) : activities.length > 0 ? (
               <div className="space-y-3">
-                {activities.slice(0, 5).map((activity) => (
-                  <div
+                {activities.slice(0, 5).map((activity, idx) => (
+                  <motion.div
                     key={activity.id}
-                    className="flex items-start gap-3 p-3 rounded-md border hover-elevate"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="flex items-start gap-4 p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-accent/50 transition-all cursor-pointer group"
                     data-testid={`activity-${activity.id}`}
                   >
-                    <div className={`flex items-center justify-center w-8 h-8 rounded-full ${getActivityColor(activity.status)}`}>
+                    <div className={`flex items-center justify-center w-10 h-10 rounded-xl ${getActivityColor(activity.status)} group-hover:scale-110 transition-transform`}>
                       {getActivityIcon(activity.type)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <Badge variant="secondary" className="text-xs">
+                        <Badge variant="secondary" className="text-xs font-medium">
                           {activity.type}
                         </Badge>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(activity.createdAt).toLocaleString('es-CL', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </span>
                       </div>
-                      <p className="text-sm font-medium">{activity.title}</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {new Date(activity.createdAt).toLocaleString('es-CL')}
+                      <p className="text-sm font-medium group-hover:text-primary transition-colors">
+                        {activity.title}
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-muted-foreground" data-testid="text-no-activity">
-                No hay actividad reciente
+              <div className="flex flex-col items-center justify-center py-12 text-center" data-testid="text-no-activity">
+                <Activity className="w-12 h-12 text-muted-foreground/50 mb-3" />
+                <p className="text-sm font-medium text-muted-foreground mb-1">No hay actividad reciente</p>
+                <p className="text-xs text-muted-foreground">
+                  Las actividades aparecerán aquí cuando haya cambios en el sistema
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

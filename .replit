@@ -59,3 +59,7 @@ APP_URL = "https://sicrep.com"
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 41739
+externalPort = 3000
