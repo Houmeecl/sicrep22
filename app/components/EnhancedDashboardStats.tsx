@@ -51,18 +51,12 @@ interface EnhancedStats {
   newProvidersThisMonth: number;
   providerGrowth: number;
   totalPackages: number;
-  packagesThisMonth: number;
   totalWeightKg: number;
-  averageWeightPerPackage: number;
   averageESGScore: number;
-  topESGScore: number;
   carbonReduction: number;
   recyclabilityRate: number;
   monthlyRevenue: number;
-  pendingPayments: number;
   capacityAlerts: number;
-  documentAlerts: number;
-  expiringCertifications: number;
 }
 
 export function EnhancedDashboardStats() {
@@ -103,7 +97,7 @@ export function EnhancedDashboardStats() {
     {
       title: "Score ESG Promedio",
       value: (stats?.averageESGScore || 0).toFixed(1),
-      subValue: `Máximo: ${(stats?.topESGScore || 0).toFixed(1)}`,
+      subValue: `Reciclabilidad: ${(stats?.recyclabilityRate || 0)}%`,
       icon: Leaf,
       bgGradient: "from-green-500/10 via-green-500/5 to-transparent",
       iconBg: "bg-green-500/10",
