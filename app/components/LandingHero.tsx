@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 import { Button } from "./ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog"
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet"
-import { Shield, Leaf, CheckCircle2, Award, BarChart3, Menu, ArrowRight, Globe, Phone, Mail, MapPin, Play, Star, Users, Clock, TrendingUp } from "lucide-react"
+import { Shield, Leaf, CheckCircle2, Award, BarChart3, Menu, ArrowRight, Globe, Phone, Mail, MapPin, Play, Star, Users, Clock, TrendingUp, FileText } from "lucide-react"
 import ThemeToggle from './ThemeToggle'
 
 const regulatoryExtracts = {
@@ -835,6 +835,102 @@ export function LandingHero() {
           <p className="text-center text-slate-500 dark:text-slate-400 mt-8">
             Precios válidos para Chile. Contáctenos para operaciones en Perú.
           </p>
+        </div>
+      </section>
+
+      {/* Auditor Interno Section */}
+      <section id="auditor" className="py-20 lg:py-28 bg-white dark:bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-full px-4 py-2 mb-6">
+                <Award className="w-4 h-4 text-amber-600" />
+                <span className="text-sm font-medium text-amber-700 dark:text-amber-300">Requisito Obligatorio</span>
+              </div>
+
+              <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-6">
+                Auditor Interno REP
+              </h2>
+
+              <p className="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+                Para mantener la acreditación REP, su empresa debe contar con un <strong>Auditor Interno certificado</strong> que supervise el cumplimiento continuo de la Ley 20.920.
+              </p>
+
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-6 mb-6 border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/50 rounded-lg flex items-center justify-center">
+                    <Users className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-900 dark:text-white">OTEC Capacitadora</h4>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Centro de Formación Acreditado SENCE</p>
+                  </div>
+                </div>
+                <p className="text-slate-600 dark:text-slate-400 text-sm">
+                  El curso es impartido por <strong>OTEC Sostenibilidad Chile</strong>, organismo técnico de capacitación certificado por SENCE, especializado en normativa ambiental y sistemas de gestión REP.
+                </p>
+              </div>
+
+              <div className="flex gap-4">
+                <Link href="/curso-auditor">
+                  <Button className="bg-amber-600 hover:bg-amber-700 text-white" data-testid="button-curso-auditor">
+                    Inscribir Auditor
+                  </Button>
+                </Link>
+                <Link href="/contacto">
+                  <Button variant="outline" data-testid="button-consultar-curso">
+                    Consultar Fechas
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-emerald-600" />
+                  Temario del Curso (24 hrs)
+                </h3>
+                <ul className="space-y-3">
+                  {[
+                    "Marco legal Ley 20.920 y reglamentos",
+                    "Sistema REP y categorías de productos",
+                    "Declaración RETC y plazos",
+                    "Auditoría interna: planificación y ejecución",
+                    "No conformidades y acciones correctivas",
+                    "Trazabilidad de embalajes y residuos",
+                    "Documentación y registros obligatorios",
+                    "Preparación para auditorías externas"
+                  ].map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3 text-slate-600 dark:text-slate-400">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
+                  <div className="grid grid-cols-2 gap-4 text-center">
+                    <div>
+                      <div className="text-2xl font-bold text-slate-900 dark:text-white">24 hrs</div>
+                      <div className="text-sm text-slate-500 dark:text-slate-400">Duración</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold text-slate-900 dark:text-white">$180.000</div>
+                      <div className="text-sm text-slate-500 dark:text-slate-400">Por persona</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
