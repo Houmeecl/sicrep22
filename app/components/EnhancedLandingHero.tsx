@@ -844,6 +844,248 @@ export function EnhancedLandingHero() {
         </div>
       </section>
 
+      {/* Flujo por Rol Section - NEW */}
+      <section id="flujo-roles" className="relative py-24 lg:py-32 bg-gradient-to-b from-transparent via-primary/5 to-transparent">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <Badge variant="outline" className="mb-4">
+              <Users className="w-3 h-3 mr-2" />
+              Roles y Responsabilidades
+            </Badge>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-4">
+              Flujo por Rol
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Cada rol tiene responsabilidades específicas durante el proceso de certificación
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+            {/* Proveedor */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0 }}
+            >
+              <Card className="h-full border-2 border-emerald-500/30 hover:border-emerald-500 hover:shadow-xl transition-all">
+                <CardHeader>
+                  <div className="w-14 h-14 bg-emerald-500/10 rounded-xl flex items-center justify-center mb-4">
+                    <Package className="w-7 h-7 text-emerald-600" />
+                  </div>
+                  <CardTitle className="text-xl">Proveedor</CardTitle>
+                  <CardDescription>Empresa que solicita acreditación</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Solicita acreditación REP</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Sube documentación requerida</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Recibe visita técnica</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Obtiene certificado oficial</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Mantiene cumplimiento continuo</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Evaluador */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="h-full border-2 border-blue-500/30 hover:border-blue-500 hover:shadow-xl transition-all">
+                <CardHeader>
+                  <div className="w-14 h-14 bg-blue-500/10 rounded-xl flex items-center justify-center mb-4">
+                    <ClipboardCheck className="w-7 h-7 text-blue-600" />
+                  </div>
+                  <CardTitle className="text-xl">Evaluador</CardTitle>
+                  <CardDescription>Especialista que evalúa cumplimiento</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Revisa documentación técnica</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Realiza visita técnica en terreno</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Emite dictamen técnico fundado</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Aprueba o rechaza solicitud</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Realiza seguimiento post-certificación</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Auditor Interno */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="h-full border-2 border-amber-500/30 hover:border-amber-500 hover:shadow-xl transition-all">
+                <CardHeader>
+                  <div className="w-14 h-14 bg-amber-500/10 rounded-xl flex items-center justify-center mb-4">
+                    <Award className="w-7 h-7 text-amber-600" />
+                  </div>
+                  <CardTitle className="text-xl">Auditor Interno</CardTitle>
+                  <CardDescription>Supervisa cumplimiento continuo</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Supervisa cumplimiento normativo</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Realiza auditorías internas periódicas</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Reporta no conformidades detectadas</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Mantiene documentación actualizada</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Capacita al equipo interno</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Administrador */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="h-full border-2 border-violet-500/30 hover:border-violet-500 hover:shadow-xl transition-all">
+                <CardHeader>
+                  <div className="w-14 h-14 bg-violet-500/10 rounded-xl flex items-center justify-center mb-4">
+                    <Users className="w-7 h-7 text-violet-600" />
+                  </div>
+                  <CardTitle className="text-xl">Administrador</CardTitle>
+                  <CardDescription>Gestiona el sistema completo</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Gestiona usuarios y permisos</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Asigna evaluadores a solicitudes</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Supervisa todo el proceso</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Genera reportes y estadísticas</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">Administra configuración del sistema</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+
+          {/* Interactive Flow Diagram */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-16 max-w-5xl mx-auto"
+          >
+            <Card className="border-2 bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-emerald-950/20 dark:to-blue-950/20">
+              <CardContent className="p-8">
+                <h3 className="text-2xl font-bold text-center mb-8">Interacción Durante la Certificación</h3>
+                <div className="grid md:grid-cols-3 gap-6 items-center">
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Package className="w-8 h-8" />
+                    </div>
+                    <p className="font-bold">Proveedor</p>
+                    <p className="text-sm text-muted-foreground mt-1">Solicita y documenta</p>
+                  </div>
+
+                  <div className="flex items-center justify-center">
+                    <ArrowRight className="w-8 h-8 text-muted-foreground hidden md:block" />
+                  </div>
+
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-3">
+                      <ClipboardCheck className="w-8 h-8" />
+                    </div>
+                    <p className="font-bold">Evaluador</p>
+                    <p className="text-sm text-muted-foreground mt-1">Evalúa y certifica</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center my-6">
+                  <div className="h-12 w-px bg-muted-foreground/30"></div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6 items-center">
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-amber-500 text-white rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Award className="w-8 h-8" />
+                    </div>
+                    <p className="font-bold">Auditor Interno</p>
+                    <p className="text-sm text-muted-foreground mt-1">Mantiene cumplimiento</p>
+                  </div>
+
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-violet-500 text-white rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Users className="w-8 h-8" />
+                    </div>
+                    <p className="font-bold">Administrador</p>
+                    <p className="text-sm text-muted-foreground mt-1">Supervisa todo</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Auditoría Section - NEW */}
       <section id="auditoria" className="relative py-24 lg:py-32">
         <div className="container mx-auto px-4">

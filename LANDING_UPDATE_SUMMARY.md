@@ -36,44 +36,75 @@ Sección "Flujo de Certificación" con 10 pasos organizados en 4 fases:
 - Precio: 5.5 UF
 - Duración: 24 horas
 
-## Pendiente Agregar
+## Mejoras Completadas Adicionales
 
-### 🔄 Cómo Iniciar (Solicitud y Pago)
-Necesita una sección nueva antes del flujo con:
-- Formulario de solicitud (qué documentos se necesitan)
-- Métodos de pago aceptados
-- Confirmación de pago
-- Qué pasa después del pago
+### ✅ 4. Cómo Iniciar (Completado)
+Sección nueva agregada (#como-iniciar) con 3 pasos detallados:
 
-### 🔄 Flujo por Rol
-Necesita una sección nueva mostrando las responsabilidades de cada rol:
+#### Paso 1: Solicitud (Emerald)
+- Documentos requeridos listados
+- RUT de la empresa
+- Certificado inicio actividades
+- Declaración jurada
+- Documentación técnica productos
+- Tiempo: 24 horas respuesta
 
-#### Proveedor
-- Solicita acreditación
-- Sube documentos
+#### Paso 2: Pago (Blue)
+- Métodos de pago: Transferencia, Tarjeta, WebPay, Factura 30 días
+- Precio destacado: 18 UF (Plan Base)
+- Facturación automática
+- Comprobante digital
+
+#### Paso 3: Confirmación (Violet)
+- Credenciales de acceso
+- Usuario automático
+- Email confirmación
+- Guía primeros pasos
+- Soporte 24/7
+
+### ✅ 5. Flujo por Rol (Completado)
+Sección nueva agregada (#flujo-roles) con 4 tarjetas de roles:
+
+#### Proveedor (Emerald)
+- Solicita acreditación REP
+- Sube documentación requerida
 - Recibe visita técnica
-- Obtiene certificado
+- Obtiene certificado oficial
+- Mantiene cumplimiento continuo
 
-#### Evaluador
-- Revisa documentación
-- Realiza visita técnica
-- Emite dictamen técnico
-- Aprueba/rechaza
+#### Evaluador (Blue)
+- Revisa documentación técnica
+- Realiza visita técnica en terreno
+- Emite dictamen técnico fundado
+- Aprueba o rechaza solicitud
+- Realiza seguimiento post-certificación
 
-#### Auditor Interno
-- Supervisa cumplimiento continuo
-- Realiza auditorías internas
-- Reporta no conformidades
-- Mantiene documentación
+#### Auditor Interno (Amber)
+- Supervisa cumplimiento normativo
+- Realiza auditorías internas periódicas
+- Reporta no conformidades detectadas
+- Mantiene documentación actualizada
+- Capacita al equipo interno
 
-#### Administrador
-- Gestiona usuarios
-- Asigna evaluadores
-- Supervisa proceso
-- Genera reportes
+#### Administrador (Violet)
+- Gestiona usuarios y permisos
+- Asigna evaluadores a solicitudes
+- Supervisa todo el proceso
+- Genera reportes y estadísticas
+- Administra configuración del sistema
 
-## Siguiente Acción
+#### Diagrama de Interacción
+- Flujo visual de interacción entre roles
+- Proveedor → Evaluador (proceso de certificación)
+- Auditor Interno + Administrador (supervisión continua)
 
-Agregar dos nuevas secciones a la landing:
-1. **"Cómo Iniciar"** (#como-iniciar) - Después del hero
-2. **"Flujo por Rol"** (#flujo-roles) - Después del proceso de certificación
+## Resumen Final
+
+Todas las mejoras solicitadas han sido implementadas exitosamente:
+1. ✅ Precios en UF
+2. ✅ Flujo de Certificación Detallado (10 pasos en 4 fases)
+3. ✅ Sección de Auditoría
+4. ✅ Cómo Iniciar (3 pasos)
+5. ✅ Flujo por Rol (4 roles + diagrama interacción)
+
+**Landing Page actualizada y lista para producción.**
