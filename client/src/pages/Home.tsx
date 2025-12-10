@@ -867,7 +867,6 @@ export default function Home() {
             </CardContent>
           </Card>
         </div>
-        </div>
       </section>
 
       {/* Calculadora de Cumplimiento REP */}
