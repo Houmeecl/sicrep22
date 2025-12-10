@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["chatgpt-cli", "imagemagickBig", "unzip"]
+packages = ["chatgpt-cli", "imagemagickBig", "unzip", "google-cloud-sdk"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -59,6 +59,11 @@ APP_URL = "https://sicrep.com"
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 8085
+externalPort = 3001
+exposeLocalhost = true
 
 [[ports]]
 localPort = 41739
