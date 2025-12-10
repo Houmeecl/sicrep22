@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LandingHero from "@/components/LandingHero";
+import IndustryBackground from "@/components/IndustryBackground";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -24,12 +25,19 @@ export default function Home() {
   const fineCLP = (fineUTA * 831180).toLocaleString('es-CL');
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen relative">
+      {/* Fondo temático con minería, energía eólica y mejillones */}
+      <IndustryBackground />
+
+      {/* Contenido principal */}
+      <div className="relative z-10">
       <LandingHero />
 
       {/* Sección: ¿Qué es SICREP? */}
-      <section className="bg-gradient-to-br from-primary/5 via-chart-2/5 to-background py-20 border-y">
-        <div className="max-w-6xl mx-auto px-6">
+      <section className="relative py-20 border-y overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-chart-2/10 to-background"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-chart-2/5"></div>
+        <div className="max-w-6xl mx-auto px-6 relative z-10">
           <div className="text-center mb-12">
             <Badge className="mb-4 text-sm">¿Qué es SICREP?</Badge>
             <h2 className="text-4xl font-bold mb-6">
@@ -124,7 +132,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-6 py-20">
+      <section className="relative py-20 bg-gradient-to-b from-transparent via-primary/5 to-transparent overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-100/20 via-transparent to-transparent dark:from-blue-900/10"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Sección: Todo lo que recibes */}
         <div className="text-center mb-16">
           <Badge className="mb-4 text-sm">Certificación Integral</Badge>
@@ -559,7 +569,13 @@ export default function Home() {
             </CardContent>
           </Card>
         </div>
+        </div>
+      </section>
 
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-green-50/50 via-blue-50/30 to-purple-50/40 dark:from-green-950/20 dark:via-blue-950/20 dark:to-purple-950/20"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-chart-2/10 via-transparent to-transparent"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Sección: Cómo Funciona - Flujo de Inscripción y Pago */}
         <div className="py-20 bg-gradient-to-br from-muted/30 to-background rounded-3xl">
           <div className="text-center mb-12">
@@ -729,9 +745,14 @@ export default function Home() {
             </p>
           </div>
         </div>
+        </div>
+      </section>
 
-        {/* Sección de Testimonios */}
-        <div className="py-16">
+      {/* Sección de Testimonios */}
+      <section className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-tr from-amber-50/40 via-orange-50/30 to-pink-50/40 dark:from-amber-950/20 dark:via-orange-950/20 dark:to-pink-950/20"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-12">
             <Badge className="mb-4">Lo Que Dicen Nuestros Clientes</Badge>
             <h2 className="text-4xl font-bold mb-4">
@@ -846,9 +867,15 @@ export default function Home() {
             </CardContent>
           </Card>
         </div>
+        </div>
+      </section>
 
-        {/* Calculadora de Cumplimiento REP */}
-        <Card className="mb-12">
+      {/* Calculadora de Cumplimiento REP */}
+      <section className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-bl from-violet-50/40 via-indigo-50/30 to-cyan-50/40 dark:from-violet-950/20 dark:via-indigo-950/20 dark:to-cyan-950/20"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-chart-3/10 via-transparent to-transparent"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <Card className="mb-12 backdrop-blur-sm bg-background/95">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
               <Calculator className="w-12 h-12 text-primary" />
@@ -967,7 +994,7 @@ export default function Home() {
         </Card>
 
         {/* Demo Interactivo de Trazabilidad NFC/QR */}
-        <Card className="mb-12">
+        <Card className="mb-12 backdrop-blur-sm bg-background/95">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
               <QrCode className="w-12 h-12 text-chart-3" />
@@ -1225,9 +1252,14 @@ export default function Home() {
             </Tabs>
           </CardContent>
         </Card>
+        </div>
+      </section>
 
-        {/* Sección: App Móvil ReGira */}
-        <div className="py-20">
+      {/* Sección: App Móvil ReGira */}
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-tr from-teal-50/40 via-emerald-50/30 to-lime-50/40 dark:from-teal-950/20 dark:via-emerald-950/20 dark:to-lime-950/20"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-green-200/20 via-transparent to-transparent dark:from-green-800/10"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             {/* Lado izquierdo - Información */}
             <div className="order-2 md:order-1">
@@ -1391,8 +1423,10 @@ export default function Home() {
       </section>
 
       {/* Reports and Certificates Section */}
-      <section id="certificados-muestra" className="bg-muted/50 py-16">
-        <div className="max-w-7xl mx-auto px-6">
+      <section id="certificados-muestra" className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-100/60 via-gray-50/40 to-zinc-100/50 dark:from-slate-900/40 dark:via-gray-900/30 dark:to-zinc-900/40"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-chart-2/5"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-12">
             <Badge className="mb-4">Documentación Profesional</Badge>
             <h2 className="text-3xl font-bold mb-4">Descarga Certificados de Muestra</h2>
@@ -1740,8 +1774,10 @@ export default function Home() {
       </section>
 
       {/* Sección FAQ */}
-      <section className="bg-muted/30 py-20">
-        <div className="max-w-4xl mx-auto px-6">
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-sky-50/40 via-blue-50/30 to-indigo-50/40 dark:from-sky-950/20 dark:via-blue-950/20 dark:to-indigo-950/20"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-chart-1/5"></div>
+        <div className="max-w-4xl mx-auto px-6 relative z-10">
           <div className="text-center mb-12">
             <HelpCircle className="w-12 h-12 text-primary mx-auto mb-4" />
             <h2 className="text-4xl font-bold mb-4">Preguntas Frecuentes</h2>
@@ -1981,12 +2017,14 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t mt-16 py-8">
-        <div className="max-w-7xl mx-auto px-6 text-center text-sm text-muted-foreground">
+      <footer className="relative border-t mt-16 py-8 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-t from-primary/5 via-transparent to-transparent"></div>
+        <div className="max-w-7xl mx-auto px-6 text-center text-sm text-muted-foreground relative z-10">
           <p>© 2025 SICREP - Sistema de Acreditación REP | Ley 20.920 - República de Chile</p>
           <p className="mt-2">Especializado en Industria Minera y Energía • Trazabilidad NFC • Métricas ESG</p>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
