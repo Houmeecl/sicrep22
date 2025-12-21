@@ -20,6 +20,7 @@ import {
   TrendingUp,
   FileText,
   Download,
+  Sun,
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -258,6 +259,16 @@ export default function ProvidersDirectory() {
                         <div className="flex items-center gap-1 text-amber-600 font-semibold">
                           <Award className="h-4 w-4" />
                           <span>Aprobado</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {provider.solarPowered && (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Energía</span>
+                        <div className="flex items-center gap-1 text-amber-500 font-semibold">
+                          <Sun className="h-4 w-4" />
+                          <span>Solar</span>
                         </div>
                       </div>
                     )}

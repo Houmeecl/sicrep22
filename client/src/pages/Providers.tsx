@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { AlertCircle, TrendingUp, Building2, ArrowLeft } from "lucide-react";
+import { AlertCircle, TrendingUp, Building2, ArrowLeft, Sun } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 
@@ -75,7 +75,15 @@ export default function Providers() {
                         <Building2 className="w-5 h-5 text-foreground" />
                       </div>
                       <div>
-                        <h4 className="font-medium">{provider.name}</h4>
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-medium">{provider.name}</h4>
+                          {provider.solarPowered && (
+                            <Badge variant="outline" className="text-amber-600 border-amber-600">
+                              <Sun className="w-3 h-3 mr-1" />
+                              Solar
+                            </Badge>
+                          )}
+                        </div>
                         <p className="text-sm text-muted-foreground font-mono">RUT: {provider.rut}</p>
                       </div>
                     </div>
