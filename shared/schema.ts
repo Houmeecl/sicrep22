@@ -158,6 +158,7 @@ export const providers = pgTable("providers", {
   maxCapacity: decimal("max_capacity", { precision: 10, scale: 2 }).notNull().default("300"),
   status: providerStatusEnum("status").notNull().default("normal"),
   active: boolean("active").notNull().default(true),
+  solarPowered: boolean("solar_powered").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
