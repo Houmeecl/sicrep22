@@ -144,6 +144,7 @@ async function seedDevelopment() {
       currentCapacity: "245.00",
       maxCapacity: "300.00",
       status: "warning" as const,
+      solarPowered: false,
     },
     {
       name: "Embalajes Sustentables Ltda.",
@@ -154,6 +155,7 @@ async function seedDevelopment() {
       currentCapacity: "185.00",
       maxCapacity: "300.00",
       status: "normal" as const,
+      solarPowered: true, // Proveedor con energía solar
     },
     {
       name: "Packaging Industrial Chile",
@@ -164,6 +166,7 @@ async function seedDevelopment() {
       currentCapacity: "295.00",
       maxCapacity: "300.00",
       status: "critical" as const,
+      solarPowered: false,
     },
     {
       name: "EcoPack Solutions",
@@ -174,6 +177,7 @@ async function seedDevelopment() {
       currentCapacity: "120.00",
       maxCapacity: "300.00",
       status: "normal" as const,
+      solarPowered: true, // Proveedor con energía solar
     },
   ];
 

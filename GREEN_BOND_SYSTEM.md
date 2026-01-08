@@ -263,12 +263,18 @@ El sistema registra automáticamente:
 
 ## Próximas Mejoras
 
-### TODO: Agregar campo `solarPowered` a proveedores
-Actualmente usa valor por defecto `false`. Se debe agregar al schema:
+### ✅ COMPLETADO: Campo `solarPowered` en proveedores
+El campo `solarPowered` ha sido agregado al schema de proveedores:
 
 ```typescript
 solarPowered: boolean("solar_powered").notNull().default(false)
 ```
+
+**Implementación:**
+- ✅ Campo agregado al schema en `shared/schema.ts`
+- ✅ Actualizado en cálculos de bonos verdes (3 ubicaciones en `server/routes.ts`)
+- ✅ Datos de seed actualizados con ejemplos de proveedores con/sin energía solar
+- ✅ Indicador visual en UI (badge con ícono solar en páginas de proveedores)
 
 ### TODO: Integrar datos GPS reales
 Para cálculos precisos de distancia y emisiones de transporte.

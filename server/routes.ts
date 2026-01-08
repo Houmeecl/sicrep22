@@ -996,7 +996,7 @@ export function registerRoutes(app: Express): Server {
         recyclabilityPercent: parseFloat(shipment.recyclabilityPercent),
         carbonFootprint: (shipment.totalWeightGr / 1000) * 2.5, // Estimate: 2.5 kg CO2 per kg
         carbonAvoided: (shipment.recyclableWeightGr / 1000) * 1.8, // Estimate: 1.8 kg CO2 avoided per kg recycled
-        solarPowered: false, // TODO: Add solarPowered field to provider schema
+        solarPowered: provider.solarPowered,
         shipments: [{
           id: shipment.id,
           origin: provider.address || "Origen",
@@ -1107,7 +1107,7 @@ export function registerRoutes(app: Express): Server {
           recyclabilityPercent: parseFloat(shipment.recyclabilityPercent),
           carbonFootprint: (shipment.totalWeightGr / 1000) * 2.5,
           carbonAvoided: (shipment.recyclableWeightGr / 1000) * 1.8,
-          solarPowered: false, // TODO: Add solarPowered field to provider schema
+          solarPowered: provider.solarPowered,
           shipments: [{
             id: shipment.id,
             origin: provider.address || "Origen",
@@ -1220,7 +1220,7 @@ export function registerRoutes(app: Express): Server {
         recyclabilityPercent: avgRecyclabilityPercent,
         carbonFootprint: totalWeight * 2.5,
         carbonAvoided: totalCarbonAvoided,
-        solarPowered: false, // TODO: Add solarPowered field to provider schema
+        solarPowered: provider.solarPowered,
         shipments: [],
         materials: [],
         createdAt: new Date(),
